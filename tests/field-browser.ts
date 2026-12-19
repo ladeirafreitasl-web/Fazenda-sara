@@ -1,9 +1,10 @@
 import { chromium } from "playwright-core";
 import { build, preview } from "vite";
-import { mkdirSync } from "node:fs";
+import { checkScreen } from "./appearance";
 import { randomUUID } from "node:crypto";
 import assert from "node:assert/strict";
 import { setTimeout as wait } from "node:timers/promises";
+import { buildPrevious, updateOfflineClient } from "./pwa-update";
 import { TOTP } from "otpauth";
 
 export async function fieldBrowser(
@@ -14,18 +15,18 @@ export async function fieldBrowser(
 ) {
   const key = await crypto.subtle.exportKey("jwk", publicKey);
   const outDir = ".npm-cache/live-pwa";
-  await build({
-    logLevel: "error",
-    build: { outDir },
-    define: {
-      "import.meta.env.VITE_OFFLINE_PUBLIC_X": JSON.stringify(key.x),
-      "import.meta.env.VITE_OFFLINE_PUBLIC_Y": JSON.stringify(key.y),
-    },
-  });
-  const site = await preview({
-    build: { outDir },
-    preview: { port: 4396, host: "127.0.0.1", strictPort: true },
-  });
+  const define = {
+    "import.meta.env.VITE_OFFLINE_PUBLIC_X": JSON.stringify(key.x),
+    "import.meta.env.VITE_OFFLINE_PUBLIC_Y": JSON.stringify(key.y),
+  };
+  const upgrade = process.env.VDA_UPDATE === "1";
+  await build({ logLevel: "error", build: { outDir }, define });
+  const serve = (outDir: string) =>
+    preview({
+      build: { outDir },
+      preview: { port: 4396, host: "127.0.0.1", strictPort: true },
+    });
+  let site = await serve(upgrade ? await buildPrevious(define) : outDir);
   const browser = await chromium.launch({
     executablePath: process.env.CHROMIUM_BIN ?? "/usr/bin/chromium",
     headless: true,
@@ -35,14 +36,14 @@ export async function fieldBrowser(
       viewport: { width: 1024, height: 1080 },
       locale: "pt-BR",
     });
-    const page = await context.newPage();
-    page.setDefaultTimeout(9000);
-    page.on("response", (r) => {
+    let page = await context.newPage();
+    context.setDefaultTimeout(12000);
+    context.on("response", (r) => {
       if (r.url().includes("/api/") && r.status() >= 400)
         console.error(new URL(r.url()).pathname, r.status());
     });
     const errors: string[] = [];
-    page.on("pageerror", (e) => errors.push(e.name));
+    context.on("weberror", (e) => errors.push(e.error().name));
     await page.addInitScript(
       (device) => localStorage.setItem("vda-field-device", device),
       login.device_id,
@@ -83,27 +84,23 @@ export async function fieldBrowser(
     }
     const capture = async (name: string, width: number) => {
       await page.setViewportSize({ width, height: width <= 430 ? 840 : 960 });
-      await page.mouse.move(1, 1);
-      await wait(200);
-      await page.evaluate(() => document.fonts.ready.then(() => true));
-      assert.equal(
-        await page.evaluate(
-          () => document.documentElement.scrollWidth <= innerWidth,
-        ),
-        true,
-        name + " excede a largura",
-      );
-      if (process.env.VDA_SCREENSHOTS === "1") {
-        mkdirSync("docs/capturas", { recursive: true });
-        await page.screenshot({
-          path: "docs/capturas/" + name + ".png",
-          fullPage: true,
-          animations: "disabled",
-        });
+      if (!upgrade) {
+        await checkScreen(page, name);
+      } else {
+        await page.evaluate(() => document.fonts.ready.then(() => true));
+        assert(
+          await page.evaluate(
+            () => document.documentElement.scrollWidth <= innerWidth,
+          ),
+          name,
+        );
       }
     };
     await page.goto("http://127.0.0.1:4396/campo");
     await page.evaluate(() => navigator.serviceWorker.ready.then(() => true));
+    await shown("Acesso individual");
+    await capture("login-celular", 320);
+    await capture("login", 768);
     await enter();
     await click("Propriedade");
     await fill("name", "Ambiente de teste");
@@ -119,11 +116,13 @@ export async function fieldBrowser(
     await click("Equipe");
     await click("Consultar funcionários");
     await shown("Nenhum funcionário vinculado.");
+    await capture("equipe", 768);
     await click("Lotes");
     await fill("code", "T01");
     await fill("name", "Lote de teste");
     await click("Criar lote");
     await shown("Registro salvo no aparelho.");
+    await capture("lotes", 390);
     await click("Sincronizar");
     await shown("Sincronização confirmada.");
     console.log(
@@ -140,6 +139,7 @@ export async function fieldBrowser(
     await fill("category", "Novilha");
     await select("phase", "Recria");
     await fill("origin", "Entrada de teste");
+    await capture("cadastro-individual", 390);
     await click("Cadastrar no aparelho");
     await shown("Animal salvo no aparelho.");
     await click("Novo animal");
@@ -149,6 +149,7 @@ export async function fieldBrowser(
     await fill("breed", "Angus");
     await fill("category", "Garrote");
     await select("phase", "Engorda");
+    await capture("cadastro-coletivo", 834);
     await click("Cadastrar grupo");
     await shown("3 animais salvos no aparelho.");
     await page.getByText("T-101", { exact: true }).click();
@@ -160,6 +161,7 @@ export async function fieldBrowser(
     await fill("reason", "Movimentação de teste");
     await click("Registrar movimentação");
     await shown(/.*Sem lote → Lote de teste.*/);
+    await capture("movimentacoes", 834);
     await page
       .locator(".sections")
       .getByRole("button", { name: "Pesagens" })
@@ -171,6 +173,23 @@ export async function fieldBrowser(
     console.log(
       "Chromium · cadastro individual e coletivo, edição, lote e pesagem sem rede passaram.",
     );
+    if (upgrade) {
+      await site.close();
+      site = await serve(outDir);
+      page = await updateOfflineClient(page);
+      await fill("phrase", phrase);
+      await click("Desbloquear cópia local");
+      await shown("7 pendências");
+      await shown("T-110");
+      await click("Pesagens");
+      await page
+        .getByText(/310,250 kg/)
+        .first()
+        .waitFor();
+      console.log(
+        "Atualização 50da48b → 08.1 na mesma origem · nova marca, cofre e 7 pendências verificados sem conexão.",
+      );
+    }
     await context.setOffline(false);
     await page.reload();
     await enter();
@@ -182,6 +201,7 @@ export async function fieldBrowser(
     await page.getByRole("searchbox").fill("T-101");
     assert.equal(await page.locator("button.herd-row").count(), 1);
     await click("Filtros");
+    await capture("filtros", 390);
     await page
       .getByRole("combobox", { name: "Raça", exact: true })
       .selectOption("Nelore");
@@ -200,6 +220,7 @@ export async function fieldBrowser(
     await page.getByText("T-102", { exact: true }).click();
     await click("Registrar saída");
     await fill("reason", "Baixa de teste");
+    await capture("confirmar-saida", 768);
     await click("Confirmar saída");
     await shown("Encerrado");
     await click("Sincronizar");
@@ -210,6 +231,6 @@ export async function fieldBrowser(
     );
   } finally {
     await browser.close();
-    site.httpServer.close();
+    await site.close();
   }
 }

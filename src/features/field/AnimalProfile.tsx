@@ -158,7 +158,10 @@ export function AnimalProfile({
             ])}
             {active && canWrite(scope, "exit") && (
               <>
-                <button className="outline" onClick={() => setExit(!exit)}>
+                <button
+                  className="outline critical"
+                  onClick={() => setExit(!exit)}
+                >
                   <Archive />
                   Registrar saída
                 </button>
@@ -209,7 +212,7 @@ export function AnimalProfile({
                       <p>
                         A ficha será encerrada. O histórico será preservado.
                       </p>
-                      <button className="primary" disabled={busy}>
+                      <button className="primary critical" disabled={busy}>
                         Confirmar saída
                       </button>
                     </form>

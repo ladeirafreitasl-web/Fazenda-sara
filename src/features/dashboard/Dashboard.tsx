@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { CalendarDays, ClipboardCheck, Sunrise } from "lucide-react";
+import { CalendarDays, ClipboardCheck } from "lucide-react";
 import { RanchGate } from "@/components/FarmIcons";
 import { Cattle } from "@/components/Cattle";
 import { Card } from "@/components/ui/card";
@@ -12,13 +12,10 @@ function Welcome() {
   const date = new Date().toLocaleDateString("pt-BR", { dateStyle: "full" });
   return (
     <section className="welcome" aria-label="Boas-vindas">
-      <p className="welcome-kicker">
-        <Sunrise size={21} />
-        Boas-vindas ao
-      </p>
+      <p className="welcome-kicker">Boas-vindas ao</p>
       <h2>Vale das Araras</h2>
       <p className="welcome-date">
-        <CalendarDays size={16} />
+        <CalendarDays size={18} />
         {date[0].toUpperCase() + date.slice(1)}
       </p>
     </section>
@@ -55,7 +52,7 @@ function Indicators({ pending }: { pending: number }) {
         <Card key={label} className={"indicator " + art}>
           <h2>
             <span>
-              <Icon size={21} aria-hidden="true" />
+              <Icon size={24} aria-hidden="true" />
             </span>
             {label}
           </h2>

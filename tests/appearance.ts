@@ -1,0 +1,114 @@
+import assert from "node:assert/strict";
+import { mkdirSync } from "node:fs";
+import type { Page } from "playwright-core";
+
+export const folder = "docs/capturas-08.1";
+
+// Cores efetivamente renderizadas em fundos sólidos. Inclui color-mix e variáveis CSS.
+export async function checkScreen(page: Page, name: string, fullPage = true) {
+  await page.mouse.move(1, 1);
+  await page.evaluate(async () => {
+    await document.fonts.ready;
+    await Promise.all(Array.from(document.images, (i) => i.decode()));
+    await Promise.all(
+      document
+        .getAnimations()
+        .filter((a) => Number.isFinite(a.effect?.getComputedTiming().endTime))
+        .map((a) => a.finished.catch(() => {})),
+    );
+  });
+  const checks = await page.evaluate(() => {
+    const ctx = document
+      .createElement("canvas")
+      .getContext("2d", { willReadFrequently: true })!;
+    const pairs = new Map<string, number>();
+    const issues: string[] = [];
+    for (const el of document.querySelectorAll<HTMLElement>("body *")) {
+      if (
+        !el.offsetWidth ||
+        !el.offsetHeight ||
+        el.closest('[aria-hidden="true"],:disabled,.sr-only')
+      )
+        continue;
+      if (
+        el.matches(
+          "button,select,input:not([type=checkbox]),.task-list label,.nav-link",
+        ) &&
+        (el.offsetHeight < 44 || el.offsetWidth < 44)
+      )
+        issues.push(
+          "toque " +
+            el.tagName +
+            "." +
+            el.className +
+            " " +
+            el.offsetWidth +
+            "×" +
+            el.offsetHeight,
+        );
+      if (
+        !Array.from(el.childNodes).some(
+          (node) => node.nodeType === 3 && node.textContent?.trim(),
+        ) &&
+        !el.matches("input,select")
+      )
+        continue;
+      let parent = el;
+      while (
+        getComputedStyle(parent).backgroundColor === "rgba(0, 0, 0, 0)" &&
+        parent.parentElement
+      )
+        parent = parent.parentElement;
+      const bg = getComputedStyle(parent).backgroundColor;
+      const color = getComputedStyle(el).color;
+      const pair = color + "/" + bg;
+      if (pairs.has(pair)) continue;
+      const [low, high] = [bg, color]
+        .map((css) => {
+          ctx.fillStyle = css;
+          ctx.fillRect(0, 0, 1, 1);
+          const [r, g, b] = Array.from(ctx.getImageData(0, 0, 1, 1).data)
+            .map((x) => x / 255)
+            .map((x) =>
+              x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4,
+            );
+          return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+        })
+        .sort((a, b) => a - b);
+      const ratio = (high + 0.05) / (low + 0.05);
+      pairs.set(pair, ratio);
+      if (ratio < 4.5)
+        issues.push(
+          "contraste " +
+            el.tagName +
+            "." +
+            el.className +
+            " " +
+            pair +
+            " " +
+            ratio.toFixed(2),
+        );
+    }
+    if (document.documentElement.scrollWidth > innerWidth)
+      issues.push("largura excedida");
+    return { issues, min: Math.min(...pairs.values()), pairs: pairs.size };
+  });
+  assert.deepEqual(checks.issues, [], name + " · " + checks.issues.join(", "));
+  assert(checks.pairs > 0);
+  console.log(
+    name +
+      " · " +
+      checks.pairs +
+      " pares de texto · contraste mínimo " +
+      checks.min.toFixed(2) +
+      ":1",
+  );
+  if (process.env.VDA_SCREENSHOTS === "1" && process.env.VDA_UPDATE !== "1") {
+    mkdirSync(folder, { recursive: true });
+    await page.screenshot({
+      path: folder + "/" + name + ".png",
+      fullPage,
+      animations: "disabled",
+    });
+  }
+}

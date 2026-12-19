@@ -188,10 +188,10 @@ export function HerdList({
                 {a.status === "active" ? "Ativo" : "Encerrado"}
               </span>
               {conflicts.has(a.id) ? (
-                <small>Em conflito</small>
+                <small data-tone="danger">Em conflito</small>
               ) : (
                 pending.has(a.id) && (
-                  <small>
+                  <small data-tone="warning">
                     <CloudUpload />
                     Pendente
                   </small>

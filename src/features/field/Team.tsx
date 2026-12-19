@@ -52,7 +52,13 @@ export function Team({ session, p }: { session: Session; p: string }) {
       <button type="button" disabled={busy} onClick={() => void load()}>
         Consultar funcionários
       </button>
-      <p role="status">{message}</p>
+      <p
+        role="status"
+        className="notice empty:hidden"
+        data-tone={team ? "success" : "danger"}
+      >
+        {message}
+      </p>
       {team && !team.members.length && <p>Nenhum funcionário vinculado.</p>}
       {team?.members.map((member) => (
         <form

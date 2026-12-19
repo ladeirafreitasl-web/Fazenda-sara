@@ -23,7 +23,8 @@ import {
 import { Workspace } from "./Workspace";
 
 const tabId = crypto.randomUUID?.();
-const input = "mt-1 block w-full min-w-0 rounded-lg border bg-card p-3";
+const input =
+  "mt-1.5 block w-full min-w-0 rounded-control border border-input bg-card p-3 text-base font-normal";
 const layout = "space-y-4 p-5 sm:p-7";
 export default function Field() {
   const [device] = useState(() => {
@@ -231,16 +232,14 @@ export default function Field() {
       />
     );
   return (
-    <main
-      className={`mx-auto space-y-5 px-4 py-7 text-[.95rem] sm:py-12 [&_button]:inline-flex [&_button]:items-center [&_button]:justify-center [&_button]:gap-2 [&_button]:rounded-xl [&_button]:bg-primary [&_button]:px-4 [&_button]:py-3 [&_button]:font-semibold [&_button]:text-card [&_button]:shadow-action [&_button:hover]:bg-primary-hover [&_button:disabled]:opacity-50 [&_input]:accent-primary max-w-xl`}
-    >
-      <header className="flex flex-wrap items-center gap-4">
-        <img src="/marca.svg" width="60" height="60" alt="" />
+    <main className="access mx-auto max-w-xl space-y-5 px-4 py-6 sm:py-12">
+      <header className="access-header">
+        <img src="/marca-escura.svg" width="60" height="60" alt="" />
         <div className="grow">
-          <p className="text-xs font-bold tracking-[.2em] text-primary">
+          <p className="text-xs font-bold tracking-[.2em] text-nav-muted">
             VALE DAS ARARAS
           </p>
-          <h1 className="font-serif text-3xl font-semibold">
+          <h1 className="font-serif text-[clamp(1.45rem,5vw,1.95rem)] leading-tight font-semibold tracking-tight text-card">
             Caderno de campo
           </h1>
         </div>
@@ -252,7 +251,9 @@ export default function Field() {
       </header>
       <p
         role="status"
-        className="rounded-xl border-l-4 border-accent bg-card px-4 py-3 empty:hidden"
+        aria-busy={busy}
+        className="notice empty:hidden"
+        data-tone={busy ? undefined : "warning"}
       >
         {busy ? "Aguarde…" : message}
       </p>
@@ -261,7 +262,7 @@ export default function Field() {
           <Card className={layout}>
             <CardTitle>Acesso individual</CardTitle>
             {!ready && (
-              <p className="rounded-lg bg-muted p-3">
+              <p className="notice" data-tone="warning">
                 O acesso de campo precisa da configuração local do servidor e da
                 chave pública deste aparelho.
               </p>
@@ -314,7 +315,7 @@ export default function Field() {
               </fieldset>
             </form>
             <details className="text-sm">
-              <summary className="cursor-pointer font-semibold text-primary">
+              <summary className="cursor-pointer py-3 font-semibold text-primary">
                 Identificador para autorizar este aparelho
               </summary>
               <code className="mt-2 block break-all">
@@ -372,7 +373,7 @@ export default function Field() {
       )}
       {!session && !vault && (
         <a
-          className="block text-center font-semibold text-primary underline"
+          className="block py-3 text-center font-semibold text-primary underline underline-offset-4"
           href="/"
         >
           Ver painel de demonstração

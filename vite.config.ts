@@ -31,13 +31,21 @@ export default defineConfig({
         lang: "pt-BR",
         start_url: "/",
         display: "standalone",
-        background_color: "#f7f4ec",
-        theme_color: "#173f5f",
-        icons: [192, 512].map((size) => ({
-          src: "/icon-" + size + ".png",
-          sizes: size + "x" + size,
-          type: "image/png",
-        })),
+        background_color: "#F4F0E7",
+        theme_color: "#121411",
+        icons: [
+          ...[192, 512].map((size) => ({
+            src: "/icon-" + size + ".png",
+            sizes: size + "x" + size,
+            type: "image/png",
+          })),
+          {
+            src: "/icon-maskable-512.png",
+            sizes: "512x512",
+            type: "image/png",
+            purpose: "maskable",
+          },
+        ],
       },
       workbox: {
         globPatterns: ["**/*.{js,css,html,woff2,svg,png,webp}"],

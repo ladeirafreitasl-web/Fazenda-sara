@@ -3,6 +3,8 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "icons": "node scripts/icons.mjs",
+    "test:visual": "tsx tests/visual.ts",
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",

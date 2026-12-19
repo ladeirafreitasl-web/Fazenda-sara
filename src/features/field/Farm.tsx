@@ -115,7 +115,15 @@ export function Farm({
     }
   }
   if (!farm)
-    return <p role="status">{message || "Consultando a propriedade…"}</p>;
+    return (
+      <p
+        role="status"
+        className="notice"
+        data-tone={message ? "danger" : undefined}
+      >
+        {message || "Consultando a propriedade…"}
+      </p>
+    );
   return (
     <form onSubmit={submit}>
       <fieldset disabled={busy} className="space-y-5">
@@ -209,6 +217,7 @@ export function Farm({
                 </label>
                 <button
                   type="button"
+                  className="critical"
                   aria-label={"Remover divisão " + (i + 1)}
                   onClick={() =>
                     setDetail({
@@ -273,6 +282,7 @@ export function Farm({
               </label>
               <button
                 type="button"
+                className="critical"
                 aria-label={"Remover referência " + (i + 1)}
                 onClick={() =>
                   setDetail({
@@ -309,7 +319,7 @@ export function Farm({
           Salvar configuração
         </button>
       </fieldset>
-      <p role="status" className="mt-3">
+      <p role="status" className="mt-3 notice empty:hidden">
         {message}
       </p>
     </form>

@@ -280,14 +280,24 @@ export function Workspace({
       <header>
         <div className="topline">
           <div className="mark">
-            <img src="/marca.svg" alt="" width="50" height="50" />
+            <img src="/marca-escura.svg" alt="" width="50" height="50" />
             <div>
               <b>VALE DAS ARARAS</b>
               <small>{title}</small>
             </div>
           </div>
           <div className="tools">
-            <button className="sync-state" onClick={() => go("Sincronização")}>
+            <button
+              className="sync-state"
+              data-tone={
+                conflicts
+                  ? "danger"
+                  : pending || !connected
+                    ? "warning"
+                    : "success"
+              }
+              onClick={() => go("Sincronização")}
+            >
               {!connected ? (
                 <CloudOff />
               ) : pending || conflicts ? (
@@ -318,8 +328,6 @@ export function Workspace({
             </button>
           </div>
         </div>
-      </header>
-      <main>
         <nav className="field-nav" aria-label="Áreas operacionais">
           {nav.map(
             ([label, Icon, allowed]) =>
@@ -335,6 +343,8 @@ export function Workspace({
               ),
           )}
         </nav>
+      </header>
+      <main>
         <div className="field-hero">
           <div>
             {editing || memberPage ? (
@@ -387,11 +397,16 @@ export function Workspace({
               </button>
             )}
         </div>
-        <p role="status" className="notice empty:hidden">
+        <p
+          role="status"
+          aria-busy={busy}
+          className="notice empty:hidden"
+          data-tone={conflicts && !busy ? "danger" : undefined}
+        >
           {busy ? "Aguarde…" : message}
         </p>
         {!connected && (
-          <p className="notice">
+          <p className="notice" data-tone="warning">
             {session
               ? "Sem conexão. Sincronize quando a rede voltar."
               : "Cópia local desbloqueada. Para sincronizar, bloqueie e entre novamente com conexão."}
@@ -523,20 +538,20 @@ export function Workspace({
               aparelho até a confirmação do servidor.
             </p>
             {data.outbox.map((op) => (
-              <p key={op.op_id}>
+              <p key={op.op_id} className="text-warning font-semibold">
                 Pendente ·{" "}
                 {animals.find((a) => a.id === target(op))?.label ?? target(op)}{" "}
                 · {new Date(op.occurred_at).toLocaleString("pt-BR")}
               </p>
             ))}
             {conflicts > 0 && (
-              <p className="notice">
+              <p className="notice" data-tone="danger">
                 As operações em conflito continuam isoladas para conferência.
                 Não limpe o cofre. A resolução assistida ainda está pendente.
               </p>
             )}
             {data.conflicts.map(({ command, reason: why }) => (
-              <p key={command.op_id}>
+              <p key={command.op_id} className="text-danger">
                 <b>{reason[why] ?? "Revisar registro"}</b> ·{" "}
                 {command.kind === "weights"
                   ? command.data.weight_kg + " kg · "

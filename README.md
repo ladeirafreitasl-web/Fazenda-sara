@@ -2,6 +2,10 @@
 
 Gestão de pecuária de corte em ciclo completo. O painel da Vale das Araras roda em modo de demonstração local, sem autenticação. Todos os números e tarefas são exemplos sintéticos. A lista de atividades recentes mostra as tarefas concluídas na sessão, da mais recente à mais antiga. Desmarcar uma tarefa também a remove dessa lista. As alterações ficam em memória. Atualizar a página reinicia a demonstração. Os menus Rebanho, Manejo e Administração oferecem acesso à área operacional. Os demais descrevem recursos planejados.
 
+## Etapa 08.1 · Identidade visual
+
+[Galeria de telas, arquivos e validação da atualização offline](docs/etapa-08.1.md). As capturas da Etapa 08 ficam preservadas como referência histórica.
+
 ## Etapa 08 · Propriedade e rebanho
 
 Na rota `/campo`, o caderno permite cadastrar e editar animais individualmente, registrar grupos, acompanhar pesagens, genealogia, identificações, lotes, entradas e saídas. Os indicadores operacionais usam somente registros confirmados. A configuração administrativa da propriedade exige conexão e segundo fator para salvar.
@@ -39,12 +43,12 @@ SPA em React e TypeScript estrito, empacotada com Vite. O domínio do painel man
 | src/lib/utils.ts | Combinação de classes Tailwind |
 | src/index.css e components.json | Tokens e configuração do shadcn/ui |
 | src/App.test.tsx | Testes de interação com Vitest e Testing Library |
-| public/ | Ilustração, marca e ícones de instalação |
+| public/ | Marca, favicon e ícones de instalação |
 | vite.config.ts | Alias @, React, Tailwind e PWA |
 
-A marca da Vale das Araras combina uma arara e curvas do relevo em `public/marca.svg`. A paleta está em `src/index.css`. O fundo off-white e os cartões em branco quente dão contraste ao azul-marinho dos títulos, ícones e ações. O azul acinzentado identifica elementos secundários. O amarelo destaca pequenos detalhes da marca, o item ativo e uma das fases do gráfico. A paisagem de boas-vindas e as gravuras dos indicadores são ilustrações e não representam dados geográficos da propriedade.
+O símbolo do Vale das Araras é o pinheiro geométrico dentro do anel segmentado de `public/marca.svg`. A navegação em carvão, as ações em verde musgo e as superfícies claras seguem os tokens de `src/index.css`. As fontes Source Serif 4 e DM Sans são servidas localmente via Fontsource.
 
-As fontes Source Serif 4 e DM Sans são servidas localmente via Fontsource. Mantenha imagens e fontes no cache de arquivos públicos da PWA. Ao atualizar a identidade, gere os PNGs de instalação a partir da marca e confira as cores do tema em `index.html` e `vite.config.ts`.
+Use `npm run icons` para gerar a variante de fundo escuro, o favicon e os PNGs a partir da matriz vetorial. Confira o tema em `index.html` e `vite.config.ts` e rode `npm run test:visual` após o build. O ensaio usa Chromium local em perfil temporário.
 
 O menu lateral recolhível vira um diálogo em telas pequenas. Os cartões se adaptam à largura disponível. Preserve foco de teclado, redução de movimento e equivalentes textuais do gráfico em cabeças e percentuais.
 

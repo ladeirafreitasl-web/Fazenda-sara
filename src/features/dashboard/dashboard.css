@@ -8,67 +8,34 @@
   container: dashboard / inline-size;
 }
 .welcome {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  padding: 24px 3.6%;
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
-  height: clamp(184px, 20cqw, 260px);
-  border-radius: 20px;
-  background: linear-gradient(
-    106deg,
-    var(--color-card) 12%,
-    var(--color-background) 120%
-  );
-  border: 1px solid var(--color-border);
-  box-shadow: var(--shadow-card);
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  padding-block: clamp(6px, 1cqw, 14px);
+  gap: 6px 18px;
 }
-.welcome::before {
-  content: "";
-  position: absolute;
-  right: 0;
-  bottom: 0;
-  z-index: -1;
-  width: auto;
-  height: 100%;
-  aspect-ratio: 3;
-  background: url(/vale-das-araras.webp) right bottom / contain no-repeat;
-  mask-image: linear-gradient(112deg, transparent 5%, #000 33%);
-  mix-blend-mode: multiply;
+.welcome-kicker {
+  grid-column: 1/-1;
+  text-transform: uppercase;
+  font-size: var(--text-kicker);
+  font-weight: 750;
+  color: var(--color-primary);
+  letter-spacing: 0.17em;
 }
-.welcome-kicker,
+.welcome h2 {
+  font-family: var(--font-serif);
+  line-height: 1.04;
+  font-size: clamp(42px, 5cqw, 64px);
+  font-weight: 570;
+  letter-spacing: -0.046em;
+}
 .welcome-date {
   display: flex;
   align-items: center;
   gap: 9px;
-}
-.welcome-kicker {
-  text-transform: uppercase;
-  font-size: 11px;
-  font-weight: 750;
-  color: var(--color-primary);
-  letter-spacing: 0.16em;
-}
-.welcome-kicker::after {
-  content: "";
-  width: 32px;
-  height: 2px;
-  background: var(--color-accent);
-}
-.welcome h2 {
-  font-family: var(--font-serif);
-  line-height: 1.08;
-  font-size: clamp(40px, 5cqw, 68px);
-  font-weight: 590;
-  letter-spacing: -0.045em;
-  margin: 8px 0 18px;
-}
-.welcome-date {
-  color: var(--color-muted-foreground);
   font-size: 14px;
-  font-weight: 500;
+  font-weight: 550;
+  color: var(--color-muted-foreground);
 }
 .welcome-date svg {
   color: var(--color-primary);
@@ -79,75 +46,48 @@
   gap: var(--gap);
 }
 .indicator {
+  padding: var(--card-padding);
   position: relative;
-  isolation: isolate;
-  overflow: hidden;
-  padding: clamp(17px, 1.85cqw, 25px) clamp(18px, 2.15cqw, 30px);
-}
-.indicator::after {
-  content: "";
-  position: absolute;
-  width: 37%;
-  max-width: 146px;
-  aspect-ratio: 1;
-  background: url(/gravuras.webp) 0 center/300% no-repeat;
-  right: 2%;
-  bottom: -4%;
-  opacity: 0.86;
-  mix-blend-mode: multiply;
-  z-index: -1;
-  mask-image:
-    linear-gradient(transparent 0%, #000 20%, #000 72%, transparent 99%),
-    linear-gradient(to right, transparent, #000 7%, #000 91%, transparent 98%);
-  mask-composite: intersect;
-}
-.pasture::after {
-  background-position: 50% center;
-  opacity: 0.78;
-}
-.notebook::after {
-  background-position: 100% center;
-  width: 34%;
 }
 .indicator h2 {
-  display: flex;
-  gap: 11px;
-  align-items: center;
-  font-size: 14.5px;
-  color: var(--color-foreground);
+  padding-right: 46px;
+  font-size: 15px;
   font-weight: 600;
-  letter-spacing: -0.015em;
+  line-height: 1.35;
 }
 .indicator h2 > span {
+  position: absolute;
+  top: var(--card-padding);
+  right: var(--card-padding);
   display: grid;
-  flex-shrink: 0;
   place-items: center;
   color: var(--color-primary);
   background: var(--color-muted);
-  border-radius: 12px;
-  width: 38px;
-  height: 38px;
+  border-radius: 50%;
+  width: 46px;
+  height: 46px;
 }
 .cattle h2 > span {
-  color: var(--color-primary-foreground);
+  color: var(--color-card);
   background: var(--color-primary);
 }
 .notebook h2 > span {
-  background: color-mix(in srgb, var(--color-accent) 32%, var(--color-card));
+  background: var(--color-warning-bg);
+  color: var(--color-warning);
 }
 .indicator p {
   display: flex;
   align-items: baseline;
-  gap: 8px;
-  margin-top: 12px;
+  gap: 9px;
+  margin-top: 17px;
   font-size: 14px;
   color: var(--color-muted-foreground);
   font-weight: 500;
 }
 .indicator strong {
-  font-size: clamp(34px, 3.65cqw, 48px);
-  font-weight: 630;
-  line-height: 1.06;
+  font-size: clamp(38px, 3.9cqw, 50px);
+  font-weight: 640;
+  line-height: 1.03;
   letter-spacing: -0.055em;
   color: var(--color-primary);
 }
@@ -159,7 +99,7 @@
 .panel {
   display: flex;
   flex-direction: column;
-  padding: clamp(18px, 2.15cqw, 30px);
+  padding: var(--card-padding);
   container: panel / inline-size;
 }
 .panel-header {
@@ -175,16 +115,15 @@
 .unit-selector select,
 .filter {
   padding: 0 12px;
-  height: 38px;
+  height: var(--spacing-touch);
   font-size: 13px;
   font-weight: 600;
   color: var(--color-primary);
-  border-radius: 10px;
+  border-radius: var(--radius-control);
 }
 .unit-selector select {
   background: var(--color-card);
-  border: 1px solid var(--color-border);
-  box-shadow: 0 2px 3px #173f5f08;
+  border: 1px solid var(--color-input);
   padding-right: 31px;
   appearance: none;
 }
@@ -242,7 +181,11 @@
 .herd-chart > svg,
 .key-track {
   --color-foreground: var(--color-secondary);
-  --color-sand: var(--color-accent);
+  --color-sand: color-mix(
+    in srgb,
+    var(--color-accent) 92%,
+    var(--color-foreground)
+  );
 }
 .chart-key li {
   display: grid;
@@ -263,7 +206,7 @@
   grid-column: 1 / -1;
   height: 6px;
   border-radius: 6px;
-  background: color-mix(in srgb, var(--color-border) 65%, var(--color-card));
+  background: var(--color-background);
 }
 .key-track > span {
   display: block;
@@ -293,13 +236,7 @@
   background: color-mix(in srgb, var(--color-secondary) 25%, var(--color-card));
 }
 .filter:active {
-  box-shadow: inset 0 2px 4px #173f5f44;
-}
-@media (pointer: coarse) {
-  .unit-selector select,
-  .filter {
-    height: 44px;
-  }
+  background: var(--color-navigation);
 }
 .task-list li + li,
 .activity li + li {
@@ -330,8 +267,7 @@
   appearance: none;
   width: 21px;
   height: 21px;
-  border: 1.5px solid
-    color-mix(in srgb, var(--color-primary) 64%, var(--color-card));
+  border: 1.5px solid var(--color-secondary);
   border-radius: 50%;
   transition:
     border-color 0.18s,
@@ -382,7 +318,7 @@
   border-radius: 8px;
   color: var(--color-primary);
   background: var(--color-muted);
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 650;
   justify-self: end;
 }
@@ -430,17 +366,23 @@
 
 /* Os cartões acompanham o espaço que sobra ao recolher o menu. */
 @container dashboard (width < 990px) {
-  .indicator::after {
-    width: 34%;
-    bottom: -2%;
+  .indicator {
+    --card-padding: 18px;
   }
   .indicator h2 {
-    gap: 8px;
-    font-size: 13px;
+    font-size: 14px;
+    padding-right: 38px;
+  }
+  .indicator h2 > span {
+    width: 36px;
+    height: 36px;
+  }
+  .indicator h2 svg {
+    width: 21px;
   }
   .indicator p {
     font-size: 13px;
-    gap: 5px;
+    gap: 6px;
   }
 }
 @container dashboard (width < 810px) {
@@ -453,52 +395,28 @@
     grid-template-columns: 42% 1fr;
   }
   .herd-chart {
-    max-width: 205px;
-  }
-  .welcome::before {
-    height: min(100%, 23cqw);
-    mask-image:
-      linear-gradient(112deg, transparent 13%, #000 40%),
-      linear-gradient(transparent, #000 5%);
-    mask-composite: intersect;
+    max-width: 200px;
   }
   .welcome-date {
     font-size: 13px;
   }
-  .indicator::after {
-    opacity: 0.82;
-  }
 }
-@container dashboard (width < 675px) {
+@container dashboard (width < 710px) {
   .welcome {
-    --scene-height: clamp(130px, 39cqw, 235px);
-    background: var(--color-card);
-    border-radius: 16px;
-    height: calc(118px + var(--scene-height));
-    padding: 20px;
-    justify-content: flex-start;
-  }
-  .welcome::before {
-    height: var(--scene-height);
-    mask-image: linear-gradient(transparent, #000 7%);
-  }
-  .welcome h2 {
-    font-size: clamp(30px, 10.2cqw, 42px);
-    margin: 6px 0 9px;
-  }
-  .welcome-date {
-    font-size: 12.5px;
+    grid-template-columns: 1fr;
     gap: 6px;
   }
-  .welcome-kicker {
-    font-size: 10px;
-    gap: 7px;
+  .welcome h2 {
+    font-size: clamp(32px, 10.5cqw, 44px);
+  }
+  .welcome-date {
+    margin-top: 5px;
   }
   .indicators {
-    gap: clamp(9px, 2.5cqw, 14px);
+    gap: clamp(8px, 2.5cqw, 14px);
   }
   .indicator {
-    padding: 14px 10px;
+    padding: 16px 6px;
     text-align: center;
     border-radius: 14px;
     display: flex;
@@ -506,13 +424,13 @@
   }
   .indicator h2 {
     font-size: 13px;
-    line-height: 1.25;
-    display: block;
     text-wrap: balance;
-    margin-bottom: 7px;
+    padding: 0;
+    margin: 0 auto 10px;
   }
   .indicator h2 > span {
-    display: none;
+    position: static;
+    margin: 0 auto 9px;
   }
   .indicator p {
     margin-top: auto;
@@ -520,31 +438,19 @@
     font-size: 12px;
   }
   .indicator strong {
-    font-size: 28px;
-  }
-  .indicator::after {
-    position: static;
-    order: -1;
-    display: block;
-    align-self: center;
-    margin: -7px auto 4px;
-    opacity: 0.9;
-    width: clamp(55px, 16cqw, 73px);
+    font-size: 30px;
   }
 }
 @container dashboard (width < 485px) {
-  .indicator p {
-    display: block;
-    line-height: 1.5;
-  }
+  .indicator p,
   .indicator strong {
     display: block;
-    font-size: 27px;
+  }
+  .indicator strong {
+    margin-bottom: 3px;
   }
   .indicator h2 {
-    font-size: 12.5px;
-    max-width: 9ch;
-    margin-inline: auto;
+    max-width: 10ch;
   }
   .pasture h2 {
     max-width: 6ch;
@@ -579,7 +485,7 @@
     height: 5px;
   }
   .panel-header h2 {
-    font-size: 20px;
+    font-size: 19px;
   }
   .activity-empty {
     font-size: 13px;
@@ -627,16 +533,8 @@
   }
 }
 @container dashboard (width < 320px) {
-  .welcome {
-    padding: 17px;
-    --scene-height: 125px;
-    height: calc(105px + var(--scene-height));
-  }
   .welcome-date {
-    font-size: 11px;
-  }
-  .indicator {
-    padding-inline: 8px;
+    font-size: 12px;
   }
   .indicator h2 {
     font-size: 12px;

@@ -103,7 +103,7 @@ export function Navigation({ onOpen, onHome, collapsed }: NavigationProps) {
           aria-label="Vale das Araras"
           className="brand"
         >
-          <img src="/marca.svg" width="61" height="61" alt="" />
+          <img src="/marca-escura.svg" width="61" height="61" alt="" />
           {!collapsed && (
             <span aria-hidden="true">
               <span className="brand-prefix">Vale das</span>

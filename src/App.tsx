@@ -55,6 +55,13 @@ export function App() {
             >
               <PanelIcon size={20} />
             </button>
+            <img
+              className="header-mark lg:hidden"
+              src="/marca-escura.svg"
+              alt="Vale das Araras"
+              width="42"
+              height="42"
+            />
             <span className="header-divider max-sm:hidden" />
             <h1 className="text-[17px] tracking-tight font-semibold max-sm:sr-only">
               Visão geral
@@ -103,7 +110,7 @@ export function App() {
             </p>
             {fieldLink && (
               <a
-                className="mt-4 inline-flex rounded-xl bg-primary px-4 py-3 font-semibold text-card"
+                className="mt-4 inline-flex rounded-control bg-primary px-4 py-3 font-semibold text-card hover:bg-primary-hover"
                 href="/campo"
               >
                 Abrir caderno de campo
