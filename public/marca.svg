@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80" width="512" height="512">
+  <title>Vale das Araras</title>
+  <rect width="80" height="80" rx="18" fill="#f7f4ec"/>
+  <!-- Disco solar e o relevo do vale -->
+  <circle cx="38" cy="33" r="29" fill="#e9bd55"/>
+  <path fill="#f7f4ec" d="M6 43c15 0 37 7 55 22L36 74 7 59Z"/>
+  <path fill="#173f5f" d="M5 46c19 0 41 8 54 23C41 56 22 51 5 50Zm6 9c13 0 27 6 36 16-11-7-25-11-36-12Z"/>
+  <path fill="#6f9fba" d="M19 64c6 0 13 2 18 7l-18-4Z"/>
+  <!-- Cabeça e bico -->
+  <path fill="#173f5f" d="M22 15C9 17 7 30 16 38c-1-7 4-11 10-12 0-5-1-9-4-11Zm4 13c-3 1-6 3-7 6 4 0 7-2 7-6Z"/>
+  <path fill="#173f5f" d="M23 14C36 0 59 10 60 29 53 22 43 24 37 32c-6-1-10-4-10-9 0-3-1-6-4-9Z"/>
+  <path fill="#f7f4ec" d="M25 16C33 9 45 13 48 23c-5 0-9 3-12 7-5-1-8-4-8-8 0-3-1-5-3-6Z"/>
+  <circle cx="34.5" cy="19.5" r="3.3" fill="#173f5f"/>
+  <circle cx="35" cy="19" r="1" fill="#f7f4ec"/>
+  <!-- Asa e penas de voo -->
+  <path fill="#173f5f" stroke="#f7f4ec" stroke-width="1.4" paint-order="stroke" d="M34 49c-1-15 8-25 19-22 12 3 10 23 21 44-14-8-19-33-29-35 9 6 11 22 21 31-14-7-17-21-25-25 5 5 6 12 13 17-8-2-14-8-16-13l2 6Z"/>
+</svg>

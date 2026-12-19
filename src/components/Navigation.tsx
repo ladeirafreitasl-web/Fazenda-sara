@@ -1,0 +1,147 @@
+import {
+  Bell,
+  Boxes,
+  CalendarDays,
+  ChartNoAxesCombined,
+  ChevronRight,
+  Dna,
+  HeartPulse,
+  LayoutDashboard,
+  MapPinned,
+  Settings,
+  Wallet,
+  X,
+} from "lucide-react";
+import type { LucideProps } from "lucide-react";
+import type { ComponentType } from "react";
+import * as Dialog from "@radix-ui/react-dialog";
+import { Pasture } from "./FarmIcons";
+import { Cattle } from "./Cattle";
+
+export interface Module {
+  name: string;
+  icon: ComponentType<LucideProps>;
+  features: string;
+}
+
+const sections = [
+  {
+    title: "Pecuária",
+    items: [
+      { name: "Rebanho", icon: Cattle, features: "Animais · Lotes" },
+      { name: "Reprodução", icon: Dna, features: "Reprodução · Genética" },
+      { name: "Sanidade", icon: HeartPulse, features: "Sanidade" },
+      { name: "Manejo", icon: CalendarDays, features: "Manejo · Pesagens" },
+      {
+        name: "Pastagens",
+        icon: Pasture,
+        features: "Pastagens · Nutrição · Produção",
+      },
+    ],
+  },
+  {
+    title: "Gestão",
+    items: [
+      { name: "Estoque", icon: Boxes, features: "Estoque · Compras · Vendas" },
+      { name: "Financeiro", icon: Wallet, features: "Financeiro · Patrimônio" },
+      {
+        name: "Relatórios",
+        icon: ChartNoAxesCombined,
+        features: "Relatórios · Documentos",
+      },
+      { name: "Mapas", icon: MapPinned, features: "Mapas" },
+    ],
+  },
+] satisfies { title: string; items: Module[] }[];
+
+const administration: Module = {
+  name: "Administração",
+  icon: Settings,
+  features: "Funcionários · Permissões",
+};
+export const notifications: Module = {
+  name: "Notificações",
+  icon: Bell,
+  features: "Notificações",
+};
+
+interface NavigationProps {
+  onOpen: (item: Module) => void;
+  onHome?: () => void;
+  collapsed?: boolean;
+}
+
+export function Navigation({ onOpen, onHome, collapsed }: NavigationProps) {
+  function moduleButton(item: Module) {
+    return (
+      <button
+        key={item.name}
+        type="button"
+        title={collapsed ? item.name : undefined}
+        aria-label={item.name}
+        className="nav-link"
+        aria-haspopup="dialog"
+        onClick={() => onOpen(item)}
+      >
+        <item.icon size={20} aria-hidden="true" />
+        {!collapsed && (
+          <>
+            {item.name}
+            <ChevronRight size={15} className="nav-arrow" />
+          </>
+        )}
+      </button>
+    );
+  }
+
+  return (
+    <>
+      <div className="brand-row">
+        <a
+          href="#painel"
+          onClick={onHome}
+          aria-label="Vale das Araras"
+          className="brand"
+        >
+          <img src="/marca.svg" width="61" height="61" alt="" />
+          {!collapsed && (
+            <span aria-hidden="true">
+              <span className="brand-prefix">Vale das</span>
+              <span className="brand-name">Araras</span>
+            </span>
+          )}
+        </a>
+        {onHome && (
+          <Dialog.Close aria-label="Fechar menu" className="icon-button">
+            <X size={22} />
+          </Dialog.Close>
+        )}
+      </div>
+      <nav aria-label="Principal" className="navigation">
+        <a
+          href="#painel"
+          aria-current="page"
+          aria-label="Visão geral"
+          title={collapsed ? "Visão geral" : undefined}
+          onClick={onHome}
+          className="nav-link"
+        >
+          <LayoutDashboard size={20} aria-hidden="true" />
+          {!collapsed && "Visão geral"}
+        </a>
+        {sections.map((section) => (
+          <div key={section.title} role="group" aria-label={section.title}>
+            {collapsed ? (
+              <div className="nav-divider" />
+            ) : (
+              <p className="nav-heading">{section.title}</p>
+            )}
+            {section.items.map(moduleButton)}
+          </div>
+        ))}
+        <div className="nav-divider" />
+        {moduleButton(administration)}
+      </nav>
+    </>
+  );
+}

@@ -1,0 +1,28 @@
+import type { ComponentProps } from "react";
+import { cn } from "@/lib/utils";
+
+export function Card({ className, ...props }: ComponentProps<"div">) {
+  return (
+    <div
+      data-slot="card"
+      className={cn(
+        "bg-card text-card-foreground rounded-2xl border shadow-card min-w-0",
+        className,
+      )}
+      {...props}
+    />
+  );
+}
+
+export function CardTitle({ className, ...props }: ComponentProps<"h2">) {
+  return (
+    <h2
+      data-slot="card-title"
+      className={cn(
+        "font-serif text-[1.4rem] font-semibold leading-tight tracking-tight",
+        className,
+      )}
+      {...props}
+    />
+  );
+}

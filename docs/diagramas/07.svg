@@ -1,0 +1,193 @@
+<svg width="808pt" height="545pt"
+ viewBox="0.00 0.00 807.80 544.80" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(14.4 530.4)">
+<title>Compras, vendas e financeiro</title>
+<polygon fill="#fffefa" stroke="transparent" points="-14.4,14.4 -14.4,-530.4 793.4,-530.4 793.4,14.4 -14.4,14.4"/>
+
+<g id="edge1" class="edge">
+<title>trades&#45;&gt;parties</title>
+<path fill="none" stroke="#557e97" stroke-width="1.45" d="M121.41,-421.27C127.97,-432.52 134.79,-444.24 140.85,-454.62"/>
+<polygon fill="#557e97" stroke="#557e97" stroke-width="1.45" points="144.51,-460.91 138.08,-456.32 142.5,-457.91 140.69,-454.8 140.88,-454.69 141.08,-454.57 142.89,-457.68 143.68,-453.05 144.51,-460.91 144.51,-460.91"/>
+</g>
+
+<g id="edge2" class="edge">
+<title>trade_lines&#45;&gt;trades</title>
+<path fill="none" stroke="#557e97" stroke-width="1.45" d="M82.27,-282.27C83.57,-292.96 84.92,-304.06 86.21,-314.64"/>
+<polygon fill="#557e97" stroke="#557e97" stroke-width="1.45" points="87.08,-321.86 83,-315.11 86.43,-318.32 85.99,-314.74 86.22,-314.72 86.44,-314.69 86.87,-318.26 89.43,-314.32 87.08,-321.86 87.08,-321.86"/>
+</g>
+
+<g id="edge4" class="edge">
+<title>titles&#45;&gt;parties</title>
+<path fill="none" stroke="#557e97" stroke-width="1.45" d="M225.41,-271.06C222.84,-312.03 216.18,-371.7 199,-421 194.99,-432.51 188.89,-444.25 182.71,-454.6"/>
+<polygon fill="#557e97" stroke="#557e97" stroke-width="1.45" points="178.86,-460.85 179.88,-453.02 180.56,-457.66 182.44,-454.6 182.63,-454.72 182.83,-454.84 180.94,-457.9 185.39,-456.42 178.86,-460.85 178.86,-460.85"/>
+</g>
+
+<g id="edge3" class="edge">
+<title>titles&#45;&gt;trades</title>
+<path fill="none" stroke="#557e97" stroke-width="1.45" d="M182.75,-271.37C169.65,-285.84 155.23,-301.77 141.85,-316.55"/>
+<polygon fill="#557e97" stroke="#557e97" stroke-width="1.45" points="136.97,-321.93 139.4,-314.42 139.22,-319.11 141.64,-316.44 141.81,-316.6 141.97,-316.75 139.56,-319.42 144.21,-318.77 136.97,-321.93 136.97,-321.93"/>
+</g>
+
+<g id="edge6" class="edge">
+<title>journal_lines&#45;&gt;accounts</title>
+<path fill="none" stroke="#557e97" stroke-width="1.45" d="M562,-121.16C562,-143.25 562,-167.53 562,-186.55"/>
+<polygon fill="#557e97" stroke="#557e97" stroke-width="1.45" points="562,-193.83 558.76,-186.63 561.78,-190.23 561.78,-186.63 562,-186.63 562.23,-186.63 562.23,-190.23 565.24,-186.63 562,-193.83 562,-193.83"/>
+</g>
+
+<g id="edge7" class="edge">
+<title>journal_lines&#45;&gt;cost_centers</title>
+<path fill="none" stroke="#557e97" stroke-width="1.45" d="M617.91,-121.16C639.34,-144.03 662.97,-169.25 681.06,-188.55"/>
+<polygon fill="#557e97" stroke="#557e97" stroke-width="1.45" points="686.01,-193.83 678.72,-190.8 683.39,-191.36 680.92,-188.73 681.09,-188.58 681.25,-188.43 683.71,-191.05 683.45,-186.36 686.01,-193.83 686.01,-193.83"/>
+</g>
+
+<g id="edge5" class="edge">
+<title>journal_lines&#45;&gt;journal_entries</title>
+<path fill="none" stroke="#557e97" stroke-width="1.45" d="M498.59,-121.16C482.6,-136.2 465.54,-152.25 449.89,-166.97"/>
+<polygon fill="#557e97" stroke="#557e97" stroke-width="1.45" points="444.64,-171.91 447.67,-164.62 447.11,-169.28 449.73,-166.81 449.89,-166.98 450.04,-167.14 447.42,-169.61 452.11,-169.34 444.64,-171.91 444.64,-171.91"/>
+</g>
+
+<g id="edge8" class="edge">
+<title>settlements&#45;&gt;titles</title>
+<path fill="none" stroke="#557e97" stroke-width="1.45" d="M276.36,-121.16C269.14,-135.68 261.46,-151.14 254.36,-165.43"/>
+<polygon fill="#557e97" stroke="#557e97" stroke-width="1.45" points="251.14,-171.91 251.44,-164.02 252.54,-168.59 254.14,-165.36 254.34,-165.46 254.55,-165.56 252.94,-168.79 257.25,-166.91 251.14,-171.91 251.14,-171.91"/>
+</g>
+
+<g id="edge9" class="edge">
+<title>settlements&#45;&gt;journal_entries</title>
+<path fill="none" stroke="#557e97" stroke-width="1.45" d="M338.64,-121.16C346.59,-135.68 355.05,-151.14 362.87,-165.43"/>
+<polygon fill="#557e97" stroke="#557e97" stroke-width="1.45" points="366.41,-171.91 360.12,-167.15 364.49,-168.86 362.76,-165.7 362.96,-165.6 363.16,-165.49 364.88,-168.65 365.8,-164.04 366.41,-171.91 366.41,-171.91"/>
+</g>
+
+<g id="node1" class="node">
+<title>parties</title>
+<polygon fill="#fffefa" stroke="transparent" points="114,-461 114,-516 206,-516 206,-461 114,-461"/>
+<polygon fill="#e6eff4" stroke="transparent" points="115,-483.5 115,-514.5 205,-514.5 205,-483.5 115,-483.5"/>
+<text text-anchor="start" x="123" y="-496.3" font-family="DejaVu Sans" font-weight="bold" font-size="14.00" fill="#173f5f">parties</text>
+<text text-anchor="start" x="179" y="-496.3" font-family="DejaVu Sans" font-size="12.00"> &#160;</text>
+<text text-anchor="start" x="187" y="-496.3" font-family="DejaVu Sans" font-size="10.00" fill="#173f5f"> P</text>
+<polygon fill="#f7f4ec" stroke="transparent" points="115,-461.5 115,-483.5 205,-483.5 205,-461.5 115,-461.5"/>
+<text text-anchor="start" x="120" y="-470.7" font-family="DejaVu Sans" font-weight="bold" font-size="11.00" fill="#263746">PK</text>
+<text text-anchor="start" x="137" y="-470.7" font-family="DejaVu Sans" font-size="11.00" fill="#263746"> &#160;&#160;id</text>
+<polygon fill="none" stroke="#b8ceda" points="114,-461 114,-516 206,-516 206,-461 114,-461"/>
+</g>
+
+<g id="node2" class="node">
+<title>trades</title>
+<polygon fill="#fffefa" stroke="transparent" points="0,-322 0,-421 186,-421 186,-322 0,-322"/>
+<polygon fill="#173f5f" stroke="transparent" points="1,-388.5 1,-419.5 185,-419.5 185,-388.5 1,-388.5"/>
+<text text-anchor="start" x="9" y="-401.3" font-family="DejaVu Sans" font-weight="bold" font-size="14.00" fill="#fffefa">trades</text>
+<text text-anchor="start" x="61" y="-401.3" font-family="DejaVu Sans" font-size="12.00"> &#160;</text>
+<text text-anchor="start" x="69" y="-401.3" font-family="DejaVu Sans" font-size="10.00" fill="#fffefa"> P</text>
+<polygon fill="#f7f4ec" stroke="transparent" points="1,-366.5 1,-388.5 185,-388.5 185,-366.5 1,-366.5"/>
+<text text-anchor="start" x="6" y="-375.7" font-family="DejaVu Sans" font-weight="bold" font-size="11.00" fill="#263746">PK</text>
+<text text-anchor="start" x="23" y="-375.7" font-family="DejaVu Sans" font-size="11.00" fill="#263746"> &#160;&#160;id</text>
+<text text-anchor="start" x="6" y="-352.7" font-family="DejaVu Sans" font-size="11.00" fill="#263746">counterparty → parties</text>
+<text text-anchor="start" x="6" y="-330.7" font-family="DejaVu Sans" font-size="11.00" fill="#263746">approved_event? → 04 · events</text>
+<polygon fill="none" stroke="#b8ceda" points="0,-322 0,-421 186,-421 186,-322 0,-322"/>
+</g>
+
+<g id="node3" class="node">
+<title>trade_lines</title>
+<polygon fill="#fffefa" stroke="transparent" points="0,-161 0,-282 150,-282 150,-161 0,-161"/>
+<polygon fill="#e6eff4" stroke="transparent" points="1,-249.5 1,-280.5 149,-280.5 149,-249.5 1,-249.5"/>
+<text text-anchor="start" x="9" y="-262.3" font-family="DejaVu Sans" font-weight="bold" font-size="14.00" fill="#173f5f">trade_lines</text>
+<text text-anchor="start" x="96" y="-262.3" font-family="DejaVu Sans" font-size="12.00"> &#160;</text>
+<text text-anchor="start" x="104" y="-262.3" font-family="DejaVu Sans" font-size="10.00" fill="#173f5f"> P</text>
+<polygon fill="#f7f4ec" stroke="transparent" points="1,-227.5 1,-249.5 149,-249.5 149,-227.5 1,-227.5"/>
+<text text-anchor="start" x="6" y="-236.7" font-family="DejaVu Sans" font-weight="bold" font-size="11.00" fill="#263746">PK</text>
+<text text-anchor="start" x="23" y="-236.7" font-family="DejaVu Sans" font-size="11.00" fill="#263746"> &#160;&#160;id</text>
+<text text-anchor="start" x="6" y="-213.7" font-family="DejaVu Sans" font-size="11.00" fill="#263746">trade → trades</text>
+<text text-anchor="start" x="6" y="-191.7" font-family="DejaVu Sans" font-size="11.00" fill="#263746">animal? → 02 · animals</text>
+<text text-anchor="start" x="6" y="-169.7" font-family="DejaVu Sans" font-size="11.00" fill="#263746">product? → 06 · products</text>
+<polygon fill="none" stroke="#b8ceda" points="0,-161 0,-282 150,-282 150,-161 0,-161"/>
+</g>
+
+<g id="node4" class="node">
+<title>accounts</title>
+<polygon fill="#fffefa" stroke="transparent" points="508.5,-194 508.5,-249 615.5,-249 615.5,-194 508.5,-194"/>
+<polygon fill="#e6eff4" stroke="transparent" points="510,-216.5 510,-247.5 615,-247.5 615,-216.5 510,-216.5"/>
+<text text-anchor="start" x="518" y="-229.3" font-family="DejaVu Sans" font-weight="bold" font-size="14.00" fill="#173f5f">accounts</text>
+<text text-anchor="start" x="589" y="-229.3" font-family="DejaVu Sans" font-size="12.00"> &#160;</text>
+<text text-anchor="start" x="597" y="-229.3" font-family="DejaVu Sans" font-size="10.00" fill="#173f5f"> P</text>
+<polygon fill="#f7f4ec" stroke="transparent" points="510,-194.5 510,-216.5 615,-216.5 615,-194.5 510,-194.5"/>
+<text text-anchor="start" x="515" y="-203.7" font-family="DejaVu Sans" font-weight="bold" font-size="11.00" fill="#263746">PK</text>
+<text text-anchor="start" x="532" y="-203.7" font-family="DejaVu Sans" font-size="11.00" fill="#263746"> &#160;&#160;id</text>
+<polygon fill="none" stroke="#b8ceda" points="508.5,-194 508.5,-249 615.5,-249 615.5,-194 508.5,-194"/>
+</g>
+
+<g id="node5" class="node">
+<title>cost_centers</title>
+<polygon fill="#fffefa" stroke="transparent" points="643,-194 643,-249 779,-249 779,-194 643,-194"/>
+<polygon fill="#e6eff4" stroke="transparent" points="644,-216.5 644,-247.5 778,-247.5 778,-216.5 644,-216.5"/>
+<text text-anchor="start" x="652" y="-229.3" font-family="DejaVu Sans" font-weight="bold" font-size="14.00" fill="#173f5f">cost_centers</text>
+<text text-anchor="start" x="752" y="-229.3" font-family="DejaVu Sans" font-size="12.00"> &#160;</text>
+<text text-anchor="start" x="760" y="-229.3" font-family="DejaVu Sans" font-size="10.00" fill="#173f5f"> P</text>
+<polygon fill="#f7f4ec" stroke="transparent" points="644,-194.5 644,-216.5 778,-216.5 778,-194.5 644,-194.5"/>
+<text text-anchor="start" x="649" y="-203.7" font-family="DejaVu Sans" font-weight="bold" font-size="11.00" fill="#263746">PK</text>
+<text text-anchor="start" x="666" y="-203.7" font-family="DejaVu Sans" font-size="11.00" fill="#263746"> &#160;&#160;id</text>
+<polygon fill="none" stroke="#b8ceda" points="643,-194 643,-249 779,-249 779,-194 643,-194"/>
+</g>
+
+<g id="node6" class="node">
+<title>titles</title>
+<polygon fill="#fffefa" stroke="transparent" points="177,-172 177,-271 277,-271 277,-172 177,-172"/>
+<polygon fill="#e6eff4" stroke="transparent" points="178,-238.5 178,-269.5 276,-269.5 276,-238.5 178,-238.5"/>
+<text text-anchor="start" x="186" y="-251.3" font-family="DejaVu Sans" font-weight="bold" font-size="14.00" fill="#173f5f">titles</text>
+<text text-anchor="start" x="227" y="-251.3" font-family="DejaVu Sans" font-size="12.00"> &#160;</text>
+<text text-anchor="start" x="235" y="-251.3" font-family="DejaVu Sans" font-size="10.00" fill="#173f5f"> P</text>
+<polygon fill="#f7f4ec" stroke="transparent" points="178,-216.5 178,-238.5 276,-238.5 276,-216.5 178,-216.5"/>
+<text text-anchor="start" x="183" y="-225.7" font-family="DejaVu Sans" font-weight="bold" font-size="11.00" fill="#263746">PK</text>
+<text text-anchor="start" x="200" y="-225.7" font-family="DejaVu Sans" font-size="11.00" fill="#263746"> &#160;&#160;id</text>
+<text text-anchor="start" x="183" y="-202.7" font-family="DejaVu Sans" font-size="11.00" fill="#263746">trade? → trades</text>
+<text text-anchor="start" x="183" y="-180.7" font-family="DejaVu Sans" font-size="11.00" fill="#263746">party → parties</text>
+<polygon fill="none" stroke="#b8ceda" points="177,-172 177,-271 277,-271 277,-172 177,-172"/>
+</g>
+
+<g id="node7" class="node">
+<title>journal_entries</title>
+<polygon fill="#fffefa" stroke="transparent" points="304.5,-172 304.5,-271 481.5,-271 481.5,-172 304.5,-172"/>
+<polygon fill="#e6eff4" stroke="transparent" points="306,-238.5 306,-269.5 481,-269.5 481,-238.5 306,-238.5"/>
+<text text-anchor="start" x="314" y="-251.3" font-family="DejaVu Sans" font-weight="bold" font-size="14.00" fill="#173f5f">journal_entries</text>
+<text text-anchor="start" x="432" y="-251.3" font-family="DejaVu Sans" font-size="12.00"> &#160;</text>
+<text text-anchor="start" x="440" y="-251.3" font-family="DejaVu Sans" font-size="10.00" fill="#173f5f"> P</text>
+<polygon fill="#f7f4ec" stroke="transparent" points="306,-216.5 306,-238.5 481,-238.5 481,-216.5 306,-216.5"/>
+<text text-anchor="start" x="311" y="-225.7" font-family="DejaVu Sans" font-weight="bold" font-size="11.00" fill="#263746">PK</text>
+<text text-anchor="start" x="328" y="-225.7" font-family="DejaVu Sans" font-size="11.00" fill="#263746"> &#160;&#160;id</text>
+<text text-anchor="start" x="311" y="-202.7" font-family="DejaVu Sans" font-size="11.00" fill="#263746">event → 04 · events</text>
+<text text-anchor="start" x="311" y="-180.7" font-family="DejaVu Sans" font-size="11.00" fill="#263746">reversal_of? → journal_entries</text>
+<polygon fill="none" stroke="#b8ceda" points="304.5,-172 304.5,-271 481.5,-271 481.5,-172 304.5,-172"/>
+</g>
+
+<g id="node8" class="node">
+<title>journal_lines</title>
+<polygon fill="#fffefa" stroke="transparent" points="492,0 492,-121 632,-121 632,0 492,0"/>
+<polygon fill="#e6eff4" stroke="transparent" points="493,-88.5 493,-119.5 631,-119.5 631,-88.5 493,-88.5"/>
+<text text-anchor="start" x="501" y="-101.3" font-family="DejaVu Sans" font-weight="bold" font-size="14.00" fill="#173f5f">journal_lines</text>
+<text text-anchor="start" x="600" y="-101.3" font-family="DejaVu Sans" font-size="12.00"> &#160;</text>
+<text text-anchor="start" x="608" y="-101.3" font-family="DejaVu Sans" font-size="10.00" fill="#173f5f"> P</text>
+<polygon fill="#f7f4ec" stroke="transparent" points="493,-66.5 493,-88.5 631,-88.5 631,-66.5 493,-66.5"/>
+<text text-anchor="start" x="498" y="-75.7" font-family="DejaVu Sans" font-weight="bold" font-size="11.00" fill="#263746">PK</text>
+<text text-anchor="start" x="515" y="-75.7" font-family="DejaVu Sans" font-size="11.00" fill="#263746"> &#160;&#160;P, entry, line_no</text>
+<text text-anchor="start" x="498" y="-52.7" font-family="DejaVu Sans" font-size="11.00" fill="#263746">entry → journal_entries</text>
+<text text-anchor="start" x="498" y="-30.7" font-family="DejaVu Sans" font-size="11.00" fill="#263746">account → accounts</text>
+<text text-anchor="start" x="498" y="-8.7" font-family="DejaVu Sans" font-size="11.00" fill="#263746">center? → cost_centers</text>
+<polygon fill="none" stroke="#b8ceda" points="492,0 492,-121 632,-121 632,0 492,0"/>
+</g>
+
+<g id="node9" class="node">
+<title>settlements</title>
+<polygon fill="#fffefa" stroke="transparent" points="225,0 225,-121 387,-121 387,0 225,0"/>
+<polygon fill="#e6eff4" stroke="transparent" points="226,-88.5 226,-119.5 386,-119.5 386,-88.5 226,-88.5"/>
+<text text-anchor="start" x="234" y="-101.3" font-family="DejaVu Sans" font-weight="bold" font-size="14.00" fill="#173f5f">settlements</text>
+<text text-anchor="start" x="329" y="-101.3" font-family="DejaVu Sans" font-size="12.00"> &#160;</text>
+<text text-anchor="start" x="337" y="-101.3" font-family="DejaVu Sans" font-size="10.00" fill="#173f5f"> P</text>
+<polygon fill="#f7f4ec" stroke="transparent" points="226,-66.5 226,-88.5 386,-88.5 386,-66.5 226,-66.5"/>
+<text text-anchor="start" x="231" y="-75.7" font-family="DejaVu Sans" font-weight="bold" font-size="11.00" fill="#263746">PK</text>
+<text text-anchor="start" x="248" y="-75.7" font-family="DejaVu Sans" font-size="11.00" fill="#263746"> &#160;&#160;id</text>
+<text text-anchor="start" x="231" y="-52.7" font-family="DejaVu Sans" font-size="11.00" fill="#263746">title → titles</text>
+<text text-anchor="start" x="231" y="-30.7" font-family="DejaVu Sans" font-size="11.00" fill="#263746">entry → journal_entries</text>
+<text text-anchor="start" x="231" y="-8.7" font-family="DejaVu Sans" font-size="11.00" fill="#263746">reversal_of? → settlements</text>
+<polygon fill="none" stroke="#b8ceda" points="225,0 225,-121 387,-121 387,0 225,0"/>
+</g>
+</g>
+</svg>

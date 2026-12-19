@@ -1,0 +1,262 @@
+<svg width="1086pt" height="501pt"
+ viewBox="0.00 0.00 1085.80 500.80" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(14.4 486.4)">
+<title>Propriedades, identidade e permissões</title>
+<polygon fill="#fffefa" stroke="transparent" points="-14.4,14.4 -14.4,-486.4 1071.4,-486.4 1071.4,14.4 -14.4,14.4"/>
+
+<g id="edge1" class="edge">
+<title>profiles&#45;&gt;auth_users</title>
+<path fill="none" stroke="#557e97" stroke-width="1.45" d="M622.5,-377.05C622.5,-387.63 622.5,-399.08 622.5,-409.44"/>
+<polygon fill="#557e97" stroke="#557e97" stroke-width="1.45" points="622.5,-416.77 619.26,-409.57 622.28,-413.17 622.28,-409.57 622.5,-409.57 622.73,-409.57 622.73,-413.17 625.74,-409.57 622.5,-416.77 622.5,-416.77"/>
+</g>
+
+<g id="edge2" class="edge">
+<title>properties&#45;&gt;profiles</title>
+<path fill="none" stroke="#557e97" stroke-width="1.45" d="M163.08,-252.28C170.23,-255.13 177.44,-257.76 184.5,-260 318.05,-302.43 482.34,-323.65 566.69,-332.41"/>
+<polygon fill="#557e97" stroke="#557e97" stroke-width="1.45" points="573.86,-333.14 566.37,-335.63 570.26,-333 566.68,-332.63 566.7,-332.41 566.72,-332.18 570.3,-332.55 567.03,-329.18 573.86,-333.14 573.86,-333.14"/>
+</g>
+
+<g id="edge3" class="edge">
+<title>properties&#45;&gt;memberships</title>
+<path fill="none" stroke="#557e97" stroke-width="1.45" stroke-dasharray="5,2" d="M163.3,-167.69C223.14,-142.06 305.92,-118.45 377,-141 394.79,-146.64 412.13,-156.79 427.19,-167.61"/>
+<polygon fill="#557e97" stroke="#557e97" stroke-width="1.45" points="433.06,-171.95 425.34,-170.28 430.03,-169.99 427.13,-167.85 427.27,-167.67 427.4,-167.49 430.3,-169.63 429.19,-165.06 433.06,-171.95 433.06,-171.95"/>
+</g>
+
+<g id="edge4" class="edge">
+<title>memberships&#45;&gt;profiles</title>
+<path fill="none" stroke="#557e97" stroke-width="1.45" d="M519.6,-249.3C536.4,-263.7 555.64,-280.19 572.91,-294.99"/>
+<polygon fill="#557e97" stroke="#557e97" stroke-width="1.45" points="578.68,-299.94 571.1,-297.71 575.8,-297.77 573.07,-295.42 573.21,-295.25 573.36,-295.08 576.09,-297.43 575.32,-292.79 578.68,-299.94 578.68,-299.94"/>
+</g>
+
+<g id="edge7" class="edge">
+<title>member_grants&#45;&gt;profiles</title>
+<path fill="none" stroke="#557e97" stroke-width="1.45" d="M254.05,-121.03C245.21,-133.38 237.4,-146.94 232.5,-161 218.01,-202.55 204.58,-225.99 232.5,-260 274.12,-310.7 468.88,-328.84 566.47,-334.81"/>
+<polygon fill="#557e97" stroke="#557e97" stroke-width="1.45" points="573.9,-335.26 566.52,-338.06 570.29,-335.27 566.7,-335.05 566.71,-334.83 566.72,-334.6 570.32,-334.82 566.9,-331.59 573.9,-335.26 573.9,-335.26"/>
+</g>
+
+<g id="edge5" class="edge">
+<title>member_grants&#45;&gt;memberships</title>
+<path fill="none" stroke="#557e97" stroke-width="1.45" d="M377.73,-121.27C394.52,-136.42 412.22,-152.39 427.88,-166.52"/>
+<polygon fill="#557e97" stroke="#557e97" stroke-width="1.45" points="433.55,-171.64 426.03,-169.22 430.73,-169.4 428.05,-166.98 428.2,-166.82 428.35,-166.65 431.03,-169.06 430.37,-164.41 433.55,-171.64 433.55,-171.64"/>
+</g>
+
+<g id="edge6" class="edge">
+<title>member_grants&#45;&gt;permissions</title>
+<path fill="none" stroke="#557e97" stroke-width="1.45" d="M311.5,-121.27C311.5,-139.61 311.5,-159.16 311.5,-175.19"/>
+<polygon fill="#557e97" stroke="#557e97" stroke-width="1.45" points="311.5,-182.75 308.26,-175.55 311.28,-179.15 311.28,-175.55 311.5,-175.55 311.73,-175.55 311.73,-179.15 314.74,-175.55 311.5,-182.75 311.5,-182.75"/>
+</g>
+
+<g id="edge8" class="edge">
+<title>login_directory&#45;&gt;profiles</title>
+<path fill="none" stroke="#557e97" stroke-width="1.45" d="M768.37,-249.13C739.44,-266.66 705.31,-287.34 677.34,-304.28"/>
+<polygon fill="#557e97" stroke="#557e97" stroke-width="1.45" points="671.11,-308.05 675.59,-301.55 674.07,-306 677.15,-304.13 677.27,-304.32 677.38,-304.52 674.3,-306.38 678.95,-307.09 671.11,-308.05 671.11,-308.05"/>
+</g>
+
+<g id="edge9" class="edge">
+<title>invitations&#45;&gt;profiles</title>
+<path fill="none" stroke="#557e97" stroke-width="1.45" d="M934.42,-253.11C929.8,-255.61 925.13,-257.95 920.5,-260 839.96,-295.71 739.62,-317.56 678.35,-328.6"/>
+<polygon fill="#557e97" stroke="#557e97" stroke-width="1.45" points="671.07,-329.89 677.6,-325.44 674.58,-329.04 678.12,-328.41 678.16,-328.63 678.2,-328.85 674.66,-329.48 678.73,-331.82 671.07,-329.89 671.07,-329.89"/>
+</g>
+
+<g id="edge10" class="edge">
+<title>devices&#45;&gt;profiles</title>
+<path fill="none" stroke="#557e97" stroke-width="1.45" d="M622.5,-249.3C622.5,-262.88 622.5,-278.33 622.5,-292.47"/>
+<polygon fill="#557e97" stroke="#557e97" stroke-width="1.45" points="622.5,-299.72 619.26,-292.52 622.28,-296.12 622.28,-292.52 622.5,-292.52 622.73,-292.52 622.73,-296.12 625.74,-292.52 622.5,-299.72 622.5,-299.72"/>
+</g>
+
+<g id="edge12" class="edge">
+<title>device_access&#45;&gt;memberships</title>
+<path fill="none" stroke="#557e97" stroke-width="1.45" d="M502.96,-110.37C498.1,-127.91 492.65,-147.58 487.9,-164.74"/>
+<polygon fill="#557e97" stroke="#557e97" stroke-width="1.45" points="485.91,-171.93 484.71,-164.13 486.65,-168.4 487.61,-164.93 487.83,-164.99 488.05,-165.05 487.08,-168.52 490.95,-165.86 485.91,-171.93 485.91,-171.93"/>
+</g>
+
+<g id="edge11" class="edge">
+<title>device_access&#45;&gt;devices</title>
+<path fill="none" stroke="#557e97" stroke-width="1.45" d="M551.5,-110.37C564.28,-128.22 578.65,-148.28 591.1,-165.66"/>
+<polygon fill="#557e97" stroke="#557e97" stroke-width="1.45" points="595.59,-171.93 588.77,-167.97 593.32,-169.14 591.22,-166.21 591.4,-166.08 591.58,-165.95 593.68,-168.88 594.04,-164.19 595.59,-171.93 595.59,-171.93"/>
+</g>
+
+<g id="edge13" class="edge">
+<title>app_sessions&#45;&gt;profiles</title>
+<path fill="none" stroke="#557e97" stroke-width="1.45" d="M704.36,-110.21C705.84,-151.53 703.68,-211.63 684.5,-260 679.73,-272.03 672.42,-283.67 664.48,-294.11"/>
+<polygon fill="#557e97" stroke="#557e97" stroke-width="1.45" points="660.01,-299.79 661.92,-292.13 662.06,-296.82 664.29,-293.99 664.47,-294.13 664.64,-294.27 662.42,-297.1 667.01,-296.13 660.01,-299.79 660.01,-299.79"/>
+</g>
+
+<g id="edge14" class="edge">
+<title>app_sessions&#45;&gt;devices</title>
+<path fill="none" stroke="#557e97" stroke-width="1.45" d="M674.74,-110.37C665.42,-128.06 654.95,-147.93 645.85,-165.2"/>
+<polygon fill="#557e97" stroke="#557e97" stroke-width="1.45" points="642.3,-171.93 642.79,-164.05 643.78,-168.64 645.46,-165.46 645.66,-165.56 645.85,-165.67 644.18,-168.85 648.52,-167.07 642.3,-171.93 642.3,-171.93"/>
+</g>
+
+<g id="node1" class="node">
+<title>auth_users</title>
+<polygon fill="#fffefa" stroke="transparent" points="561.5,-417 561.5,-472 683.5,-472 683.5,-417 561.5,-417"/>
+<polygon fill="#e6eff4" stroke="transparent" points="562.5,-439.5 562.5,-470.5 682.5,-470.5 682.5,-439.5 562.5,-439.5"/>
+<text text-anchor="start" x="570.5" y="-452.3" font-family="DejaVu Sans" font-weight="bold" font-size="14.00" fill="#173f5f">auth.users</text>
+<text text-anchor="start" x="655.5" y="-452.3" font-family="DejaVu Sans" font-size="12.00"> &#160;</text>
+<text text-anchor="start" x="663.5" y="-452.3" font-family="DejaVu Sans" font-size="10.00" fill="#173f5f"> G</text>
+<polygon fill="#f7f4ec" stroke="transparent" points="562.5,-417.5 562.5,-439.5 682.5,-439.5 682.5,-417.5 562.5,-417.5"/>
+<text text-anchor="start" x="567.5" y="-426.7" font-family="DejaVu Sans" font-weight="bold" font-size="11.00" fill="#263746">PK</text>
+<text text-anchor="start" x="584.5" y="-426.7" font-family="DejaVu Sans" font-size="11.00" fill="#263746"> &#160;&#160;id</text>
+<polygon fill="none" stroke="#b8ceda" points="561.5,-417 561.5,-472 683.5,-472 683.5,-417 561.5,-417"/>
+</g>
+
+<g id="node2" class="node">
+<title>profiles</title>
+<polygon fill="#fffefa" stroke="transparent" points="574,-300 574,-377 671,-377 671,-300 574,-300"/>
+<polygon fill="#e6eff4" stroke="transparent" points="575.5,-344.5 575.5,-375.5 670.5,-375.5 670.5,-344.5 575.5,-344.5"/>
+<text text-anchor="start" x="583.5" y="-357.3" font-family="DejaVu Sans" font-weight="bold" font-size="14.00" fill="#173f5f">profiles</text>
+<text text-anchor="start" x="643.5" y="-357.3" font-family="DejaVu Sans" font-size="12.00"> &#160;</text>
+<text text-anchor="start" x="651.5" y="-357.3" font-family="DejaVu Sans" font-size="10.00" fill="#173f5f"> G</text>
+<polygon fill="#f7f4ec" stroke="transparent" points="575.5,-322.5 575.5,-344.5 670.5,-344.5 670.5,-322.5 575.5,-322.5"/>
+<text text-anchor="start" x="580.5" y="-331.7" font-family="DejaVu Sans" font-weight="bold" font-size="11.00" fill="#263746">PK</text>
+<text text-anchor="start" x="597.5" y="-331.7" font-family="DejaVu Sans" font-size="11.00" fill="#263746"> &#160;&#160;id</text>
+<text text-anchor="start" x="580.5" y="-308.7" font-family="DejaVu Sans" font-size="11.00" fill="#263746">id → auth.users</text>
+<polygon fill="none" stroke="#b8ceda" points="574,-300 574,-377 671,-377 671,-300 574,-300"/>
+</g>
+
+<g id="node3" class="node">
+<title>properties</title>
+<polygon fill="#fffefa" stroke="transparent" points="0,-161 0,-260 163,-260 163,-161 0,-161"/>
+<polygon fill="#e6eff4" stroke="transparent" points="1.5,-227.5 1.5,-258.5 162.5,-258.5 162.5,-227.5 1.5,-227.5"/>
+<text text-anchor="start" x="9.5" y="-240.3" font-family="DejaVu Sans" font-weight="bold" font-size="14.00" fill="#173f5f">properties</text>
+<text text-anchor="start" x="91.5" y="-240.3" font-family="DejaVu Sans" font-size="12.00"> &#160;</text>
+<text text-anchor="start" x="99.5" y="-240.3" font-family="DejaVu Sans" font-size="10.00" fill="#173f5f"> G</text>
+<polygon fill="#f7f4ec" stroke="transparent" points="1.5,-205.5 1.5,-227.5 162.5,-227.5 162.5,-205.5 1.5,-205.5"/>
+<text text-anchor="start" x="6.5" y="-214.7" font-family="DejaVu Sans" font-weight="bold" font-size="11.00" fill="#263746">PK</text>
+<text text-anchor="start" x="23.5" y="-214.7" font-family="DejaVu Sans" font-size="11.00" fill="#263746"> &#160;&#160;id</text>
+<text text-anchor="start" x="6.5" y="-191.7" font-family="DejaVu Sans" font-size="11.00" fill="#263746">owner → profiles</text>
+<text text-anchor="start" x="6.5" y="-169.7" font-family="DejaVu Sans" font-size="11.00" fill="#263746">id + owner → memberships</text>
+<polygon fill="none" stroke="#b8ceda" points="0,-161 0,-260 163,-260 163,-161 0,-161"/>
+</g>
+
+<g id="node4" class="node">
+<title>memberships</title>
+<polygon fill="#fffefa" stroke="transparent" points="404.5,-172 404.5,-249 546.5,-249 546.5,-172 404.5,-172"/>
+<polygon fill="#173f5f" stroke="transparent" points="405.5,-216.5 405.5,-247.5 545.5,-247.5 545.5,-216.5 405.5,-216.5"/>
+<text text-anchor="start" x="413.5" y="-229.3" font-family="DejaVu Sans" font-weight="bold" font-size="14.00" fill="#fffefa">memberships</text>
+<text text-anchor="start" x="519.5" y="-229.3" font-family="DejaVu Sans" font-size="12.00"> &#160;</text>
+<text text-anchor="start" x="527.5" y="-229.3" font-family="DejaVu Sans" font-size="10.00" fill="#fffefa"> P</text>
+<polygon fill="#f7f4ec" stroke="transparent" points="405.5,-194.5 405.5,-216.5 545.5,-216.5 545.5,-194.5 405.5,-194.5"/>
+<text text-anchor="start" x="410.5" y="-203.7" font-family="DejaVu Sans" font-weight="bold" font-size="11.00" fill="#263746">PK</text>
+<text text-anchor="start" x="427.5" y="-203.7" font-family="DejaVu Sans" font-size="11.00" fill="#263746"> &#160;&#160;id</text>
+<text text-anchor="start" x="410.5" y="-180.7" font-family="DejaVu Sans" font-size="11.00" fill="#263746">user → profiles</text>
+<polygon fill="none" stroke="#b8ceda" points="404.5,-172 404.5,-249 546.5,-249 546.5,-172 404.5,-172"/>
+</g>
+
+<g id="node5" class="node">
+<title>permissions</title>
+<polygon fill="#fffefa" stroke="transparent" points="246,-183 246,-238 377,-238 377,-183 246,-183"/>
+<polygon fill="#e6eff4" stroke="transparent" points="247.5,-205.5 247.5,-236.5 376.5,-236.5 376.5,-205.5 247.5,-205.5"/>
+<text text-anchor="start" x="255.5" y="-218.3" font-family="DejaVu Sans" font-weight="bold" font-size="14.00" fill="#173f5f">permissions</text>
+<text text-anchor="start" x="349.5" y="-218.3" font-family="DejaVu Sans" font-size="12.00"> &#160;</text>
+<text text-anchor="start" x="357.5" y="-218.3" font-family="DejaVu Sans" font-size="10.00" fill="#173f5f"> G</text>
+<polygon fill="#f7f4ec" stroke="transparent" points="247.5,-183.5 247.5,-205.5 376.5,-205.5 376.5,-183.5 247.5,-183.5"/>
+<text text-anchor="start" x="252.5" y="-192.7" font-family="DejaVu Sans" font-weight="bold" font-size="11.00" fill="#263746">PK</text>
+<text text-anchor="start" x="269.5" y="-192.7" font-family="DejaVu Sans" font-size="11.00" fill="#263746"> &#160;&#160;id</text>
+<polygon fill="none" stroke="#b8ceda" points="246,-183 246,-238 377,-238 377,-183 246,-183"/>
+</g>
+
+<g id="node6" class="node">
+<title>member_grants</title>
+<polygon fill="#fffefa" stroke="transparent" points="232,0 232,-121 391,-121 391,0 232,0"/>
+<polygon fill="#e6eff4" stroke="transparent" points="233.5,-88.5 233.5,-119.5 390.5,-119.5 390.5,-88.5 233.5,-88.5"/>
+<text text-anchor="start" x="241.5" y="-101.3" font-family="DejaVu Sans" font-weight="bold" font-size="14.00" fill="#173f5f">member_grants</text>
+<text text-anchor="start" x="364.5" y="-101.3" font-family="DejaVu Sans" font-size="12.00"> &#160;</text>
+<text text-anchor="start" x="372.5" y="-101.3" font-family="DejaVu Sans" font-size="10.00" fill="#173f5f"> P</text>
+<polygon fill="#f7f4ec" stroke="transparent" points="233.5,-66.5 233.5,-88.5 390.5,-88.5 390.5,-66.5 233.5,-66.5"/>
+<text text-anchor="start" x="238.5" y="-75.7" font-family="DejaVu Sans" font-weight="bold" font-size="11.00" fill="#263746">PK</text>
+<text text-anchor="start" x="255.5" y="-75.7" font-family="DejaVu Sans" font-size="11.00" fill="#263746"> &#160;&#160;id</text>
+<text text-anchor="start" x="238.5" y="-52.7" font-family="DejaVu Sans" font-size="11.00" fill="#263746">member → memberships</text>
+<text text-anchor="start" x="238.5" y="-30.7" font-family="DejaVu Sans" font-size="11.00" fill="#263746">permission → permissions</text>
+<text text-anchor="start" x="238.5" y="-8.7" font-family="DejaVu Sans" font-size="11.00" fill="#263746">granted_by → profiles</text>
+<polygon fill="none" stroke="#b8ceda" points="232,0 232,-121 391,-121 391,0 232,0"/>
+</g>
+
+<g id="node7" class="node">
+<title>login_directory</title>
+<polygon fill="#fffefa" stroke="transparent" points="753.5,-172 753.5,-249 907.5,-249 907.5,-172 753.5,-172"/>
+<polygon fill="#e6eff4" stroke="transparent" points="754.5,-216.5 754.5,-247.5 906.5,-247.5 906.5,-216.5 754.5,-216.5"/>
+<text text-anchor="start" x="762.5" y="-229.3" font-family="DejaVu Sans" font-weight="bold" font-size="14.00" fill="#173f5f">login_directory</text>
+<text text-anchor="start" x="879.5" y="-229.3" font-family="DejaVu Sans" font-size="12.00"> &#160;</text>
+<text text-anchor="start" x="887.5" y="-229.3" font-family="DejaVu Sans" font-size="10.00" fill="#173f5f"> G</text>
+<polygon fill="#f7f4ec" stroke="transparent" points="754.5,-194.5 754.5,-216.5 906.5,-216.5 906.5,-194.5 754.5,-194.5"/>
+<text text-anchor="start" x="759.5" y="-203.7" font-family="DejaVu Sans" font-weight="bold" font-size="11.00" fill="#263746">PK</text>
+<text text-anchor="start" x="776.5" y="-203.7" font-family="DejaVu Sans" font-size="11.00" fill="#263746"> &#160;&#160;id</text>
+<text text-anchor="start" x="759.5" y="-180.7" font-family="DejaVu Sans" font-size="11.00" fill="#263746">user → profiles</text>
+<polygon fill="none" stroke="#b8ceda" points="753.5,-172 753.5,-249 907.5,-249 907.5,-172 753.5,-172"/>
+</g>
+
+<g id="node8" class="node">
+<title>invitations</title>
+<polygon fill="#fffefa" stroke="transparent" points="934.5,-166 934.5,-255 1054.5,-255 1054.5,-166 934.5,-166"/>
+<polygon fill="#e6eff4" stroke="transparent" points="935.5,-222.5 935.5,-253.5 1053.5,-253.5 1053.5,-222.5 935.5,-222.5"/>
+<text text-anchor="start" x="943.5" y="-235.3" font-family="DejaVu Sans" font-weight="bold" font-size="14.00" fill="#173f5f">invitations</text>
+<text text-anchor="start" x="1027.5" y="-235.3" font-family="DejaVu Sans" font-size="12.00"> &#160;</text>
+<text text-anchor="start" x="1035.5" y="-235.3" font-family="DejaVu Sans" font-size="10.00" fill="#173f5f"> P</text>
+<polygon fill="#f7f4ec" stroke="transparent" points="935.5,-200.5 935.5,-222.5 1053.5,-222.5 1053.5,-200.5 935.5,-200.5"/>
+<text text-anchor="start" x="940.5" y="-209.7" font-family="DejaVu Sans" font-weight="bold" font-size="11.00" fill="#263746">PK</text>
+<text text-anchor="start" x="957.5" y="-209.7" font-family="DejaVu Sans" font-size="11.00" fill="#263746"> &#160;&#160;id</text>
+<text text-anchor="start" x="940.5" y="-186.7" font-family="DejaVu Sans" font-size="11.00" fill="#263746">issuer → profiles</text>
+<text text-anchor="start" x="940.5" y="-174.7" font-family="DejaVu Sans" font-size="11.00" fill="#263746">invitee? → profiles</text>
+<polygon fill="none" stroke="#b8ceda" points="934.5,-166 934.5,-255 1054.5,-255 1054.5,-166 934.5,-166"/>
+</g>
+
+<g id="node9" class="node">
+<title>devices</title>
+<polygon fill="#fffefa" stroke="transparent" points="574,-172 574,-249 671,-249 671,-172 574,-172"/>
+<polygon fill="#e6eff4" stroke="transparent" points="575.5,-216.5 575.5,-247.5 670.5,-247.5 670.5,-216.5 575.5,-216.5"/>
+<text text-anchor="start" x="583.5" y="-229.3" font-family="DejaVu Sans" font-weight="bold" font-size="14.00" fill="#173f5f">devices</text>
+<text text-anchor="start" x="643.5" y="-229.3" font-family="DejaVu Sans" font-size="12.00"> &#160;</text>
+<text text-anchor="start" x="651.5" y="-229.3" font-family="DejaVu Sans" font-size="10.00" fill="#173f5f"> G</text>
+<polygon fill="#f7f4ec" stroke="transparent" points="575.5,-194.5 575.5,-216.5 670.5,-216.5 670.5,-194.5 575.5,-194.5"/>
+<text text-anchor="start" x="580.5" y="-203.7" font-family="DejaVu Sans" font-weight="bold" font-size="11.00" fill="#263746">PK</text>
+<text text-anchor="start" x="597.5" y="-203.7" font-family="DejaVu Sans" font-size="11.00" fill="#263746"> &#160;&#160;id</text>
+<text text-anchor="start" x="580.5" y="-180.7" font-family="DejaVu Sans" font-size="11.00" fill="#263746">user → profiles</text>
+<polygon fill="none" stroke="#b8ceda" points="574,-172 574,-249 671,-249 671,-172 574,-172"/>
+</g>
+
+<g id="node10" class="node">
+<title>device_access</title>
+<polygon fill="#fffefa" stroke="transparent" points="442,-11 442,-110 591,-110 591,-11 442,-11"/>
+<polygon fill="#e6eff4" stroke="transparent" points="443.5,-77.5 443.5,-108.5 590.5,-108.5 590.5,-77.5 443.5,-77.5"/>
+<text text-anchor="start" x="451.5" y="-90.3" font-family="DejaVu Sans" font-weight="bold" font-size="14.00" fill="#173f5f">device_access</text>
+<text text-anchor="start" x="562.5" y="-90.3" font-family="DejaVu Sans" font-size="12.00"> &#160;</text>
+<text text-anchor="start" x="570.5" y="-90.3" font-family="DejaVu Sans" font-size="10.00" fill="#173f5f"> P</text>
+<polygon fill="#f7f4ec" stroke="transparent" points="443.5,-55.5 443.5,-77.5 590.5,-77.5 590.5,-55.5 443.5,-55.5"/>
+<text text-anchor="start" x="448.5" y="-64.7" font-family="DejaVu Sans" font-weight="bold" font-size="11.00" fill="#263746">PK</text>
+<text text-anchor="start" x="465.5" y="-64.7" font-family="DejaVu Sans" font-size="11.00" fill="#263746"> &#160;&#160;id</text>
+<text text-anchor="start" x="448.5" y="-41.7" font-family="DejaVu Sans" font-size="11.00" fill="#263746">device → devices</text>
+<text text-anchor="start" x="448.5" y="-19.7" font-family="DejaVu Sans" font-size="11.00" fill="#263746">member → memberships</text>
+<polygon fill="none" stroke="#b8ceda" points="442,-11 442,-110 591,-110 591,-11 442,-11"/>
+</g>
+
+<g id="node11" class="node">
+<title>app_sessions</title>
+<polygon fill="#fffefa" stroke="transparent" points="630.5,-11 630.5,-110 770.5,-110 770.5,-11 630.5,-11"/>
+<polygon fill="#e6eff4" stroke="transparent" points="631.5,-77.5 631.5,-108.5 769.5,-108.5 769.5,-77.5 631.5,-77.5"/>
+<text text-anchor="start" x="639.5" y="-90.3" font-family="DejaVu Sans" font-weight="bold" font-size="14.00" fill="#173f5f">app_sessions</text>
+<text text-anchor="start" x="742.5" y="-90.3" font-family="DejaVu Sans" font-size="12.00"> &#160;</text>
+<text text-anchor="start" x="750.5" y="-90.3" font-family="DejaVu Sans" font-size="10.00" fill="#173f5f"> G</text>
+<polygon fill="#f7f4ec" stroke="transparent" points="631.5,-55.5 631.5,-77.5 769.5,-77.5 769.5,-55.5 631.5,-55.5"/>
+<text text-anchor="start" x="636.5" y="-64.7" font-family="DejaVu Sans" font-weight="bold" font-size="11.00" fill="#263746">PK</text>
+<text text-anchor="start" x="653.5" y="-64.7" font-family="DejaVu Sans" font-size="11.00" fill="#263746"> &#160;&#160;id</text>
+<text text-anchor="start" x="636.5" y="-41.7" font-family="DejaVu Sans" font-size="11.00" fill="#263746">user → profiles</text>
+<text text-anchor="start" x="636.5" y="-19.7" font-family="DejaVu Sans" font-size="11.00" fill="#263746">device → devices</text>
+<polygon fill="none" stroke="#b8ceda" points="630.5,-11 630.5,-110 770.5,-110 770.5,-11 630.5,-11"/>
+</g>
+
+<g id="node12" class="node">
+<title>rate_windows</title>
+<polygon fill="#fffefa" stroke="transparent" points="798,-33 798,-88 1057,-88 1057,-33 798,-33"/>
+<polygon fill="#e6eff4" stroke="transparent" points="799.5,-55.5 799.5,-86.5 1056.5,-86.5 1056.5,-55.5 799.5,-55.5"/>
+<text text-anchor="start" x="807.5" y="-68.3" font-family="DejaVu Sans" font-weight="bold" font-size="14.00" fill="#173f5f">rate_windows</text>
+<text text-anchor="start" x="915.5" y="-68.3" font-family="DejaVu Sans" font-size="12.00"> &#160;</text>
+<text text-anchor="start" x="923.5" y="-68.3" font-family="DejaVu Sans" font-size="10.00" fill="#173f5f"> G</text>
+<polygon fill="#f7f4ec" stroke="transparent" points="799.5,-33.5 799.5,-55.5 1056.5,-55.5 1056.5,-33.5 799.5,-33.5"/>
+<text text-anchor="start" x="804.5" y="-42.7" font-family="DejaVu Sans" font-weight="bold" font-size="11.00" fill="#263746">PK</text>
+<text text-anchor="start" x="821.5" y="-42.7" font-family="DejaVu Sans" font-size="11.00" fill="#263746"> &#160;&#160;dimension, subject_digest, bucket_start</text>
+<polygon fill="none" stroke="#b8ceda" points="798,-33 798,-88 1057,-88 1057,-33 798,-33"/>
+</g>
+</g>
+</svg>

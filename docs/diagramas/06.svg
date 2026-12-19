@@ -1,0 +1,228 @@
+<svg width="675pt" height="589pt"
+ viewBox="0.00 0.00 675.32 588.80" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(14.4 574.4)">
+<title>Nutrição, insumos e estoque</title>
+<polygon fill="#fffefa" stroke="transparent" points="-14.4,14.4 -14.4,-574.4 660.92,-574.4 660.92,14.4 -14.4,14.4"/>
+
+<g id="edge1" class="edge">
+<title>stock_batches&#45;&gt;products</title>
+<path fill="none" stroke="#557e97" stroke-width="1.45" d="M492.15,-454.17C484.91,-457.95 477.59,-461.63 470.5,-465 436.39,-481.2 397.23,-497.09 365.62,-509.28"/>
+<polygon fill="#557e97" stroke="#557e97" stroke-width="1.45" points="358.59,-511.98 364.15,-506.37 361.87,-510.48 365.23,-509.19 365.31,-509.4 365.39,-509.61 362.03,-510.9 366.47,-512.42 358.59,-511.98 358.59,-511.98"/>
+</g>
+
+<g id="edge2" class="edge">
+<title>stock_entries&#45;&gt;warehouses</title>
+<path fill="none" stroke="#557e97" stroke-width="1.45" d="M363.91,-326.01C369.95,-345.38 376.06,-364.98 380.99,-380.79"/>
+<polygon fill="#557e97" stroke="#557e97" stroke-width="1.45" points="383.17,-387.78 377.93,-381.87 381.88,-384.41 380.81,-380.97 381.03,-380.91 381.24,-380.84 382.31,-384.28 384.12,-379.94 383.17,-387.78 383.17,-387.78"/>
+</g>
+
+<g id="edge3" class="edge">
+<title>stock_entries&#45;&gt;stock_batches</title>
+<path fill="none" stroke="#557e97" stroke-width="1.45" d="M425.65,-315.18C430.32,-318.85 434.96,-322.48 439.5,-326 459.33,-341.36 481.3,-357.85 500.91,-372.38"/>
+<polygon fill="#557e97" stroke="#557e97" stroke-width="1.45" points="506.91,-376.82 499.2,-375.15 503.89,-374.86 500.99,-372.72 501.13,-372.54 501.26,-372.36 504.15,-374.5 503.05,-369.94 506.91,-376.82 506.91,-376.82"/>
+</g>
+
+<g id="edge4" class="edge">
+<title>stock_balances&#45;&gt;warehouses</title>
+<path fill="none" stroke="#557e97" stroke-width="1.45" d="M490.67,-293.22C467.35,-321.74 438.54,-356.97 417.99,-382.1"/>
+<polygon fill="#557e97" stroke="#557e97" stroke-width="1.45" points="413.22,-387.94 415.27,-380.31 415.32,-385.01 417.6,-382.22 417.78,-382.36 417.95,-382.5 415.67,-385.29 420.29,-384.41 413.22,-387.94 413.22,-387.94"/>
+</g>
+
+<g id="edge5" class="edge">
+<title>stock_balances&#45;&gt;stock_batches</title>
+<path fill="none" stroke="#557e97" stroke-width="1.45" d="M538.52,-293.22C542.49,-317.31 547.25,-346.2 551.13,-369.73"/>
+<polygon fill="#557e97" stroke="#557e97" stroke-width="1.45" points="552.3,-376.85 547.93,-370.28 551.49,-373.34 550.91,-369.79 551.13,-369.75 551.35,-369.71 551.94,-373.27 554.33,-369.22 552.3,-376.85 552.3,-376.85"/>
+</g>
+
+<g id="edge7" class="edge">
+<title>diet_items&#45;&gt;products</title>
+<path fill="none" stroke="#557e97" stroke-width="1.45" d="M265.19,-465.27C272.04,-476.52 279.17,-488.24 285.49,-498.62"/>
+<polygon fill="#557e97" stroke="#557e97" stroke-width="1.45" points="289.31,-504.91 282.8,-500.44 287.25,-501.95 285.38,-498.87 285.57,-498.76 285.76,-498.64 287.63,-501.71 288.34,-497.07 289.31,-504.91 289.31,-504.91"/>
+</g>
+
+<g id="edge6" class="edge">
+<title>diet_items&#45;&gt;diets</title>
+<path fill="none" stroke="#557e97" stroke-width="1.45" d="M205.81,-465.27C198.96,-476.52 191.83,-488.24 185.51,-498.62"/>
+<polygon fill="#557e97" stroke="#557e97" stroke-width="1.45" points="181.69,-504.91 182.66,-497.07 183.37,-501.71 185.24,-498.64 185.43,-498.76 185.62,-498.87 183.75,-501.95 188.2,-500.44 181.69,-504.91 181.69,-504.91"/>
+</g>
+
+<g id="edge8" class="edge">
+<title>feeding_plans&#45;&gt;diets</title>
+<path fill="none" stroke="#557e97" stroke-width="1.45" d="M111.94,-465.27C121.21,-476.74 130.87,-488.68 139.39,-499.21"/>
+<polygon fill="#557e97" stroke="#557e97" stroke-width="1.45" points="143.99,-504.91 136.95,-501.35 141.56,-502.25 139.29,-499.45 139.47,-499.31 139.64,-499.17 141.91,-501.97 141.99,-497.27 143.99,-504.91 143.99,-504.91"/>
+</g>
+
+<g id="edge9" class="edge">
+<title>feedings&#45;&gt;feeding_plans</title>
+<path fill="none" stroke="#557e97" stroke-width="1.45" d="M104.65,-315.12C99.95,-329.65 95.07,-344.75 90.56,-358.67"/>
+<polygon fill="#557e97" stroke="#557e97" stroke-width="1.45" points="88.25,-365.83 87.38,-357.98 89.14,-362.33 90.25,-358.91 90.46,-358.98 90.68,-359.05 89.57,-362.47 93.55,-359.97 88.25,-365.83 88.25,-365.83"/>
+</g>
+
+<g id="edge11" class="edge">
+<title>feeding_items&#45;&gt;stock_batches</title>
+<path fill="none" stroke="#557e97" stroke-width="1.45" d="M424.66,-66.28C490.5,-74.99 577.24,-98.53 621.5,-161 663.89,-220.84 643.82,-256.15 621.5,-326 616.42,-341.89 607.33,-357.37 597.61,-370.82"/>
+<polygon fill="#557e97" stroke="#557e97" stroke-width="1.45" points="593.11,-376.85 594.82,-369.14 595.08,-373.83 597.23,-370.94 597.41,-371.08 597.59,-371.21 595.44,-374.1 600.01,-373.01 593.11,-376.85 593.11,-376.85"/>
+</g>
+
+<g id="edge12" class="edge">
+<title>feeding_items&#45;&gt;stock_entries</title>
+<path fill="none" stroke="#557e97" stroke-width="1.45" d="M338.5,-121.02C338.5,-131.5 338.5,-142.61 338.5,-153.69"/>
+<polygon fill="#557e97" stroke="#557e97" stroke-width="1.45" points="338.5,-160.95 335.26,-153.75 338.28,-157.35 338.28,-153.75 338.5,-153.75 338.73,-153.75 338.73,-157.35 341.74,-153.75 338.5,-160.95 338.5,-160.95"/>
+</g>
+
+<g id="edge10" class="edge">
+<title>feeding_items&#45;&gt;feedings</title>
+<path fill="none" stroke="#557e97" stroke-width="1.45" d="M269.12,-121.02C247.95,-139.18 224.57,-159.23 203.02,-177.72"/>
+<polygon fill="#557e97" stroke="#557e97" stroke-width="1.45" points="197.28,-182.64 200.64,-175.49 199.87,-180.12 202.6,-177.78 202.75,-177.95 202.9,-178.12 200.16,-180.46 204.86,-180.41 197.28,-182.64 197.28,-182.64"/>
+</g>
+
+<g id="node1" class="node">
+<title>products</title>
+<polygon fill="#fffefa" stroke="transparent" points="252.5,-505 252.5,-560 358.5,-560 358.5,-505 252.5,-505"/>
+<polygon fill="#e6eff4" stroke="transparent" points="253.5,-527.5 253.5,-558.5 357.5,-558.5 357.5,-527.5 253.5,-527.5"/>
+<text text-anchor="start" x="261.5" y="-540.3" font-family="DejaVu Sans" font-weight="bold" font-size="14.00" fill="#173f5f">products</text>
+<text text-anchor="start" x="331.5" y="-540.3" font-family="DejaVu Sans" font-size="12.00"> &#160;</text>
+<text text-anchor="start" x="339.5" y="-540.3" font-family="DejaVu Sans" font-size="10.00" fill="#173f5f"> P</text>
+<polygon fill="#f7f4ec" stroke="transparent" points="253.5,-505.5 253.5,-527.5 357.5,-527.5 357.5,-505.5 253.5,-505.5"/>
+<text text-anchor="start" x="258.5" y="-514.7" font-family="DejaVu Sans" font-weight="bold" font-size="11.00" fill="#263746">PK</text>
+<text text-anchor="start" x="275.5" y="-514.7" font-family="DejaVu Sans" font-size="11.00" fill="#263746"> &#160;&#160;id</text>
+<polygon fill="none" stroke="#b8ceda" points="252.5,-505 252.5,-560 358.5,-560 358.5,-505 252.5,-505"/>
+</g>
+
+<g id="node2" class="node">
+<title>warehouses</title>
+<polygon fill="#fffefa" stroke="transparent" points="326,-388 326,-443 457,-443 457,-388 326,-388"/>
+<polygon fill="#e6eff4" stroke="transparent" points="327.5,-410.5 327.5,-441.5 456.5,-441.5 456.5,-410.5 327.5,-410.5"/>
+<text text-anchor="start" x="335.5" y="-423.3" font-family="DejaVu Sans" font-weight="bold" font-size="14.00" fill="#173f5f">warehouses</text>
+<text text-anchor="start" x="430.5" y="-423.3" font-family="DejaVu Sans" font-size="12.00"> &#160;</text>
+<text text-anchor="start" x="438.5" y="-423.3" font-family="DejaVu Sans" font-size="10.00" fill="#173f5f"> P</text>
+<polygon fill="#f7f4ec" stroke="transparent" points="327.5,-388.5 327.5,-410.5 456.5,-410.5 456.5,-388.5 327.5,-388.5"/>
+<text text-anchor="start" x="332.5" y="-397.7" font-family="DejaVu Sans" font-weight="bold" font-size="11.00" fill="#263746">PK</text>
+<text text-anchor="start" x="349.5" y="-397.7" font-family="DejaVu Sans" font-size="11.00" fill="#263746"> &#160;&#160;id</text>
+<polygon fill="none" stroke="#b8ceda" points="326,-388 326,-443 457,-443 457,-388 326,-388"/>
+</g>
+
+<g id="node3" class="node">
+<title>stock_batches</title>
+<polygon fill="#fffefa" stroke="transparent" points="484.5,-377 484.5,-454 632.5,-454 632.5,-377 484.5,-377"/>
+<polygon fill="#e6eff4" stroke="transparent" points="485.5,-421.5 485.5,-452.5 631.5,-452.5 631.5,-421.5 485.5,-421.5"/>
+<text text-anchor="start" x="493.5" y="-434.3" font-family="DejaVu Sans" font-weight="bold" font-size="14.00" fill="#173f5f">stock_batches</text>
+<text text-anchor="start" x="605.5" y="-434.3" font-family="DejaVu Sans" font-size="12.00"> &#160;</text>
+<text text-anchor="start" x="613.5" y="-434.3" font-family="DejaVu Sans" font-size="10.00" fill="#173f5f"> P</text>
+<polygon fill="#f7f4ec" stroke="transparent" points="485.5,-399.5 485.5,-421.5 631.5,-421.5 631.5,-399.5 485.5,-399.5"/>
+<text text-anchor="start" x="490.5" y="-408.7" font-family="DejaVu Sans" font-weight="bold" font-size="11.00" fill="#263746">PK</text>
+<text text-anchor="start" x="507.5" y="-408.7" font-family="DejaVu Sans" font-size="11.00" fill="#263746"> &#160;&#160;id</text>
+<text text-anchor="start" x="490.5" y="-385.7" font-family="DejaVu Sans" font-size="11.00" fill="#263746">product → products</text>
+<polygon fill="none" stroke="#b8ceda" points="484.5,-377 484.5,-454 632.5,-454 632.5,-377 484.5,-377"/>
+</g>
+
+<g id="node4" class="node">
+<title>stock_entries</title>
+<polygon fill="#fffefa" stroke="transparent" points="251.5,-161 251.5,-326 425.5,-326 425.5,-161 251.5,-161"/>
+<polygon fill="#173f5f" stroke="transparent" points="252.5,-293.5 252.5,-324.5 424.5,-324.5 424.5,-293.5 252.5,-293.5"/>
+<text text-anchor="start" x="260.5" y="-306.3" font-family="DejaVu Sans" font-weight="bold" font-size="14.00" fill="#fffefa">stock_entries</text>
+<text text-anchor="start" x="365.5" y="-306.3" font-family="DejaVu Sans" font-size="12.00"> &#160;</text>
+<text text-anchor="start" x="373.5" y="-306.3" font-family="DejaVu Sans" font-size="10.00" fill="#fffefa"> P</text>
+<polygon fill="#f7f4ec" stroke="transparent" points="252.5,-271.5 252.5,-293.5 424.5,-293.5 424.5,-271.5 252.5,-271.5"/>
+<text text-anchor="start" x="257.5" y="-280.7" font-family="DejaVu Sans" font-weight="bold" font-size="11.00" fill="#263746">PK</text>
+<text text-anchor="start" x="274.5" y="-280.7" font-family="DejaVu Sans" font-size="11.00" fill="#263746"> &#160;&#160;id</text>
+<text text-anchor="start" x="257.5" y="-257.7" font-family="DejaVu Sans" font-size="11.00" fill="#263746">event → 04 · events</text>
+<text text-anchor="start" x="257.5" y="-235.7" font-family="DejaVu Sans" font-size="11.00" fill="#263746">warehouse → warehouses</text>
+<text text-anchor="start" x="257.5" y="-213.7" font-family="DejaVu Sans" font-size="11.00" fill="#263746">batch → stock_batches</text>
+<text text-anchor="start" x="257.5" y="-191.7" font-family="DejaVu Sans" font-size="11.00" fill="#263746">reversal_of? → stock_entries</text>
+<text text-anchor="start" x="257.5" y="-169.7" font-family="DejaVu Sans" font-size="11.00" fill="#263746">trade_line? → 07 · trade_lines</text>
+<polygon fill="none" stroke="#b8ceda" points="251.5,-161 251.5,-326 425.5,-326 425.5,-161 251.5,-161"/>
+</g>
+
+<g id="node5" class="node">
+<title>stock_balances</title>
+<polygon fill="#fffefa" stroke="transparent" points="453,-194 453,-293 608,-293 608,-194 453,-194"/>
+<polygon fill="#e6eff4" stroke="transparent" points="454.5,-260.5 454.5,-291.5 607.5,-291.5 607.5,-260.5 454.5,-260.5"/>
+<text text-anchor="start" x="462.5" y="-273.3" font-family="DejaVu Sans" font-weight="bold" font-size="14.00" fill="#173f5f">stock_balances</text>
+<text text-anchor="start" x="581.5" y="-273.3" font-family="DejaVu Sans" font-size="12.00"> &#160;</text>
+<text text-anchor="start" x="589.5" y="-273.3" font-family="DejaVu Sans" font-size="10.00" fill="#173f5f"> P</text>
+<polygon fill="#f7f4ec" stroke="transparent" points="454.5,-238.5 454.5,-260.5 607.5,-260.5 607.5,-238.5 454.5,-238.5"/>
+<text text-anchor="start" x="459.5" y="-247.7" font-family="DejaVu Sans" font-weight="bold" font-size="11.00" fill="#263746">PK</text>
+<text text-anchor="start" x="476.5" y="-247.7" font-family="DejaVu Sans" font-size="11.00" fill="#263746"> &#160;&#160;P, warehouse, batch</text>
+<text text-anchor="start" x="459.5" y="-224.7" font-family="DejaVu Sans" font-size="11.00" fill="#263746">warehouse → warehouses</text>
+<text text-anchor="start" x="459.5" y="-202.7" font-family="DejaVu Sans" font-size="11.00" fill="#263746">batch → stock_batches</text>
+<polygon fill="none" stroke="#b8ceda" points="453,-194 453,-293 608,-293 608,-194 453,-194"/>
+</g>
+
+<g id="node6" class="node">
+<title>diets</title>
+<polygon fill="#fffefa" stroke="transparent" points="127.5,-505 127.5,-560 203.5,-560 203.5,-505 127.5,-505"/>
+<polygon fill="#e6eff4" stroke="transparent" points="128.5,-527.5 128.5,-558.5 202.5,-558.5 202.5,-527.5 128.5,-527.5"/>
+<text text-anchor="start" x="136.5" y="-540.3" font-family="DejaVu Sans" font-weight="bold" font-size="14.00" fill="#173f5f">diets</text>
+<text text-anchor="start" x="176.5" y="-540.3" font-family="DejaVu Sans" font-size="12.00"> &#160;</text>
+<text text-anchor="start" x="184.5" y="-540.3" font-family="DejaVu Sans" font-size="10.00" fill="#173f5f"> P</text>
+<polygon fill="#f7f4ec" stroke="transparent" points="128.5,-505.5 128.5,-527.5 202.5,-527.5 202.5,-505.5 128.5,-505.5"/>
+<text text-anchor="start" x="133.5" y="-514.7" font-family="DejaVu Sans" font-weight="bold" font-size="11.00" fill="#263746">PK</text>
+<text text-anchor="start" x="150.5" y="-514.7" font-family="DejaVu Sans" font-size="11.00" fill="#263746"> &#160;&#160;id</text>
+<polygon fill="none" stroke="#b8ceda" points="127.5,-505 127.5,-560 203.5,-560 203.5,-505 127.5,-505"/>
+</g>
+
+<g id="node7" class="node">
+<title>diet_items</title>
+<polygon fill="#fffefa" stroke="transparent" points="172.5,-366 172.5,-465 298.5,-465 298.5,-366 172.5,-366"/>
+<polygon fill="#e6eff4" stroke="transparent" points="173.5,-432.5 173.5,-463.5 297.5,-463.5 297.5,-432.5 173.5,-432.5"/>
+<text text-anchor="start" x="181.5" y="-445.3" font-family="DejaVu Sans" font-weight="bold" font-size="14.00" fill="#173f5f">diet_items</text>
+<text text-anchor="start" x="263.5" y="-445.3" font-family="DejaVu Sans" font-size="12.00"> &#160;</text>
+<text text-anchor="start" x="271.5" y="-445.3" font-family="DejaVu Sans" font-size="10.00" fill="#173f5f"> P</text>
+<polygon fill="#f7f4ec" stroke="transparent" points="173.5,-410.5 173.5,-432.5 297.5,-432.5 297.5,-410.5 173.5,-410.5"/>
+<text text-anchor="start" x="178.5" y="-419.7" font-family="DejaVu Sans" font-weight="bold" font-size="11.00" fill="#263746">PK</text>
+<text text-anchor="start" x="195.5" y="-419.7" font-family="DejaVu Sans" font-size="11.00" fill="#263746"> &#160;&#160;P, diet, product</text>
+<text text-anchor="start" x="178.5" y="-396.7" font-family="DejaVu Sans" font-size="11.00" fill="#263746">diet → diets</text>
+<text text-anchor="start" x="178.5" y="-374.7" font-family="DejaVu Sans" font-size="11.00" fill="#263746">product → products</text>
+<polygon fill="none" stroke="#b8ceda" points="172.5,-366 172.5,-465 298.5,-465 298.5,-366 172.5,-366"/>
+</g>
+
+<g id="node8" class="node">
+<title>feeding_plans</title>
+<polygon fill="#fffefa" stroke="transparent" points="0,-366 0,-465 145,-465 145,-366 0,-366"/>
+<polygon fill="#e6eff4" stroke="transparent" points="1.5,-432.5 1.5,-463.5 144.5,-463.5 144.5,-432.5 1.5,-432.5"/>
+<text text-anchor="start" x="9.5" y="-445.3" font-family="DejaVu Sans" font-weight="bold" font-size="14.00" fill="#173f5f">feeding_plans</text>
+<text text-anchor="start" x="118.5" y="-445.3" font-family="DejaVu Sans" font-size="12.00"> &#160;</text>
+<text text-anchor="start" x="126.5" y="-445.3" font-family="DejaVu Sans" font-size="10.00" fill="#173f5f"> P</text>
+<polygon fill="#f7f4ec" stroke="transparent" points="1.5,-410.5 1.5,-432.5 144.5,-432.5 144.5,-410.5 1.5,-410.5"/>
+<text text-anchor="start" x="6.5" y="-419.7" font-family="DejaVu Sans" font-weight="bold" font-size="11.00" fill="#263746">PK</text>
+<text text-anchor="start" x="23.5" y="-419.7" font-family="DejaVu Sans" font-size="11.00" fill="#263746"> &#160;&#160;id</text>
+<text text-anchor="start" x="6.5" y="-396.7" font-family="DejaVu Sans" font-size="11.00" fill="#263746">diet → diets</text>
+<text text-anchor="start" x="6.5" y="-374.7" font-family="DejaVu Sans" font-size="11.00" fill="#263746">lot → 03 · lots</text>
+<polygon fill="none" stroke="#b8ceda" points="0,-366 0,-465 145,-465 145,-366 0,-366"/>
+</g>
+
+<g id="node9" class="node">
+<title>feedings</title>
+<polygon fill="#fffefa" stroke="transparent" points="58,-172 58,-315 197,-315 197,-172 58,-172"/>
+<polygon fill="#e6eff4" stroke="transparent" points="59.5,-282.5 59.5,-313.5 196.5,-313.5 196.5,-282.5 59.5,-282.5"/>
+<text text-anchor="start" x="67.5" y="-295.3" font-family="DejaVu Sans" font-weight="bold" font-size="14.00" fill="#173f5f">feedings</text>
+<text text-anchor="start" x="135.5" y="-295.3" font-family="DejaVu Sans" font-size="12.00"> &#160;</text>
+<text text-anchor="start" x="143.5" y="-295.3" font-family="DejaVu Sans" font-size="10.00" fill="#173f5f"> P</text>
+<polygon fill="#f7f4ec" stroke="transparent" points="59.5,-260.5 59.5,-282.5 196.5,-282.5 196.5,-260.5 59.5,-260.5"/>
+<text text-anchor="start" x="64.5" y="-269.7" font-family="DejaVu Sans" font-weight="bold" font-size="11.00" fill="#263746">PK</text>
+<text text-anchor="start" x="81.5" y="-269.7" font-family="DejaVu Sans" font-size="11.00" fill="#263746"> &#160;&#160;P, event</text>
+<text text-anchor="start" x="64.5" y="-246.7" font-family="DejaVu Sans" font-size="11.00" fill="#263746">event → 04 · events</text>
+<text text-anchor="start" x="64.5" y="-224.7" font-family="DejaVu Sans" font-size="11.00" fill="#263746">plan? → feeding_plans</text>
+<text text-anchor="start" x="64.5" y="-202.7" font-family="DejaVu Sans" font-size="11.00" fill="#263746">lot? → 03 · lots</text>
+<text text-anchor="start" x="64.5" y="-180.7" font-family="DejaVu Sans" font-size="11.00" fill="#263746">animal? → 02 · animals</text>
+<polygon fill="none" stroke="#b8ceda" points="58,-172 58,-315 197,-315 197,-172 58,-172"/>
+</g>
+
+<g id="node10" class="node">
+<title>feeding_items</title>
+<polygon fill="#fffefa" stroke="transparent" points="252.5,0 252.5,-121 424.5,-121 424.5,0 252.5,0"/>
+<polygon fill="#e6eff4" stroke="transparent" points="253.5,-88.5 253.5,-119.5 423.5,-119.5 423.5,-88.5 253.5,-88.5"/>
+<text text-anchor="start" x="261.5" y="-101.3" font-family="DejaVu Sans" font-weight="bold" font-size="14.00" fill="#173f5f">feeding_items</text>
+<text text-anchor="start" x="371.5" y="-101.3" font-family="DejaVu Sans" font-size="12.00"> &#160;</text>
+<text text-anchor="start" x="379.5" y="-101.3" font-family="DejaVu Sans" font-size="10.00" fill="#173f5f"> P</text>
+<polygon fill="#f7f4ec" stroke="transparent" points="253.5,-66.5 253.5,-88.5 423.5,-88.5 423.5,-66.5 253.5,-66.5"/>
+<text text-anchor="start" x="258.5" y="-75.7" font-family="DejaVu Sans" font-weight="bold" font-size="11.00" fill="#263746">PK</text>
+<text text-anchor="start" x="275.5" y="-75.7" font-family="DejaVu Sans" font-size="11.00" fill="#263746"> &#160;&#160;P, feeding, batch</text>
+<text text-anchor="start" x="258.5" y="-52.7" font-family="DejaVu Sans" font-size="11.00" fill="#263746">feeding → feedings</text>
+<text text-anchor="start" x="258.5" y="-30.7" font-family="DejaVu Sans" font-size="11.00" fill="#263746">batch → stock_batches</text>
+<text text-anchor="start" x="258.5" y="-8.7" font-family="DejaVu Sans" font-size="11.00" fill="#263746">stock_entry? → stock_entries</text>
+<polygon fill="none" stroke="#b8ceda" points="252.5,0 252.5,-121 424.5,-121 424.5,0 252.5,0"/>
+</g>
+</g>
+</svg>

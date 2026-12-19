@@ -1,0 +1,167 @@
+<svg width="1297pt" height="333pt"
+ viewBox="0.00 0.00 1296.80 332.80" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(14.4 318.4)">
+<title>Documentos, sincronização e auditoria</title>
+<polygon fill="#fffefa" stroke="transparent" points="-14.4,14.4 -14.4,-318.4 1282.4,-318.4 1282.4,14.4 -14.4,14.4"/>
+
+<g id="edge1" class="edge">
+<title>document_versions&#45;&gt;documents</title>
+<path fill="none" stroke="#557e97" stroke-width="1.45" d="M93.5,-110.22C93.5,-123.79 93.5,-138.89 93.5,-153.69"/>
+<polygon fill="#557e97" stroke="#557e97" stroke-width="1.45" points="93.5,-160.92 90.26,-153.72 93.28,-157.32 93.28,-153.72 93.5,-153.72 93.73,-153.72 93.73,-157.32 96.74,-153.72 93.5,-160.92 93.5,-160.92"/>
+</g>
+
+<g id="edge2" class="edge">
+<title>sync_changes&#45;&gt;receipts</title>
+<path fill="none" stroke="#557e97" stroke-width="1.45" d="M479.89,-99.23C501.12,-119.05 527.73,-143.91 552.13,-166.71"/>
+<polygon fill="#557e97" stroke="#557e97" stroke-width="1.45" points="557.63,-171.84 550.16,-169.29 554.85,-169.55 552.21,-167.09 552.37,-166.93 552.52,-166.76 555.15,-169.22 554.58,-164.56 557.63,-171.84 557.63,-171.84"/>
+</g>
+
+<g id="edge3" class="edge">
+<title>sync_conflicts&#45;&gt;receipts</title>
+<path fill="none" stroke="#557e97" stroke-width="1.45" d="M621.5,-116.22C621.5,-131.63 621.5,-148.56 621.5,-164.59"/>
+<polygon fill="#557e97" stroke="#557e97" stroke-width="1.45" points="621.5,-171.88 618.26,-164.68 621.28,-168.28 621.28,-164.68 621.5,-164.68 621.73,-164.68 621.73,-168.28 624.74,-164.68 621.5,-171.88 621.5,-171.88"/>
+</g>
+
+<g id="edge4" class="edge">
+<title>audit_log&#45;&gt;receipts</title>
+<path fill="none" stroke="#557e97" stroke-width="1.45" d="M737.64,-121.2C722.08,-135.98 705.33,-151.89 689.52,-166.9"/>
+<polygon fill="#557e97" stroke="#557e97" stroke-width="1.45" points="684.21,-171.95 687.2,-164.64 686.66,-169.3 689.27,-166.83 689.43,-166.99 689.58,-167.15 686.97,-169.63 691.66,-169.34 684.21,-171.95 684.21,-171.95"/>
+</g>
+
+<g id="node1" class="node">
+<title>documents</title>
+<polygon fill="#fffefa" stroke="transparent" points="24,-161 24,-304 163,-304 163,-161 24,-161"/>
+<polygon fill="#e6eff4" stroke="transparent" points="25.5,-271.5 25.5,-302.5 162.5,-302.5 162.5,-271.5 25.5,-271.5"/>
+<text text-anchor="start" x="33.5" y="-284.3" font-family="DejaVu Sans" font-weight="bold" font-size="14.00" fill="#173f5f">documents</text>
+<text text-anchor="start" x="120.5" y="-284.3" font-family="DejaVu Sans" font-size="12.00"> &#160;</text>
+<text text-anchor="start" x="128.5" y="-284.3" font-family="DejaVu Sans" font-size="10.00" fill="#173f5f"> P</text>
+<polygon fill="#f7f4ec" stroke="transparent" points="25.5,-249.5 25.5,-271.5 162.5,-271.5 162.5,-249.5 25.5,-249.5"/>
+<text text-anchor="start" x="30.5" y="-258.7" font-family="DejaVu Sans" font-weight="bold" font-size="11.00" fill="#263746">PK</text>
+<text text-anchor="start" x="47.5" y="-258.7" font-family="DejaVu Sans" font-size="11.00" fill="#263746"> &#160;&#160;id</text>
+<text text-anchor="start" x="30.5" y="-235.7" font-family="DejaVu Sans" font-size="11.00" fill="#263746">animal? → 02 · animals</text>
+<text text-anchor="start" x="30.5" y="-213.7" font-family="DejaVu Sans" font-size="11.00" fill="#263746">event? → 04 · events</text>
+<text text-anchor="start" x="30.5" y="-191.7" font-family="DejaVu Sans" font-size="11.00" fill="#263746">trade? → 07 · trades</text>
+<text text-anchor="start" x="30.5" y="-169.7" font-family="DejaVu Sans" font-size="11.00" fill="#263746">title_ref? → 07 · titles</text>
+<polygon fill="none" stroke="#b8ceda" points="24,-161 24,-304 163,-304 163,-161 24,-161"/>
+</g>
+
+<g id="node2" class="node">
+<title>document_versions</title>
+<polygon fill="#fffefa" stroke="transparent" points="0,-11 0,-110 187,-110 187,-11 0,-11"/>
+<polygon fill="#e6eff4" stroke="transparent" points="1.5,-77.5 1.5,-108.5 186.5,-108.5 186.5,-77.5 1.5,-77.5"/>
+<text text-anchor="start" x="9.5" y="-90.3" font-family="DejaVu Sans" font-weight="bold" font-size="14.00" fill="#173f5f">document_versions</text>
+<text text-anchor="start" x="160.5" y="-90.3" font-family="DejaVu Sans" font-size="12.00"> &#160;</text>
+<text text-anchor="start" x="168.5" y="-90.3" font-family="DejaVu Sans" font-size="10.00" fill="#173f5f"> P</text>
+<polygon fill="#f7f4ec" stroke="transparent" points="1.5,-55.5 1.5,-77.5 186.5,-77.5 186.5,-55.5 1.5,-55.5"/>
+<text text-anchor="start" x="6.5" y="-64.7" font-family="DejaVu Sans" font-weight="bold" font-size="11.00" fill="#263746">PK</text>
+<text text-anchor="start" x="23.5" y="-64.7" font-family="DejaVu Sans" font-size="11.00" fill="#263746"> &#160;&#160;id</text>
+<text text-anchor="start" x="6.5" y="-41.7" font-family="DejaVu Sans" font-size="11.00" fill="#263746">document → documents</text>
+<text text-anchor="start" x="6.5" y="-19.7" font-family="DejaVu Sans" font-size="11.00" fill="#263746">uploaded_by → 01 · profiles</text>
+<polygon fill="none" stroke="#b8ceda" points="0,-11 0,-110 187,-110 187,-11 0,-11"/>
+</g>
+
+<g id="node3" class="node">
+<title>sync_heads</title>
+<polygon fill="#fffefa" stroke="transparent" points="214.5,-33 214.5,-88 340.5,-88 340.5,-33 214.5,-33"/>
+<polygon fill="#e6eff4" stroke="transparent" points="215.5,-55.5 215.5,-86.5 339.5,-86.5 339.5,-55.5 215.5,-55.5"/>
+<text text-anchor="start" x="223.5" y="-68.3" font-family="DejaVu Sans" font-weight="bold" font-size="14.00" fill="#173f5f">sync_heads</text>
+<text text-anchor="start" x="313.5" y="-68.3" font-family="DejaVu Sans" font-size="12.00"> &#160;</text>
+<text text-anchor="start" x="321.5" y="-68.3" font-family="DejaVu Sans" font-size="10.00" fill="#173f5f"> P</text>
+<polygon fill="#f7f4ec" stroke="transparent" points="215.5,-33.5 215.5,-55.5 339.5,-55.5 339.5,-33.5 215.5,-33.5"/>
+<text text-anchor="start" x="220.5" y="-42.7" font-family="DejaVu Sans" font-weight="bold" font-size="11.00" fill="#263746">PK</text>
+<text text-anchor="start" x="237.5" y="-42.7" font-family="DejaVu Sans" font-size="11.00" fill="#263746"> &#160;&#160;P</text>
+<polygon fill="none" stroke="#b8ceda" points="214.5,-33 214.5,-88 340.5,-88 340.5,-33 214.5,-33"/>
+</g>
+
+<g id="node4" class="node">
+<title>receipts</title>
+<polygon fill="#fffefa" stroke="transparent" points="555.5,-172 555.5,-293 687.5,-293 687.5,-172 555.5,-172"/>
+<polygon fill="#173f5f" stroke="transparent" points="556.5,-260.5 556.5,-291.5 686.5,-291.5 686.5,-260.5 556.5,-260.5"/>
+<text text-anchor="start" x="564.5" y="-273.3" font-family="DejaVu Sans" font-weight="bold" font-size="14.00" fill="#fffefa">receipts</text>
+<text text-anchor="start" x="628.5" y="-273.3" font-family="DejaVu Sans" font-size="12.00"> &#160;</text>
+<text text-anchor="start" x="636.5" y="-273.3" font-family="DejaVu Sans" font-size="10.00" fill="#fffefa"> P</text>
+<polygon fill="#f7f4ec" stroke="transparent" points="556.5,-238.5 556.5,-260.5 686.5,-260.5 686.5,-238.5 556.5,-238.5"/>
+<text text-anchor="start" x="561.5" y="-247.7" font-family="DejaVu Sans" font-weight="bold" font-size="11.00" fill="#263746">PK</text>
+<text text-anchor="start" x="578.5" y="-247.7" font-family="DejaVu Sans" font-size="11.00" fill="#263746"> &#160;&#160;P, id</text>
+<text text-anchor="start" x="561.5" y="-224.7" font-family="DejaVu Sans" font-size="11.00" fill="#263746">actor → 01 · profiles</text>
+<text text-anchor="start" x="561.5" y="-202.7" font-family="DejaVu Sans" font-size="11.00" fill="#263746">device → 01 · devices</text>
+<text text-anchor="start" x="561.5" y="-180.7" font-family="DejaVu Sans" font-size="11.00" fill="#263746">resolves? → receipts</text>
+<polygon fill="none" stroke="#b8ceda" points="555.5,-172 555.5,-293 687.5,-293 687.5,-172 555.5,-172"/>
+</g>
+
+<g id="node5" class="node">
+<title>sync_changes</title>
+<polygon fill="#fffefa" stroke="transparent" points="367.5,-22 367.5,-99 511.5,-99 511.5,-22 367.5,-22"/>
+<polygon fill="#e6eff4" stroke="transparent" points="368.5,-66.5 368.5,-97.5 510.5,-97.5 510.5,-66.5 368.5,-66.5"/>
+<text text-anchor="start" x="376.5" y="-79.3" font-family="DejaVu Sans" font-weight="bold" font-size="14.00" fill="#173f5f">sync_changes</text>
+<text text-anchor="start" x="484.5" y="-79.3" font-family="DejaVu Sans" font-size="12.00"> &#160;</text>
+<text text-anchor="start" x="492.5" y="-79.3" font-family="DejaVu Sans" font-size="10.00" fill="#173f5f"> P</text>
+<polygon fill="#f7f4ec" stroke="transparent" points="368.5,-44.5 368.5,-66.5 510.5,-66.5 510.5,-44.5 368.5,-44.5"/>
+<text text-anchor="start" x="373.5" y="-53.7" font-family="DejaVu Sans" font-weight="bold" font-size="11.00" fill="#263746">PK</text>
+<text text-anchor="start" x="390.5" y="-53.7" font-family="DejaVu Sans" font-size="11.00" fill="#263746"> &#160;&#160;P, seq, position</text>
+<text text-anchor="start" x="373.5" y="-30.7" font-family="DejaVu Sans" font-size="11.00" fill="#263746">operation → receipts</text>
+<polygon fill="none" stroke="#b8ceda" points="367.5,-22 367.5,-99 511.5,-99 511.5,-22 367.5,-22"/>
+</g>
+
+<g id="node6" class="node">
+<title>sync_checkpoints</title>
+<polygon fill="#fffefa" stroke="transparent" points="897,-22 897,-99 1078,-99 1078,-22 897,-22"/>
+<polygon fill="#e6eff4" stroke="transparent" points="898.5,-66.5 898.5,-97.5 1077.5,-97.5 1077.5,-66.5 898.5,-66.5"/>
+<text text-anchor="start" x="906.5" y="-79.3" font-family="DejaVu Sans" font-weight="bold" font-size="14.00" fill="#173f5f">sync_checkpoints</text>
+<text text-anchor="start" x="1042.5" y="-79.3" font-family="DejaVu Sans" font-size="12.00"> &#160;</text>
+<text text-anchor="start" x="1050.5" y="-79.3" font-family="DejaVu Sans" font-size="10.00" fill="#173f5f"> P</text>
+<polygon fill="#f7f4ec" stroke="transparent" points="898.5,-44.5 898.5,-66.5 1077.5,-66.5 1077.5,-44.5 898.5,-44.5"/>
+<text text-anchor="start" x="903.5" y="-53.7" font-family="DejaVu Sans" font-weight="bold" font-size="11.00" fill="#263746">PK</text>
+<text text-anchor="start" x="920.5" y="-53.7" font-family="DejaVu Sans" font-size="11.00" fill="#263746"> &#160;&#160;P, access, scope_revision</text>
+<text text-anchor="start" x="903.5" y="-30.7" font-family="DejaVu Sans" font-size="11.00" fill="#263746">access → 01 · device_access</text>
+<polygon fill="none" stroke="#b8ceda" points="897,-22 897,-99 1078,-99 1078,-22 897,-22"/>
+</g>
+
+<g id="node7" class="node">
+<title>sync_conflicts</title>
+<polygon fill="#fffefa" stroke="transparent" points="538.5,-5 538.5,-116 704.5,-116 704.5,-5 538.5,-5"/>
+<polygon fill="#e6eff4" stroke="transparent" points="539.5,-83.5 539.5,-114.5 703.5,-114.5 703.5,-83.5 539.5,-83.5"/>
+<text text-anchor="start" x="547.5" y="-96.3" font-family="DejaVu Sans" font-weight="bold" font-size="14.00" fill="#173f5f">sync_conflicts</text>
+<text text-anchor="start" x="656.5" y="-96.3" font-family="DejaVu Sans" font-size="12.00"> &#160;</text>
+<text text-anchor="start" x="664.5" y="-96.3" font-family="DejaVu Sans" font-size="10.00" fill="#173f5f"> P</text>
+<polygon fill="#f7f4ec" stroke="transparent" points="539.5,-61.5 539.5,-83.5 703.5,-83.5 703.5,-61.5 539.5,-61.5"/>
+<text text-anchor="start" x="544.5" y="-70.7" font-family="DejaVu Sans" font-weight="bold" font-size="11.00" fill="#263746">PK</text>
+<text text-anchor="start" x="561.5" y="-70.7" font-family="DejaVu Sans" font-size="11.00" fill="#263746"> &#160;&#160;id</text>
+<text text-anchor="start" x="544.5" y="-47.7" font-family="DejaVu Sans" font-size="11.00" fill="#263746">operation → receipts</text>
+<text text-anchor="start" x="544.5" y="-35.7" font-family="DejaVu Sans" font-size="11.00" fill="#263746">resolution? → receipts</text>
+<text text-anchor="start" x="544.5" y="-13.7" font-family="DejaVu Sans" font-size="11.00" fill="#263746">resolved_by? → 01 · profiles</text>
+<polygon fill="none" stroke="#b8ceda" points="538.5,-5 538.5,-116 704.5,-116 704.5,-5 538.5,-5"/>
+</g>
+
+<g id="node8" class="node">
+<title>audit_log</title>
+<polygon fill="#fffefa" stroke="transparent" points="731.5,0 731.5,-121 869.5,-121 869.5,0 731.5,0"/>
+<polygon fill="#e6eff4" stroke="transparent" points="732.5,-88.5 732.5,-119.5 868.5,-119.5 868.5,-88.5 732.5,-88.5"/>
+<text text-anchor="start" x="740.5" y="-101.3" font-family="DejaVu Sans" font-weight="bold" font-size="14.00" fill="#173f5f">audit_log</text>
+<text text-anchor="start" x="812.5" y="-101.3" font-family="DejaVu Sans" font-size="12.00"> &#160;</text>
+<text text-anchor="start" x="820.5" y="-101.3" font-family="DejaVu Sans" font-size="10.00" fill="#173f5f"> P</text>
+<polygon fill="#f7f4ec" stroke="transparent" points="732.5,-66.5 732.5,-88.5 868.5,-88.5 868.5,-66.5 732.5,-66.5"/>
+<text text-anchor="start" x="737.5" y="-75.7" font-family="DejaVu Sans" font-weight="bold" font-size="11.00" fill="#263746">PK</text>
+<text text-anchor="start" x="754.5" y="-75.7" font-family="DejaVu Sans" font-size="11.00" fill="#263746"> &#160;&#160;id</text>
+<text text-anchor="start" x="737.5" y="-52.7" font-family="DejaVu Sans" font-size="11.00" fill="#263746">operation? → receipts</text>
+<text text-anchor="start" x="737.5" y="-30.7" font-family="DejaVu Sans" font-size="11.00" fill="#263746">actor? → 01 · profiles</text>
+<text text-anchor="start" x="737.5" y="-8.7" font-family="DejaVu Sans" font-size="11.00" fill="#263746">device? → 01 · devices</text>
+<polygon fill="none" stroke="#b8ceda" points="731.5,0 731.5,-121 869.5,-121 869.5,0 731.5,0"/>
+</g>
+
+<g id="node9" class="node">
+<title>security_log</title>
+<polygon fill="#fffefa" stroke="transparent" points="1105,-11 1105,-110 1268,-110 1268,-11 1105,-11"/>
+<polygon fill="#e6eff4" stroke="transparent" points="1106.5,-77.5 1106.5,-108.5 1267.5,-108.5 1267.5,-77.5 1106.5,-77.5"/>
+<text text-anchor="start" x="1114.5" y="-90.3" font-family="DejaVu Sans" font-weight="bold" font-size="14.00" fill="#173f5f">security_log</text>
+<text text-anchor="start" x="1208.5" y="-90.3" font-family="DejaVu Sans" font-size="12.00"> &#160;</text>
+<text text-anchor="start" x="1216.5" y="-90.3" font-family="DejaVu Sans" font-size="10.00" fill="#173f5f"> G</text>
+<polygon fill="#f7f4ec" stroke="transparent" points="1106.5,-55.5 1106.5,-77.5 1267.5,-77.5 1267.5,-55.5 1106.5,-55.5"/>
+<text text-anchor="start" x="1111.5" y="-64.7" font-family="DejaVu Sans" font-weight="bold" font-size="11.00" fill="#263746">PK</text>
+<text text-anchor="start" x="1128.5" y="-64.7" font-family="DejaVu Sans" font-size="11.00" fill="#263746"> &#160;&#160;id</text>
+<text text-anchor="start" x="1111.5" y="-41.7" font-family="DejaVu Sans" font-size="11.00" fill="#263746">actor? → 01 · profiles</text>
+<text text-anchor="start" x="1111.5" y="-19.7" font-family="DejaVu Sans" font-size="11.00" fill="#263746">property? → 01 · properties</text>
+<polygon fill="none" stroke="#b8ceda" points="1105,-11 1105,-110 1268,-110 1268,-11 1105,-11"/>
+</g>
+</g>
+</svg>

@@ -1,0 +1,129 @@
+<svg width="730pt" height="257pt"
+ viewBox="0.00 0.00 729.80 256.80" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(14.4 242.4)">
+<title>Lotes, pastagens e movimentações</title>
+<polygon fill="#fffefa" stroke="transparent" points="-14.4,14.4 -14.4,-242.4 715.4,-242.4 715.4,14.4 -14.4,14.4"/>
+
+<g id="edge1" class="edge">
+<title>movements&#45;&gt;lots</title>
+<path fill="none" stroke="#557e97" stroke-width="1.45" d="M133.37,-122.98C137.78,-126.41 142.18,-129.78 146.5,-133 165.45,-147.14 187.15,-162 205.31,-174.07"/>
+<polygon fill="#557e97" stroke="#557e97" stroke-width="1.45" points="211.32,-178.06 203.53,-176.78 208.19,-176.26 205.19,-174.27 205.32,-174.08 205.44,-173.89 208.44,-175.88 207.11,-171.38 211.32,-178.06 211.32,-178.06"/>
+</g>
+
+<g id="edge2" class="edge">
+<title>lot_memberships&#45;&gt;lots</title>
+<path fill="none" stroke="#557e97" stroke-width="1.45" d="M244.5,-133.11C244.5,-144.35 244.5,-155.61 244.5,-165.57"/>
+<polygon fill="#557e97" stroke="#557e97" stroke-width="1.45" points="244.5,-172.92 241.26,-165.72 244.28,-169.32 244.28,-165.72 244.5,-165.72 244.73,-165.72 244.73,-169.32 247.74,-165.72 244.5,-172.92 244.5,-172.92"/>
+</g>
+
+<g id="edge3" class="edge">
+<title>grazing_periods&#45;&gt;lots</title>
+<path fill="none" stroke="#557e97" stroke-width="1.45" d="M356.29,-123.49C351.63,-126.71 347.01,-129.9 342.5,-133 323.34,-146.18 301.98,-160.69 284.1,-172.79"/>
+<polygon fill="#557e97" stroke="#557e97" stroke-width="1.45" points="277.68,-177.13 281.83,-170.41 280.54,-174.93 283.52,-172.91 283.65,-173.1 283.77,-173.28 280.79,-175.3 285.46,-175.78 277.68,-177.13 277.68,-177.13"/>
+</g>
+
+<g id="edge4" class="edge">
+<title>grazing_periods&#45;&gt;paddocks</title>
+<path fill="none" stroke="#557e97" stroke-width="1.45" d="M482.73,-133.11C491.04,-144.9 499.35,-156.71 506.62,-167.03"/>
+<polygon fill="#557e97" stroke="#557e97" stroke-width="1.45" points="510.78,-172.92 503.98,-168.9 508.52,-170.11 506.44,-167.17 506.63,-167.04 506.81,-166.91 508.89,-169.85 509.28,-165.17 510.78,-172.92 510.78,-172.92"/>
+</g>
+
+<g id="edge5" class="edge">
+<title>pasture_checks&#45;&gt;paddocks</title>
+<path fill="none" stroke="#557e97" stroke-width="1.45" d="M588.13,-116.28C576.26,-133.13 563.25,-151.6 552.5,-166.85"/>
+<polygon fill="#557e97" stroke="#557e97" stroke-width="1.45" points="548.35,-172.74 549.85,-164.99 550.24,-169.67 552.32,-166.73 552.5,-166.85 552.68,-166.98 550.61,-169.93 555.15,-168.72 548.35,-172.74 548.35,-172.74"/>
+</g>
+
+<g id="node1" class="node">
+<title>lots</title>
+<polygon fill="#fffefa" stroke="transparent" points="211.5,-173 211.5,-228 277.5,-228 277.5,-173 211.5,-173"/>
+<polygon fill="#173f5f" stroke="transparent" points="212.5,-195.5 212.5,-226.5 276.5,-226.5 276.5,-195.5 212.5,-195.5"/>
+<text text-anchor="start" x="220.5" y="-208.3" font-family="DejaVu Sans" font-weight="bold" font-size="14.00" fill="#fffefa">lots</text>
+<text text-anchor="start" x="250.5" y="-208.3" font-family="DejaVu Sans" font-size="12.00"> &#160;</text>
+<text text-anchor="start" x="258.5" y="-208.3" font-family="DejaVu Sans" font-size="10.00" fill="#fffefa"> P</text>
+<polygon fill="#f7f4ec" stroke="transparent" points="212.5,-173.5 212.5,-195.5 276.5,-195.5 276.5,-173.5 212.5,-173.5"/>
+<text text-anchor="start" x="217.5" y="-182.7" font-family="DejaVu Sans" font-weight="bold" font-size="11.00" fill="#263746">PK</text>
+<text text-anchor="start" x="234.5" y="-182.7" font-family="DejaVu Sans" font-size="11.00" fill="#263746"> &#160;&#160;id</text>
+<polygon fill="none" stroke="#b8ceda" points="211.5,-173 211.5,-228 277.5,-228 277.5,-173 211.5,-173"/>
+</g>
+
+<g id="node2" class="node">
+<title>paddocks</title>
+<polygon fill="#fffefa" stroke="transparent" points="474,-173 474,-228 585,-228 585,-173 474,-173"/>
+<polygon fill="#e6eff4" stroke="transparent" points="475.5,-195.5 475.5,-226.5 584.5,-226.5 584.5,-195.5 475.5,-195.5"/>
+<text text-anchor="start" x="483.5" y="-208.3" font-family="DejaVu Sans" font-weight="bold" font-size="14.00" fill="#173f5f">paddocks</text>
+<text text-anchor="start" x="558.5" y="-208.3" font-family="DejaVu Sans" font-size="12.00"> &#160;</text>
+<text text-anchor="start" x="566.5" y="-208.3" font-family="DejaVu Sans" font-size="10.00" fill="#173f5f"> P</text>
+<polygon fill="#f7f4ec" stroke="transparent" points="475.5,-173.5 475.5,-195.5 584.5,-195.5 584.5,-173.5 475.5,-173.5"/>
+<text text-anchor="start" x="480.5" y="-182.7" font-family="DejaVu Sans" font-weight="bold" font-size="11.00" fill="#263746">PK</text>
+<text text-anchor="start" x="497.5" y="-182.7" font-family="DejaVu Sans" font-size="11.00" fill="#263746"> &#160;&#160;id</text>
+<polygon fill="none" stroke="#b8ceda" points="474,-173 474,-228 585,-228 585,-173 474,-173"/>
+</g>
+
+<g id="node3" class="node">
+<title>movements</title>
+<polygon fill="#fffefa" stroke="transparent" points="0,0 0,-133 133,-133 133,0 0,0"/>
+<polygon fill="#e6eff4" stroke="transparent" points="1.5,-100.5 1.5,-131.5 132.5,-131.5 132.5,-100.5 1.5,-100.5"/>
+<text text-anchor="start" x="9.5" y="-113.3" font-family="DejaVu Sans" font-weight="bold" font-size="14.00" fill="#173f5f">movements</text>
+<text text-anchor="start" x="101.5" y="-113.3" font-family="DejaVu Sans" font-size="12.00"> &#160;</text>
+<text text-anchor="start" x="109.5" y="-113.3" font-family="DejaVu Sans" font-size="10.00" fill="#173f5f"> P</text>
+<polygon fill="#f7f4ec" stroke="transparent" points="1.5,-78.5 1.5,-100.5 132.5,-100.5 132.5,-78.5 1.5,-78.5"/>
+<text text-anchor="start" x="6.5" y="-87.7" font-family="DejaVu Sans" font-weight="bold" font-size="11.00" fill="#263746">PK</text>
+<text text-anchor="start" x="23.5" y="-87.7" font-family="DejaVu Sans" font-size="11.00" fill="#263746"> &#160;&#160;P, event, animal</text>
+<text text-anchor="start" x="6.5" y="-64.7" font-family="DejaVu Sans" font-size="11.00" fill="#263746">event → 04 · events</text>
+<text text-anchor="start" x="6.5" y="-42.7" font-family="DejaVu Sans" font-size="11.00" fill="#263746">animal → 02 · animals</text>
+<text text-anchor="start" x="6.5" y="-20.7" font-family="DejaVu Sans" font-size="11.00" fill="#263746">from_lot? → lots</text>
+<text text-anchor="start" x="13.5" y="-8.7" font-family="DejaVu Sans" font-size="11.00" fill="#263746">to_lot? → lots</text>
+<polygon fill="none" stroke="#b8ceda" points="0,0 0,-133 133,-133 133,0 0,0"/>
+</g>
+
+<g id="node4" class="node">
+<title>lot_memberships</title>
+<polygon fill="#fffefa" stroke="transparent" points="160,0 160,-133 329,-133 329,0 160,0"/>
+<polygon fill="#e6eff4" stroke="transparent" points="161.5,-100.5 161.5,-131.5 328.5,-131.5 328.5,-100.5 161.5,-100.5"/>
+<text text-anchor="start" x="169.5" y="-113.3" font-family="DejaVu Sans" font-weight="bold" font-size="14.00" fill="#173f5f">lot_memberships</text>
+<text text-anchor="start" x="302.5" y="-113.3" font-family="DejaVu Sans" font-size="12.00"> &#160;</text>
+<text text-anchor="start" x="310.5" y="-113.3" font-family="DejaVu Sans" font-size="10.00" fill="#173f5f"> P</text>
+<polygon fill="#f7f4ec" stroke="transparent" points="161.5,-78.5 161.5,-100.5 328.5,-100.5 328.5,-78.5 161.5,-78.5"/>
+<text text-anchor="start" x="166.5" y="-87.7" font-family="DejaVu Sans" font-weight="bold" font-size="11.00" fill="#263746">PK</text>
+<text text-anchor="start" x="183.5" y="-87.7" font-family="DejaVu Sans" font-size="11.00" fill="#263746"> &#160;&#160;id</text>
+<text text-anchor="start" x="166.5" y="-64.7" font-family="DejaVu Sans" font-size="11.00" fill="#263746">animal → 02 · animals</text>
+<text text-anchor="start" x="166.5" y="-42.7" font-family="DejaVu Sans" font-size="11.00" fill="#263746">lot → lots</text>
+<text text-anchor="start" x="166.5" y="-20.7" font-family="DejaVu Sans" font-size="11.00" fill="#263746">start_event → 04 · events</text>
+<text text-anchor="start" x="166.5" y="-8.7" font-family="DejaVu Sans" font-size="11.00" fill="#263746">end_event? → 04 · events</text>
+<polygon fill="none" stroke="#b8ceda" points="160,0 160,-133 329,-133 329,0 160,0"/>
+</g>
+
+<g id="node5" class="node">
+<title>grazing_periods</title>
+<polygon fill="#fffefa" stroke="transparent" points="356.5,0 356.5,-133 516.5,-133 516.5,0 356.5,0"/>
+<polygon fill="#e6eff4" stroke="transparent" points="357.5,-100.5 357.5,-131.5 515.5,-131.5 515.5,-100.5 357.5,-100.5"/>
+<text text-anchor="start" x="365.5" y="-113.3" font-family="DejaVu Sans" font-weight="bold" font-size="14.00" fill="#173f5f">grazing_periods</text>
+<text text-anchor="start" x="489.5" y="-113.3" font-family="DejaVu Sans" font-size="12.00"> &#160;</text>
+<text text-anchor="start" x="497.5" y="-113.3" font-family="DejaVu Sans" font-size="10.00" fill="#173f5f"> P</text>
+<polygon fill="#f7f4ec" stroke="transparent" points="357.5,-78.5 357.5,-100.5 515.5,-100.5 515.5,-78.5 357.5,-78.5"/>
+<text text-anchor="start" x="362.5" y="-87.7" font-family="DejaVu Sans" font-weight="bold" font-size="11.00" fill="#263746">PK</text>
+<text text-anchor="start" x="379.5" y="-87.7" font-family="DejaVu Sans" font-size="11.00" fill="#263746"> &#160;&#160;id</text>
+<text text-anchor="start" x="362.5" y="-64.7" font-family="DejaVu Sans" font-size="11.00" fill="#263746">lot → lots</text>
+<text text-anchor="start" x="362.5" y="-42.7" font-family="DejaVu Sans" font-size="11.00" fill="#263746">paddock → paddocks</text>
+<text text-anchor="start" x="362.5" y="-20.7" font-family="DejaVu Sans" font-size="11.00" fill="#263746">start_event → 04 · events</text>
+<text text-anchor="start" x="362.5" y="-8.7" font-family="DejaVu Sans" font-size="11.00" fill="#263746">end_event? → 04 · events</text>
+<polygon fill="none" stroke="#b8ceda" points="356.5,0 356.5,-133 516.5,-133 516.5,0 356.5,0"/>
+</g>
+
+<g id="node6" class="node">
+<title>pasture_checks</title>
+<polygon fill="#fffefa" stroke="transparent" points="544,-17 544,-116 701,-116 701,-17 544,-17"/>
+<polygon fill="#e6eff4" stroke="transparent" points="545.5,-83.5 545.5,-114.5 700.5,-114.5 700.5,-83.5 545.5,-83.5"/>
+<text text-anchor="start" x="553.5" y="-96.3" font-family="DejaVu Sans" font-weight="bold" font-size="14.00" fill="#173f5f">pasture_checks</text>
+<text text-anchor="start" x="674.5" y="-96.3" font-family="DejaVu Sans" font-size="12.00"> &#160;</text>
+<text text-anchor="start" x="682.5" y="-96.3" font-family="DejaVu Sans" font-size="10.00" fill="#173f5f"> P</text>
+<polygon fill="#f7f4ec" stroke="transparent" points="545.5,-61.5 545.5,-83.5 700.5,-83.5 700.5,-61.5 545.5,-61.5"/>
+<text text-anchor="start" x="550.5" y="-70.7" font-family="DejaVu Sans" font-weight="bold" font-size="11.00" fill="#263746">PK</text>
+<text text-anchor="start" x="567.5" y="-70.7" font-family="DejaVu Sans" font-size="11.00" fill="#263746"> &#160;&#160;P, event, paddock</text>
+<text text-anchor="start" x="550.5" y="-47.7" font-family="DejaVu Sans" font-size="11.00" fill="#263746">event → 04 · events</text>
+<text text-anchor="start" x="550.5" y="-25.7" font-family="DejaVu Sans" font-size="11.00" fill="#263746">paddock → paddocks</text>
+<polygon fill="none" stroke="#b8ceda" points="544,-17 544,-116 701,-116 701,-17 544,-17"/>
+</g>
+</g>
+</svg>

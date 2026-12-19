@@ -1,0 +1,10 @@
+node_modules/
+dist/
+.npm-cache/
+.env*
+!.env.example
+
+# Ferramentas locais do Supabase
+supabase/.temp/
+supabase/.branches/
+supabase/.env*

@@ -1,0 +1,166 @@
+import { chromium } from "playwright-core";
+import { build, preview } from "vite";
+import assert from "node:assert/strict";
+import { signPermit } from "../server/auth";
+const id = () => crypto.randomUUID();
+const keys = await crypto.subtle.generateKey(
+  { name: "ECDSA", namedCurve: "P-256" },
+  true,
+  ["sign", "verify"],
+);
+const jwk = await crypto.subtle.exportKey("jwk", keys.publicKey);
+const outDir = ".npm-cache/test-pwa";
+await build({
+  logLevel: "warn",
+  build: { outDir },
+  define: {
+    "import.meta.env.VITE_OFFLINE_PUBLIC_X": JSON.stringify(jwk.x),
+    "import.meta.env.VITE_OFFLINE_PUBLIC_Y": JSON.stringify(jwk.y),
+  },
+});
+const site = await preview({
+  build: { outDir },
+  preview: { port: 4395, host: "127.0.0.1", strictPort: true },
+});
+const browser = await chromium.launch({
+  executablePath: process.env.CHROMIUM_BIN ?? "/usr/bin/chromium",
+  headless: true,
+});
+const url = "http://127.0.0.1:4395/campo";
+try {
+  const ctx = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+    locale: "pt-BR",
+  });
+  const page = await ctx.newPage();
+  page.setDefaultTimeout(15000);
+  const errors: string[] = [];
+  page.on("pageerror", (e) => errors.push(e.message.slice(0, 90)));
+  const property_id = id(),
+    actor_id = id();
+  let device_id = "";
+  const phrase = id();
+  const animals: object[] = [],
+    weights: object[] = [];
+  await ctx.route("**/api/**", async (route) => {
+    const path = new URL(route.request().url()).pathname;
+    const d = route.request().postDataJSON();
+    const send = (json: unknown) =>
+      route.fulfill({ json, headers: { "cache-control": "no-store" } });
+    if (path === "/api/session") {
+      device_id = d.device_id;
+      return send({
+        csrf: id(),
+        device_id,
+        actor_id,
+        properties: [{ id: property_id, name: "Teste de campo" }],
+      });
+    }
+    if (path === "/api/sync/handshake")
+      return send({
+        permit: await signPermit(
+          {
+            property_id,
+            actor_id,
+            device_id,
+            owner: false,
+            valid_until: Math.floor(Date.now() / 1000) + 1800,
+            permissions: [
+              "animals.read",
+              "animals.offline",
+              "animals.create",
+              "weights.read",
+              "weights.create",
+              "weights.offline",
+            ],
+            access_revision: "1.1.1",
+          },
+          keys.privateKey,
+        ),
+      });
+    if (path === "/api/sync/push") {
+      if (d.kind === "animals") animals.push({ ...d.data, version: "1" });
+      else
+        weights.push({
+          id: d.data.id,
+          animal_id: d.data.animal_id,
+          weight_kg: d.data.weight_kg,
+          occurred_at: d.occurred_at,
+        });
+      return send({
+        op_id: d.op_id,
+        status: "applied",
+        id: d.data.id,
+        seq: String(animals.length + weights.length),
+      });
+    }
+    if (path === "/api/sync/pull")
+      return send({
+        animals,
+        weights,
+        seq: String(animals.length + weights.length),
+      });
+    return send({ ok: true });
+  });
+  const click = (name: string) =>
+    page.getByRole("button", { name, exact: true }).click();
+  const fill = (name: string, value: string) =>
+    page.locator("input[name=" + name + "]").fill(value);
+  async function enter() {
+    await fill("code", id().slice(0, 8));
+    await fill("password", id());
+    await click("Entrar");
+    await fill("phrase", phrase);
+    await click("Abrir e sincronizar");
+    await page.getByText("Novo animal", { exact: true }).waitFor();
+  }
+  await page.goto(url);
+  await page.evaluate(() => navigator.serviceWorker.ready.then(() => true));
+  await enter();
+  await ctx.setOffline(true);
+  await page.reload();
+  await fill("phrase", phrase);
+  await click("Desbloquear cópia local");
+  await page.locator("select[name=sex]").selectOption("F");
+  await click("Cadastrar no aparelho");
+  await page.getByText(/Animal salvo no aparelho/).waitFor();
+  await page.locator("select[name=animal]").selectOption({ index: 1 });
+  await fill("kg", "375,250");
+  await click("Registrar no aparelho");
+  await page.getByText(/Pesagem salva no aparelho/).waitFor();
+  for (const width of [360, 768, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    assert.equal(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+      true,
+    );
+  }
+  await ctx.setOffline(false);
+  await page.reload();
+  await enter();
+  assert.equal(animals.length, 1);
+  assert.equal(weights.length, 1);
+  const cached = await page.evaluate(async () => {
+    const names = await caches.keys();
+    return (
+      await Promise.all(
+        names.map(
+          async (key) =>
+            (await (await caches.open(key)).keys()).filter((r) =>
+              new URL(r.url).pathname.startsWith("/api"),
+            ).length,
+        ),
+      )
+    ).reduce((a, b) => a + b, 0);
+  });
+  assert.equal(cached, 0);
+  assert.deepEqual(errors, []);
+  console.log(
+    "PWA OK (API simulada): login, recarga offline, animal, pesagem, retorno e envio, 360/768/1440, zero /api no cache.",
+  );
+} finally {
+  await browser.close();
+  site.httpServer.close();
+}

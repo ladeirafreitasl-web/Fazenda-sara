@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 184" fill="none" stroke="#6f9fba" stroke-width=".85">
+  <defs>
+    <path id="curva" d="M-65 32C-5 81 39 116 106 97S160 63 195 57S227 22 250 19S291-11 355-9"/>
+    <g id="encosta">
+      <use href="#curva"/>
+      <use href="#curva" transform="translate(5 7)"/>
+      <use href="#curva" transform="translate(12 15)"/>
+      <use href="#curva" transform="translate(17 23)"/>
+      <use href="#curva" transform="translate(18 30)"/>
+      <use href="#curva" transform="translate(16 37)"/>
+    </g>
+  </defs>
+  <use href="#encosta" transform="translate(-42 -21)"/>
+  <use href="#encosta" transform="translate(-30 24)"/>
+  <use href="#encosta" transform="translate(-17 68)"/>
+  <use href="#encosta" transform="translate(2 115)"/>
+</svg>
