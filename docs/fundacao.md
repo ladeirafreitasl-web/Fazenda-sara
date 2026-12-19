@@ -1,5 +1,7 @@
 # Fundação local do Vale das Araras
 
+> Este guia registra a etapa 3. Veja a [etapa 08](etapa-08.md) para as três migrações adicionais, novos limites e permissões da réplica, telas operacionais, validação com os serviços locais e capturas.
+
 A [arquitetura](arquitetura.md), o [modelo](modelo-de-dados.md) e os [diagramas](diagrama.md) da etapa 2 continuam sendo o destino do projeto. Este guia registra o subconjunto implementado e as adaptações necessárias para um piloto local. O custo previsto é R$ 0,00 usando equipamento disponível. Não há projeto hospedado, dados iniciais de negócio, contas padrão ou contratação de serviços.
 
 ## Limites da entrega

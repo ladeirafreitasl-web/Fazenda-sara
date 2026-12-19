@@ -1,0 +1,552 @@
+import { useState, useEffect } from "react";
+import {
+  ArrowLeft,
+  ArrowUpRight,
+  ChartNoAxesCombined,
+  CloudCheck,
+  CloudOff,
+  CloudUpload,
+  LandPlot,
+  Layers,
+  LockKeyhole,
+  PenLine,
+  Plus,
+  RefreshCw,
+  Scale,
+  UsersRound,
+} from "lucide-react";
+import { Cattle } from "../../components/Cattle";
+import { canStore, type Session, type Snapshot } from "../../domain/field";
+import type { Payload, Vault } from "../../data/local/vault";
+import {
+  canIdentify,
+  canWrite,
+  enqueueMany,
+  projection,
+  synchronize,
+  target,
+} from "../../sync/field";
+import { transport } from "./api";
+import { herd, indicators, sexName, type Animal } from "./herd";
+import { HerdList } from "./HerdList";
+import { AnimalForm, type Save } from "./AnimalForm";
+import { AnimalProfile } from "./AnimalProfile";
+import { Farm } from "./Farm";
+import { Team } from "./Team";
+import "./workspace.css";
+
+type Page =
+  | "Rebanho"
+  | "Indicadores"
+  | "Propriedade"
+  | "Equipe"
+  | "Lotes"
+  | "Pesagens"
+  | "Ficha"
+  | "Novo animal"
+  | "Editar ficha"
+  | "Sincronização";
+interface Props {
+  vault: Vault;
+  data: Payload;
+  session?: Session;
+  name?: string;
+  busy: boolean;
+  message: string;
+  logout: () => Promise<void>;
+  refresh: (payload: Payload) => void;
+  notify: (value: string) => void;
+  run: (action: () => Promise<void>, failure: string) => Promise<void>;
+}
+const reason: Record<string, string> = {
+  version: "Versão divergente",
+  integrity: "Dados incompatíveis",
+  dependency: "Depende de outro registro",
+  reused_id: "Identificador já utilizado",
+  before_birth: "Data anterior ao nascimento",
+};
+function Overview({ base, showLots }: { base: Snapshot; showLots: boolean }) {
+  const m = indicators(base);
+  const values = [
+    ["Total de fichas", m.total],
+    ["Animais ativos", m.active],
+    ["Entradas", m.entries],
+    ["Saídas", m.exits],
+    ...(showLots ? [["Lotes ativos", m.lots]] : []),
+  ];
+  function bars(title: string, list: [string, number][]) {
+    return (
+      <div className="sheet">
+        <h2>{title}</h2>
+        {!list.length && <p>Sem animais ativos confirmados.</p>}
+        {list.map(([label, n]) => (
+          <div key={label}>
+            <div className="flex justify-between gap-2">
+              <span>{label}</span>
+              <strong>{n}</strong>
+            </div>
+            <div className="bar">
+              <div style={{ width: (100 * n) / m.active + "%" }} />
+            </div>
+          </div>
+        ))}
+      </div>
+    );
+  }
+  return (
+    <>
+      <p className="notice">
+        Somente dados confirmados até a revisão {base.seq}. As entradas contam
+        os cadastros com evento de entrada. As distribuições consideram o
+        rebanho ativo.
+      </p>
+      <div className="metrics">
+        {values.map(([label, n]) => (
+          <div key={label}>
+            {label}
+            <strong>{n}</strong>
+          </div>
+        ))}
+      </div>
+      <div className="two">
+        {bars("Fases produtivas", m.phases)}
+        {bars("Categorias", m.categories)}
+      </div>
+    </>
+  );
+}
+function WeightLog({
+  animals,
+  save,
+  view,
+  busy,
+  writable,
+}: {
+  animals: Animal[];
+  save: Save;
+  view: Snapshot;
+  busy: boolean;
+  writable: boolean;
+}) {
+  const labels = new Map(animals.map((a) => [a.id, a.label]));
+  return (
+    <section className="sheet">
+      {writable && (
+        <form
+          className="actions"
+          onSubmit={(e) => {
+            e.preventDefault();
+            const f = new FormData(e.currentTarget);
+            save([
+              {
+                kind: "weights",
+                animal_id: String(f.get("animal")),
+                weight_kg: String(f.get("kg")),
+              },
+            ]);
+          }}
+        >
+          <label className="grow">
+            Animal
+            <select name="animal" required>
+              <option value="">Selecione o animal</option>
+              {animals
+                .filter((a) => a.status === "active")
+                .map((a) => (
+                  <option value={a.id} key={a.id}>
+                    {a.label} · {a.id.slice(-8)}
+                  </option>
+                ))}
+            </select>
+          </label>
+          <label>
+            Peso em kg
+            <input name="kg" inputMode="decimal" required />
+          </label>
+          <button className="primary" disabled={busy}>
+            Registrar no aparelho
+          </button>
+        </form>
+      )}
+      <h2>Histórico de pesagens</h2>
+      {!view.weights.length && <p>Nenhuma pesagem registrada.</p>}
+      {view.weights.map((w) => (
+        <p key={w.id}>
+          {new Date(w.occurred_at).toLocaleString("pt-BR")} ·{" "}
+          {labels.get(w.animal_id)} ·{" "}
+          <strong>{w.weight_kg.replace(".", ",")} kg</strong>
+        </p>
+      ))}
+    </section>
+  );
+}
+export function Workspace({
+  vault,
+  data,
+  session,
+  name,
+  busy,
+  message,
+  logout,
+  refresh,
+  notify,
+  run,
+}: Props) {
+  const { scope } = vault;
+  const [title, setTitle] = useState(name ?? "Cópia de campo");
+  const [page, setPage] = useState<Page>("Rebanho");
+  const [selected, setSelected] = useState("");
+  const [tab, setTab] = useState(0);
+  const [online, setOnline] = useState(navigator.onLine);
+  useEffect(() => {
+    const update = () => setOnline(navigator.onLine);
+    window.addEventListener("online", update);
+    window.addEventListener("offline", update);
+    return () => {
+      window.removeEventListener("online", update);
+      window.removeEventListener("offline", update);
+    };
+  }, []);
+  const view = projection(data);
+  const animals = herd(view);
+  const animal = animals.find((a) => a.id === selected);
+  const connected = online && !!session;
+  const nav = [
+    ["Rebanho", Cattle, true],
+    ["Pesagens", Scale, canStore(scope, "weights")],
+    ["Lotes", Layers, canStore(scope, "lots")],
+    ["Indicadores", ChartNoAxesCombined, true],
+    ["Propriedade", LandPlot, session && scope.owner],
+    ["Equipe", UsersRound, session && scope.owner],
+  ] as const;
+  const memberPage = page === "Ficha" || page === "Editar ficha";
+  const activeNav = memberPage || page === "Novo animal" ? "Rebanho" : page;
+  function go(next: Page) {
+    setPage(next);
+    notify("");
+    window.scrollTo({ top: 0 });
+  }
+  function select(id: string, section = 0) {
+    setSelected(id);
+    setTab(section);
+    go("Ficha");
+  }
+  const save: Save = (entries) => {
+    void run(async () => {
+      const result = await enqueueMany(vault, entries);
+      refresh(vault.read());
+      const kind = entries[0].kind;
+      if (kind === "register") go("Rebanho");
+      if (kind === "edit" || kind === "exit") select(selected);
+      if (page === "Ficha" && kind === "movements") setTab(7);
+      notify(
+        kind === "register"
+          ? result.length === 1
+            ? "Animal salvo no aparelho."
+            : result.length + " animais salvos no aparelho."
+          : kind === "weights"
+            ? "Pesagem salva no aparelho."
+            : "Registro salvo no aparelho.",
+      );
+    }, "Confira os campos e o espaço disponível no aparelho.");
+  };
+  function sync() {
+    if (session)
+      void run(async () => {
+        await synchronize(vault, transport(session));
+        const next = vault.read();
+        refresh(next);
+        if (memberPage && !next.base.animals.some((a) => a.id === selected))
+          go("Rebanho");
+        notify(
+          next.conflicts.length
+            ? "Sincronização com conflitos. Abra a fila para conferir."
+            : "Sincronização confirmada.",
+        );
+      }, "Não foi possível conferir a sincronização. As pendências foram preservadas.");
+  }
+  const pending = data.outbox.length,
+    conflicts = data.conflicts.length;
+  const state = conflicts
+    ? conflicts + " em conflito"
+    : pending
+      ? pending + (pending === 1 ? " pendência" : " pendências")
+      : connected
+        ? "Fila em dia"
+        : "Acesso local";
+  const editing = page === "Editar ficha" || page === "Novo animal";
+  return (
+    <div className="field-ui">
+      <header>
+        <div className="topline">
+          <div className="mark">
+            <img src="/marca.svg" alt="" width="50" height="50" />
+            <div>
+              <b>VALE DAS ARARAS</b>
+              <small>{title}</small>
+            </div>
+          </div>
+          <div className="tools">
+            <button className="sync-state" onClick={() => go("Sincronização")}>
+              {!connected ? (
+                <CloudOff />
+              ) : pending || conflicts ? (
+                <CloudUpload />
+              ) : (
+                <CloudCheck />
+              )}
+              {state}
+            </button>
+            {session && (
+              <button
+                className="outline sync-button"
+                onClick={sync}
+                disabled={busy || !connected || editing}
+                aria-label="Sincronizar"
+              >
+                <RefreshCw />
+                <span>Sincronizar</span>
+              </button>
+            )}
+            <button
+              aria-label={session ? "Sair" : "Bloquear"}
+              title={session ? "Sair" : "Bloquear"}
+              disabled={busy}
+              onClick={() => void logout()}
+            >
+              <LockKeyhole />
+            </button>
+          </div>
+        </div>
+      </header>
+      <main>
+        <nav className="field-nav" aria-label="Áreas operacionais">
+          {nav.map(
+            ([label, Icon, allowed]) =>
+              allowed && (
+                <button
+                  key={label}
+                  aria-pressed={activeNav === label}
+                  onClick={() => go(label)}
+                >
+                  <Icon />
+                  {label}
+                </button>
+              ),
+          )}
+        </nav>
+        <div className="field-hero">
+          <div>
+            {editing || memberPage ? (
+              <button onClick={() => go("Rebanho")}>
+                <ArrowLeft />
+                Rebanho
+              </button>
+            ) : (
+              <div className="eyebrow">Caderno de campo</div>
+            )}
+            <h1>
+              {page === "Ficha" && animal
+                ? animal.tag
+                  ? "Brinco " + animal.tag
+                  : "Animal " + animal.label
+                : page}
+            </h1>
+            {page === "Rebanho" && (
+              <p>
+                {animals.filter((a) => a.status === "active").length} ativos ·{" "}
+                {animals.length} fichas locais
+              </p>
+            )}
+            {page === "Ficha" && animal && (
+              <p>
+                {[
+                  sexName(animal.sex),
+                  animal.record?.breed,
+                  animal.record?.category,
+                  animal.record?.phase,
+                  animal.status === "closed" ? "Encerrado" : "Ativo",
+                ]
+                  .filter(Boolean)
+                  .join(" · ")}
+              </p>
+            )}
+          </div>
+          {page === "Rebanho" && canWrite(scope, "register") && (
+            <button className="primary" onClick={() => go("Novo animal")}>
+              <Plus />
+              Novo animal
+            </button>
+          )}
+          {page === "Ficha" &&
+            animal?.status === "active" &&
+            canWrite(scope, "edit") && (
+              <button className="primary" onClick={() => go("Editar ficha")}>
+                <PenLine />
+                Editar ficha
+              </button>
+            )}
+        </div>
+        <p role="status" className="notice empty:hidden">
+          {busy ? "Aguarde…" : message}
+        </p>
+        {!connected && (
+          <p className="notice">
+            {session
+              ? "Sem conexão. Sincronize quando a rede voltar."
+              : "Cópia local desbloqueada. Para sincronizar, bloqueie e entre novamente com conexão."}
+          </p>
+        )}
+        {page === "Rebanho" && (
+          <HerdList
+            animals={animals}
+            scope={scope}
+            data={data}
+            select={select}
+          />
+        )}
+        {page === "Indicadores" && (
+          <Overview base={data.base} showLots={canStore(scope, "lots")} />
+        )}
+        {page === "Propriedade" && session && (
+          <Farm session={session} p={scope.property_id} rename={setTitle} />
+        )}
+        {page === "Equipe" && session && (
+          <Team session={session} p={scope.property_id} />
+        )}
+        {page === "Pesagens" && (
+          <WeightLog
+            key={view.weights.length}
+            view={view}
+            animals={animals}
+            busy={busy}
+            writable={canWrite(scope, "weights")}
+            save={save}
+          />
+        )}
+        {editing && (
+          <AnimalForm
+            animal={page === "Editar ficha" ? animal : undefined}
+            animals={animals}
+            save={save}
+            busy={busy}
+            tags={canIdentify(scope)}
+          />
+        )}
+        {page === "Ficha" && animal && (
+          <AnimalProfile
+            key={animal.id}
+            animal={animal}
+            animals={animals}
+            view={view}
+            scope={scope}
+            save={save}
+            busy={busy}
+            select={select}
+            initial={tab}
+          />
+        )}
+        {page === "Lotes" && (
+          <section className="sheet">
+            {canWrite(scope, "lots") && (
+              <form
+                className="actions"
+                key={view.lots.length}
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  const f = new FormData(e.currentTarget);
+                  save([
+                    {
+                      kind: "lots",
+                      code: String(f.get("code")).trim().toUpperCase(),
+                      name: String(f.get("name")).trim(),
+                    },
+                  ]);
+                }}
+              >
+                <label>
+                  Código
+                  <input name="code" maxLength={32} required />
+                </label>
+                <label className="grow">
+                  Nome do lote
+                  <input name="name" maxLength={100} required />
+                </label>
+                <button className="primary" disabled={busy}>
+                  <Plus />
+                  Criar lote
+                </button>
+              </form>
+            )}
+            {!view.lots.length && <p>Nenhum lote registrado.</p>}
+            {view.lots.map((l) => (
+              <div key={l.id}>
+                <h2>
+                  {l.code} · {l.name}
+                </h2>
+                <small>{l.active ? "Ativo" : "Encerrado"}</small>
+                {canStore(scope, "movements") && (
+                  <div className="actions">
+                    {animals
+                      .filter((a) => a.lot?.id === l.id)
+                      .map((a) => (
+                        <button
+                          className="outline"
+                          key={a.id}
+                          onClick={() => select(a.id, 7)}
+                        >
+                          {a.label}
+                          <ArrowUpRight />
+                        </button>
+                      ))}
+                  </div>
+                )}
+              </div>
+            ))}
+            <p>
+              Use a aba Movimentações da ficha para mudar um animal de lote.
+            </p>
+          </section>
+        )}
+        {page === "Sincronização" && (
+          <section className="sheet">
+            <h2>
+              {pending} pendentes · {conflicts} conflitos
+            </h2>
+            <p>
+              Cofre {vault.id.slice(0, 12)} · Acesso até{" "}
+              {new Date(vault.expires).toLocaleString("pt-BR")} · Revisão
+              confirmada {data.base.seq}
+            </p>
+            <p>
+              Sincronize antes de encerrar o turno. Guarde as pendências neste
+              aparelho até a confirmação do servidor.
+            </p>
+            {data.outbox.map((op) => (
+              <p key={op.op_id}>
+                Pendente ·{" "}
+                {animals.find((a) => a.id === target(op))?.label ?? target(op)}{" "}
+                · {new Date(op.occurred_at).toLocaleString("pt-BR")}
+              </p>
+            ))}
+            {conflicts > 0 && (
+              <p className="notice">
+                As operações em conflito continuam isoladas para conferência.
+                Não limpe o cofre. A resolução assistida ainda está pendente.
+              </p>
+            )}
+            {data.conflicts.map(({ command, reason: why }) => (
+              <p key={command.op_id}>
+                <b>{reason[why] ?? "Revisar registro"}</b> ·{" "}
+                {command.kind === "weights"
+                  ? command.data.weight_kg + " kg · "
+                  : ""}
+                {target(command)} · Operação {command.op_id}
+              </p>
+            ))}
+          </section>
+        )}
+      </main>
+    </div>
+  );
+}

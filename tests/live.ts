@@ -1,0 +1,298 @@
+import { TOTP } from "otpauth";
+import { fieldBrowser } from "./field-browser";
+// Integração descartável com os binários oficiais. Nunca lê credenciais de uma instância existente.
+import { spawn, execFileSync, type ChildProcess } from "node:child_process";
+import { mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
+import { resolve, join } from "node:path";
+import { createServer, request, type Server } from "node:http";
+import { once } from "node:events";
+import { randomBytes, randomUUID as id } from "node:crypto";
+import { setTimeout as pause } from "node:timers/promises";
+import assert from "node:assert/strict";
+import { createClient } from "@supabase/supabase-js";
+import { SignJWT } from "jose";
+import postgres from "postgres";
+import { createApp } from "../server/app";
+import { codeDigest, gateway } from "../server/auth";
+import { SessionStore } from "../server/sessions";
+
+const bin = process.env.VDA_PG_BIN,
+  authBin = process.env.VDA_AUTH_BIN,
+  restBin = process.env.VDA_REST_BIN;
+if (!bin || !authBin || !restBin)
+  throw Error("Informe VDA_PG_BIN, VDA_AUTH_BIN e VDA_REST_BIN.");
+const dir = mkdtempSync(resolve(".npm-cache/live-"));
+const cluster = join(dir, "db"),
+  ctl = join(bin, "pg_ctl");
+const host = "127.0.0.1";
+const origin = "http://127.0.0.1:4396",
+  url = "http://127.0.0.1:55433";
+const secret = () => randomBytes(32).toString("hex");
+const jwt = secret(),
+  authPass = secret(),
+  restPass = secret(),
+  appPass = secret(),
+  codeKey = randomBytes(32);
+const dsn = (user: string, password: string) =>
+  `postgresql://${user}:${password}@127.0.0.1:55432/postgres?sslmode=disable`;
+const sql = postgres({
+  path: join(dir, ".s.PGSQL.55432"),
+  username: "postgres",
+  database: "postgres",
+  onnotice: () => {},
+});
+const client = postgres(dsn("app_test", appPass), { onnotice: () => {} });
+const children: ChildProcess[] = [],
+  servers: Server[] = [];
+let started = false;
+async function service(
+  file: string,
+  env: Record<string, string>,
+  health: string,
+) {
+  const child = spawn(file, [], {
+    env: { ...env, HOME: dir, PATH: process.env.PATH },
+    cwd: dir,
+    stdio: ["ignore", "pipe", "pipe"],
+  });
+  children.push(child);
+  let log = "";
+  for (const stream of [child.stdout, child.stderr])
+    stream.on("data", (data) => {
+      log = (log + data.toString()).slice(-3000);
+    });
+  for (let n = 0; n < 140; n++) {
+    if (child.exitCode !== null) break;
+    try {
+      if ((await fetch(health)).ok) return;
+    } catch {
+      /* aguarda a inicialização */
+    }
+    await pause(100);
+  }
+  const summary = log
+    .replace(/postgres(ql)?:\S+|[\da-f]{32,}/gi, "[privado]")
+    .split("\n")
+    .filter((s) => /error|fatal|fail/i.test(s))
+    .at(-1);
+  throw Error("Falha ao iniciar " + file + " " + summary?.slice(0, 260));
+}
+try {
+  execFileSync(join(bin, "initdb"), [
+    "-D",
+    cluster,
+    "-U",
+    "postgres",
+    "--auth-local=trust",
+    "--auth-host=scram-sha-256",
+    "--no-locale",
+    "--encoding=UTF8",
+  ]);
+  execFileSync(ctl, [
+    "-D",
+    cluster,
+    "-l",
+    join(dir, "pg.log"),
+    "-o",
+    `-k ${dir} -p 55432 -h 127.0.0.1`,
+    "-w",
+    "start",
+  ]);
+  started = true;
+  await sql.unsafe(`create role auth_local login password '${authPass}';
+ create role rest_local login noinherit password '${restPass}';
+ create role app_test login password '${appPass}';
+ create schema auth authorization auth_local;
+ alter role auth_local set search_path to auth, public;
+ grant create on database postgres to auth_local;
+ create role authenticated nologin;
+ create role anon nologin;
+ grant authenticated,anon to rest_local;
+ create schema extensions;
+ grant usage on schema auth to authenticated,anon;`);
+  await service(
+    authBin,
+    {
+      GOTRUE_DB_DRIVER: "postgres",
+      GOTRUE_DB_DATABASE_URL: dsn("auth_local", authPass),
+      GOTRUE_DB_NAMESPACE: "auth",
+      GOTRUE_API_HOST: host,
+      GOTRUE_API_PORT: "55434",
+      API_EXTERNAL_URL: url + "/auth/v1",
+      GOTRUE_SITE_URL: origin,
+      GOTRUE_JWT_SECRET: jwt,
+      GOTRUE_JWT_ISSUER: url + "/auth/v1",
+      GOTRUE_JWT_AUD: "authenticated",
+      GOTRUE_JWT_DEFAULT_GROUP_NAME: "authenticated",
+      GOTRUE_EXTERNAL_EMAIL_ENABLED: "true",
+      GOTRUE_DISABLE_SIGNUP: "true",
+      GOTRUE_MFA_TOTP_ENROLL_ENABLED: "true",
+      GOTRUE_MFA_TOTP_VERIFY_ENABLED: "true",
+    },
+    "http://127.0.0.1:55434/health",
+  );
+  console.log("Supabase Auth ativo.");
+  for (const f of readdirSync("supabase/migrations")
+    .filter((f) => f.endsWith(".sql"))
+    .sort())
+    await sql.begin((tx) =>
+      tx.unsafe(readFileSync("supabase/migrations/" + f, "utf8")),
+    );
+  await sql`grant vda_gateway to app_test`;
+  await service(
+    restBin,
+    {
+      PGRST_SERVER_HOST: host,
+      PGRST_SERVER_PORT: "55435",
+      PGRST_DB_URI: dsn("rest_local", restPass),
+      PGRST_DB_ANON_ROLE: "anon",
+      PGRST_DB_SCHEMAS: "api",
+      PGRST_JWT_SECRET: jwt,
+      PGRST_ADMIN_SERVER_PORT: "55436",
+      PGRST_ADMIN_SERVER_HOST: host,
+    },
+    "http://127.0.0.1:55436/ready",
+  );
+  const proxy = createServer((req, res) => {
+    const auth = req.url?.startsWith("/auth/v1/");
+    const r = request(
+      {
+        host,
+        port: auth ? 55434 : 55435,
+        method: req.method,
+        path: req.url?.slice(8),
+        headers: req.headers,
+      },
+      (r) => {
+        res.writeHead(r.statusCode ?? 500, r.headers);
+        r.pipe(res);
+      },
+    );
+    r.on("error", () => res.writeHead(502).end());
+    req.pipe(r);
+  }).listen(55433, host);
+  servers.push(proxy);
+  await once(proxy, "listening");
+  const token = await new SignJWT({ role: "service_role" })
+    .setProtectedHeader({ alg: "HS256" })
+    .setIssuedAt()
+    .setExpirationTime("5m")
+    .sign(new TextEncoder().encode(jwt));
+  const admin = createClient(url, token, {
+    auth: { autoRefreshToken: false, persistSession: false },
+  });
+  const alias = id() + "@example.invalid",
+    password = secret(),
+    code = secret().slice(0, 12);
+  const created = await admin.auth.admin.createUser({
+    email: alias,
+    password,
+    email_confirm: true,
+  });
+  if (created.error)
+    throw Error("Admin " + created.error.status + " " + created.error.code);
+  const user = created.data.user.id,
+    p = id(),
+    member = id(),
+    device = id();
+  await sql.begin(async (tx) => {
+    await tx`insert into core.profiles(id,display_name) values(${user},'Titular de teste')`;
+    await tx`insert into core.properties(id,name,timezone,owner_id) values(${p},'Propriedade de teste','America/Sao_Paulo',${user})`;
+    await tx`insert into core.memberships(id,property_id,user_id) values(${member},${p},${user})`;
+    await tx`insert into private.devices(id,user_id) values(${device},${user})`;
+    await tx`insert into private.device_access(property_id,member_id,user_id,device_id,valid_until)
+     values(${p},${member},${user},${device},now()+interval '1 day')`;
+    await tx`insert into private.login_directory(user_id,code_digest,alias) values(${user},${codeDigest(code, codeKey)},${alias})`;
+  });
+  const anonKey = await new SignJWT({ role: "anon" })
+    .setProtectedHeader({ alg: "HS256" })
+    .setExpirationTime("5m")
+    .sign(new TextEncoder().encode(jwt));
+  const auth = createClient(url, anonKey, {
+    auth: { autoRefreshToken: false, persistSession: false },
+  });
+  const signup = await auth.auth.signUp({
+    email: id() + "@example.invalid",
+    password: secret(),
+  });
+  assert.equal(signup.error?.code, "signup_disabled");
+  assert.equal(
+    (await auth.auth.signInWithPassword({ email: alias, password })).error,
+    null,
+  );
+  const direct = await auth.schema("api").rpc("my_properties");
+  assert.equal(direct.error?.code, undefined);
+  assert.deepEqual(direct.data, []);
+  const keys = await crypto.subtle.generateKey(
+    { name: "ECDSA", namedCurve: "P-256" },
+    true,
+    ["sign", "verify"],
+  );
+  const api = createApp({
+    origin,
+    cookieSecret: secret(),
+    signingKey: keys.privateKey,
+    codeKey,
+    store: new SessionStore(client, randomBytes(32)),
+    provider: gateway(client, url, anonKey),
+  });
+  const server = api.listen(5271, host);
+  servers.push(server);
+  await once(server, "listening");
+  const headers: Record<string, string> = {
+    origin,
+    "content-type": "application/json",
+  };
+  async function post(path: string, body: object, expected = 200) {
+    const r = await fetch("http://127.0.0.1:5271/api/" + path, {
+      method: "POST",
+      headers,
+      body: JSON.stringify(body),
+    });
+    assert.equal(r.status, expected, path + " HTTP " + r.status);
+    if (path === "session" && r.ok)
+      headers.cookie = r.headers.get("set-cookie")!.split(";")[0];
+    return r.json();
+  }
+  const login = { device_id: device, code, password };
+  await post("session", { ...login, password: secret() }, 401);
+  const session = await post("session", login);
+  headers["x-csrf-token"] = session.csrf;
+  assert.equal(session.actor_id, user);
+  await post("sync/handshake", { p: id() }, 403);
+  await post("sync/handshake", { p });
+  await post("sync/pull", { p, revision: "1.1.1" });
+  await post("logout", {});
+  await post("sync/handshake", { p }, 401);
+  console.log(
+    "Auth e PostgREST reais em loopback: cadastro público bloqueado, senha, JWT direto negado, sessão, isolamento e saída passaram.",
+  );
+  if (process.env.VDA_BROWSER === "1") {
+    const enrollment = await auth.auth.mfa.enroll({ factorType: "totp" });
+    if (enrollment.error)
+      throw Error("Falha ao cadastrar TOTP " + enrollment.error.code);
+    const factor = new TOTP({ secret: enrollment.data.totp.secret });
+    const lastUse = Date.now();
+    const verify = await auth.auth.mfa.challengeAndVerify({
+      factorId: enrollment.data.id,
+      code: factor.generate(),
+    });
+    if (verify.error)
+      throw Error("Falha ao verificar TOTP " + verify.error.code);
+    await fieldBrowser(keys.publicKey, login, factor, lastUse);
+    const [counts] =
+      await sql`select (select count(*)::int from core.animals) as animals,(select count(*)::int from core.animals where current_status='closed') as closed,(select count(*)::int from core.weights) as weights,(select count(*)::int from core.movements) as moves,(select count(*)::int from core.animal_records) as records`;
+    assert.deepEqual(
+      { ...counts },
+      { animals: 4, closed: 1, weights: 1, moves: 1, records: 6 },
+    );
+    console.log("PostgreSQL · contagens finais conferidas sem duplicatas.");
+  }
+} finally {
+  for (const server of servers) server.close();
+  await client.end();
+  await sql.end();
+  for (const child of children) if (child.exitCode === null) child.kill();
+  if (started) execFileSync(ctl, ["-D", cluster, "-m", "fast", "-w", "stop"]);
+  rmSync(dir, { recursive: true });
+}

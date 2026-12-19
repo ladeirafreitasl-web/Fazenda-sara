@@ -40,7 +40,8 @@ try {
     actor_id = id();
   let device_id = "";
   const phrase = id();
-  const animals: object[] = [],
+  const records: object[] = [],
+    animals: object[] = [],
     weights: object[] = [];
   await ctx.route("**/api/**", async (route) => {
     const path = new URL(route.request().url()).pathname;
@@ -79,8 +80,44 @@ try {
         ),
       });
     if (path === "/api/sync/push") {
-      if (d.kind === "animals") animals.push({ ...d.data, version: "1" });
-      else
+      if (d.kind === "register") {
+        const {
+          id,
+          sex,
+          born_on,
+          entered_on,
+          phase,
+          breed,
+          category,
+          origin,
+          sire,
+          dam,
+          reason,
+          exit_on,
+        } = d.data;
+        const details = {
+          entered_on,
+          phase,
+          breed,
+          category,
+          origin,
+          sire,
+          dam,
+          reason,
+          exit_on,
+        };
+        animals.push({ id, sex, born_on, version: "1", status: "active" });
+        records.push({
+          ...details,
+          sex,
+          born_on,
+          animal_id: id,
+          version: "1",
+          at: d.occurred_at,
+          action: d.kind,
+          op_id: d.op_id,
+        });
+      } else
         weights.push({
           id: d.data.id,
           animal_id: d.data.animal_id,
@@ -94,9 +131,10 @@ try {
         seq: String(animals.length + weights.length),
       });
     }
-    if (path === "/api/sync/pull")
+    if (path === "/api/sync/herd")
       return send({
         animals,
+        records,
         weights,
         seq: String(animals.length + weights.length),
       });
@@ -110,6 +148,7 @@ try {
     await fill("code", id().slice(0, 8));
     await fill("password", id());
     await click("Entrar");
+    await page.getByText("Preparar para o campo").waitFor();
     await fill("phrase", phrase);
     await click("Abrir e sincronizar");
     await page.getByText("Novo animal", { exact: true }).waitFor();
@@ -121,9 +160,11 @@ try {
   await page.reload();
   await fill("phrase", phrase);
   await click("Desbloquear cópia local");
+  await click("Novo animal");
   await page.locator("select[name=sex]").selectOption("F");
   await click("Cadastrar no aparelho");
   await page.getByText(/Animal salvo no aparelho/).waitFor();
+  await click("Pesagens");
   await page.locator("select[name=animal]").selectOption({ index: 1 });
   await fill("kg", "375,250");
   await click("Registrar no aparelho");

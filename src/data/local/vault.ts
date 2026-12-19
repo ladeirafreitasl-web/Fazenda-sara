@@ -185,7 +185,7 @@ export class Vault {
       throw Error("Confira o relógio");
     const clean: Payload = {
       permit,
-      base: { seq: "0", animals: [], weights: [] },
+      base: snapshotSchema.parse({ seq: "0", animals: [], weights: [] }),
       outbox: [],
       conflicts: [],
       lastSeen: Date.now(),
@@ -268,7 +268,10 @@ export class Vault {
   async quarantine() {
     try {
       await this.commit(
-        { ...this.data, base: { seq: "0", animals: [], weights: [] } },
+        {
+          ...this.data,
+          base: snapshotSchema.parse({ seq: "0", animals: [], weights: [] }),
+        },
         true,
       );
     } finally {

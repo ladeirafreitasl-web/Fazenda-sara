@@ -56,6 +56,6 @@ export async function signIn(form: FormData, device_id: string) {
 export function transport(session: Session): Transport {
   return {
     push: (op) => request("sync/push", op, session),
-    pull: (p, revision) => request("sync/pull", { p, revision }, session),
+    pull: (p, revision) => request("sync/herd", { p, revision }, session),
   };
 }

@@ -49,10 +49,15 @@ it("mantém o horário, a tarefa e a categoria acessíveis na agenda", () => {
   screen.getByRole("checkbox", { name: /Rotação de pastagem/, checked: true });
 });
 
-it("explica o escopo dos módulos planejados", () => {
+it("separa a demonstração da entrada no caderno de campo", () => {
   render(<App />);
   fireEvent.click(screen.getByRole("button", { name: "Rebanho" }));
   expect(screen.getByRole("dialog").textContent).toContain("Animais · Lotes");
+  expect(
+    screen
+      .getByRole("link", { name: "Abrir caderno de campo" })
+      .getAttribute("href"),
+  ).toBe("/campo");
   fireEvent.click(screen.getByLabelText("Fechar"));
   expect(screen.queryByRole("dialog")).toBeNull();
 });

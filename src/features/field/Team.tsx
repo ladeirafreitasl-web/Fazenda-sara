@@ -11,6 +11,8 @@ const labels: Record<string, string> = {
   movements: "Movimentações",
   identifications: "Identificações",
   read: "consultar",
+  edit: "editar ficha",
+  exit: "registrar saída",
   create: "cadastrar",
   offline: "usar offline",
 };

@@ -16,6 +16,8 @@ export function App() {
     setMenu(false);
     select(item);
   }
+  const fieldLink =
+    selected && ["Rebanho", "Manejo", "Administração"].includes(selected.name);
   const PanelIcon = collapsed ? PanelLeftOpen : PanelLeftClose;
 
   return (
@@ -92,11 +94,21 @@ export function App() {
               {selected?.name}
             </Dialog.Title>
             <Dialog.Description className="mt-2 text-muted-foreground">
-              Módulo em planejamento. Recursos previstos para uma próxima etapa.
+              {fieldLink
+                ? "Entre no caderno de campo para consultar os registros da propriedade. Os dados de demonstração ficam neste painel."
+                : "Módulo em planejamento. Recursos previstos para uma próxima etapa."}
             </Dialog.Description>
             <p className="mt-5 border-t pt-4 text-sm font-medium text-foreground">
               {selected?.features}
             </p>
+            {fieldLink && (
+              <a
+                className="mt-4 inline-flex rounded-xl bg-primary px-4 py-3 font-semibold text-card"
+                href="/campo"
+              >
+                Abrir caderno de campo
+              </a>
+            )}
             <Dialog.Close
               aria-label="Fechar"
               className="icon-button absolute right-3 top-3"

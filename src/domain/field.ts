@@ -23,9 +23,89 @@ export const scopeSchema = z.strictObject({
   permissions: z.array(z.string()),
 });
 export type Scope = z.infer<typeof scopeSchema>;
+export const phases = ["Cria", "Recria", "Engorda"] as const;
+const nullableText = z.string().min(1).max(80).nullable();
+const profile = {
+  sex,
+  born_on: z.iso.date().nullable(),
+  entered_on: z.iso.date(),
+  exit_on: z.iso.date().nullable(),
+  reason: z.string().min(1).max(120).nullable(),
+  breed: nullableText,
+  category: nullableText,
+  phase: z.enum(phases).nullable(),
+  origin: z.string().min(1).max(120).nullable(),
+  sire: id.nullable(),
+  dam: id.nullable(),
+};
+export const recordInput = z.strictObject({
+  ...profile,
+  tag: z
+    .string()
+    .regex(/^[A-Z0-9_-]{1,48}$/)
+    .nullable(),
+});
+export type RecordInput = z.infer<typeof recordInput>;
+const action = z.enum(["register", "edit", "exit"]);
+const instant = z.iso.datetime({ offset: true });
+const record = z.strictObject({
+  ...profile,
+  animal_id: id,
+  op_id: id,
+  action,
+  at: instant,
+  version: seq,
+});
+const move = {
+  id,
+  animal_id: id,
+  from_lot_id: id.nullable(),
+  to_lot_id: id.nullable(),
+  reason: z.string().min(1).max(240),
+};
+const extras = {
+  records: z.array(record).max(10000).default([]),
+  tags: z
+    .array(
+      z.strictObject({
+        animal_id: id,
+        kind: z.enum(["ear_tag", "chip"]),
+        value: z.string(),
+        since: instant,
+        until: instant.nullable(),
+      }),
+    )
+    .max(10000)
+    .default([]),
+  lots: z
+    .array(
+      z.strictObject({
+        id,
+        name: z.string(),
+        code: z.string(),
+        active: z.boolean(),
+      }),
+    )
+    .max(2000)
+    .default([]),
+  moves: z
+    .array(z.strictObject({ ...move, at: instant }))
+    .max(10000)
+    .default([]),
+};
+
 export const snapshotSchema = z.strictObject({
   seq,
-  animals: z.array(z.strictObject({ ...animal, version: seq })).max(2000),
+  ...extras,
+  animals: z
+    .array(
+      z.strictObject({
+        ...animal,
+        version: seq,
+        status: z.enum(["active", "closed"]).default("active"),
+      }),
+    )
+    .max(2000),
   weights: z
     .array(
       z.strictObject({
@@ -44,6 +124,25 @@ const envelope = {
   depends_on: id.nullable(),
 };
 export const commandSchema = z.discriminatedUnion("kind", [
+  z.strictObject({
+    ...envelope,
+    kind: action,
+    data: recordInput.extend({ id, base_version: seq.nullable() }),
+  }),
+  z.strictObject({
+    ...envelope,
+    kind: z.literal("movements"),
+    data: z.strictObject({ ...move, base_version: seq }),
+  }),
+  z.strictObject({
+    ...envelope,
+    kind: z.literal("lots"),
+    data: z.strictObject({
+      id,
+      name: z.string().trim().min(1).max(100),
+      code: z.string().regex(/^[A-Z0-9_-]{1,32}$/),
+    }),
+  }),
   z.strictObject({
     ...envelope,
     kind: z.literal("animals"),
@@ -114,7 +213,10 @@ export const updateSchema = propertySchema.extend({
 export const permitIssuer = "vale-das-araras:campo";
 export const permitAudience = "vale-das-araras:cofre";
 export const permitKeyId = "campo-1";
-export function canStore(scope: Scope, kind: Command["kind"]) {
+export function canStore(
+  scope: Scope,
+  kind: "animals" | "weights" | "identifications" | "lots" | "movements",
+) {
   return [
     "animals.read",
     "animals.offline",

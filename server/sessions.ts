@@ -76,12 +76,21 @@ export class SessionStore extends session.Store {
   ) {
     const t = data.field;
     if (!t) return done(new Error("Sessão incompleta"));
+    // O middleware pode repetir save() ao finalizar uma resposta após regenerate().
+    // A segunda gravação deve reconhecer somente a mesma sessão, sem reativá-la.
+    const key = digest(handle);
     this
       .sql`insert into private.app_sessions(id,user_id,device_id,handle_digest,encrypted_tokens,assurance,expires_at)
-   values(${t.sid},${t.user},${t.device},${digest(handle)},${seal(data, this.key, handle)},${t.assurance},${new Date(t.expires)})`.then(
-      () => done(),
-      done,
-    );
+   values(${t.sid},${t.user},${t.device},${digest(handle)},${seal(data, this.key, handle)},${t.assurance},${new Date(t.expires)})
+   on conflict(id) do nothing returning id`
+      .then(async (rows) => {
+        if (rows.length) return;
+        const [existing] = await this.sql`select id from private.app_sessions
+        where id=${t.sid} and handle_digest=${key} and user_id=${t.user} and device_id=${t.device}
+        and revoked_at is null and expires_at>now()`;
+        if (!existing) throw Error("Sessão não reconhecida");
+      })
+      .then(() => done(), done);
   }
   destroy(handle: string, done: (error?: unknown) => void) {
     this

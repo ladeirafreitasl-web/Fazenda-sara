@@ -1,3 +1,4 @@
+import { farmSchema, saveFarmSchema } from "../src/domain/farm";
 import express, { type Request, type ErrorRequestHandler } from "express";
 import session from "express-session";
 import { setTimeout as pause } from "node:timers/promises";
@@ -60,6 +61,7 @@ export function createApp({
       throw new Failure(403);
     next();
   });
+  app.use("/api/farm/update", express.json({ limit: "96kb", inflate: false }));
   app.use(express.json({ limit: "8kb", inflate: false }));
   app.use(
     session({
@@ -135,19 +137,36 @@ export function createApp({
         res.json({ permit: await signPermit(scope, signingKey) });
         break;
       }
+      case "/farm":
+      case "/farm/update": {
+        const update = req.path === "/farm/update";
+        const args = update
+          ? saveFarmSchema.parse(req.body)
+          : propertySchema.parse(req.body);
+        if (update) {
+          if (t.assurance !== "aal2") throw new Failure(403);
+          await rpc("save_farm", args);
+        }
+        res.json(farmSchema.parse(await rpc("farm", { p: args.p })));
+        break;
+      }
       case "/sync/push": {
         const cmd = commandSchema.parse(req.body);
         if (cmd.actor_id !== t.user || cmd.device_id !== t.device)
           throw new Failure(403);
-        res.json(receiptSchema.parse(await rpc("push_command", { cmd })));
+        res.json(receiptSchema.parse(await rpc("push_field", { cmd })));
         break;
       }
+      case "/sync/herd":
       case "/sync/pull":
-        res.json(
-          snapshotSchema.parse(
-            await rpc("field_snapshot", pullSchema.parse(req.body)),
-          ),
-        );
+        {
+          const result = await rpc(
+            req.path === "/sync/herd" ? "herd_snapshot" : "field_snapshot",
+            pullSchema.parse(req.body),
+          );
+          snapshotSchema.parse(result);
+          res.json(result);
+        }
         break;
       case "/team":
       case "/team/update": {

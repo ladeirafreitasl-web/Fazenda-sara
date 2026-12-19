@@ -12,7 +12,8 @@
     "server": "tsx --env-file-if-exists=.env.gateway server/index.ts",
     "supabase:start": "SUPABASE_LOCAL_LISTEN_ADDRESS=127.0.0.1 SUPABASE_TELEMETRY_DISABLED=1 supabase start -x realtime,storage-api,imgproxy,mailpit,postgres-meta,studio,edge-runtime,logflare,vector,supavisor",
     "test:postgres": "tsx tests/postgres.ts",
-    "test:pwa": "tsx tests/pwa.ts"
+    "test:pwa": "tsx tests/pwa.ts",
+    "test:live": "tsx tests/live.ts"
   },
   "dependencies": {
     "@fontsource-variable/dm-sans": "^5.3.1",
@@ -46,6 +47,7 @@
     "eslint-plugin-react-hooks": "^7.1.1",
     "fake-indexeddb": "^6.2.9",
     "jsdom": "^31.3.0",
+    "otpauth": "^9.6.0",
     "playwright-core": "^1.66.0",
     "prettier": "^3.10.3",
     "supabase": "^3.7.0",

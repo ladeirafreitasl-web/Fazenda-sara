@@ -1,8 +1,8 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { z } from "zod";
-import { LockKeyhole, RefreshCw, ShieldCheck } from "lucide-react";
+import { LockKeyhole, ShieldCheck } from "lucide-react";
 import { Card, CardTitle } from "../../components/ui/card";
-import { canStore, type Session } from "../../domain/field";
+import { type Session } from "../../domain/field";
 import {
   Vault,
   blockLocal,
@@ -10,12 +10,7 @@ import {
   vaultId,
   type Payload,
 } from "../../data/local/vault";
-import {
-  AccessDenied,
-  enqueue,
-  projection,
-  synchronize,
-} from "../../sync/field";
+import { AccessDenied, InvalidEntry, synchronize } from "../../sync/field";
 import {
   configured,
   deviceId,
@@ -25,24 +20,11 @@ import {
   signIn,
   transport,
 } from "./api";
-import { Team } from "./Team";
+import { Workspace } from "./Workspace";
 
 const tabId = crypto.randomUUID?.();
 const input = "mt-1 block w-full min-w-0 rounded-lg border bg-card p-3";
 const layout = "space-y-4 p-5 sm:p-7";
-const format = new Intl.DateTimeFormat("pt-BR", {
-  dateStyle: "short",
-  timeStyle: "short",
-});
-const reasons: Record<string, string> = {
-  dependency: "Depende de outro registro",
-  version: "Versão divergente",
-  integrity: "Dados incompatíveis",
-  conflict: "Revisar registro",
-  before_birth: "Data anterior ao nascimento",
-  reused_id: "Identificador já utilizado",
-};
-
 export default function Field() {
   const [device] = useState(() => {
     try {
@@ -59,9 +41,6 @@ export default function Field() {
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
   const [retry, setRetry] = useState(false);
-  const view = data && projection(data);
-  const pending = new Set(data?.outbox.map((item) => item.data.id));
-  const online = !!session;
   const ready =
     configured &&
     !!device &&
@@ -132,7 +111,7 @@ export default function Field() {
           "Acesso indisponível. Confira a identificação e a autorização do aparelho.",
         );
       } else {
-        setMessage(failure);
+        setMessage(error instanceof InvalidEntry ? error.message : failure);
         setRetry(true);
         setTimeout(() => setRetry(false), 3000);
       }
@@ -236,9 +215,24 @@ export default function Field() {
   const failure =
     "Não foi possível abrir o cofre. Confira a frase, a validade do acesso e a conexão.";
   const current = session?.properties.find((item) => item.id === property);
+  if (vault && data)
+    return (
+      <Workspace
+        vault={vault}
+        data={data}
+        refresh={setData}
+        session={session}
+        name={current?.name}
+        busy={disabled}
+        message={message}
+        notify={setMessage}
+        run={run}
+        logout={logout}
+      />
+    );
   return (
     <main
-      className={`mx-auto space-y-5 px-4 py-7 text-[.95rem] sm:py-12 [&_button]:inline-flex [&_button]:items-center [&_button]:justify-center [&_button]:gap-2 [&_button]:rounded-xl [&_button]:bg-primary [&_button]:px-4 [&_button]:py-3 [&_button]:font-semibold [&_button]:text-card [&_button]:shadow-action [&_button:hover]:bg-primary-hover [&_button:disabled]:opacity-50 [&_input]:accent-primary ${vault ? "max-w-4xl" : "max-w-xl"}`}
+      className={`mx-auto space-y-5 px-4 py-7 text-[.95rem] sm:py-12 [&_button]:inline-flex [&_button]:items-center [&_button]:justify-center [&_button]:gap-2 [&_button]:rounded-xl [&_button]:bg-primary [&_button]:px-4 [&_button]:py-3 [&_button]:font-semibold [&_button]:text-card [&_button]:shadow-action [&_button:hover]:bg-primary-hover [&_button:disabled]:opacity-50 [&_input]:accent-primary max-w-xl`}
     >
       <header className="flex flex-wrap items-center gap-4">
         <img src="/marca.svg" width="60" height="60" alt="" />
@@ -375,176 +369,6 @@ export default function Field() {
             <button disabled={disabled}>Abrir e sincronizar</button>
           </form>
         </Card>
-      )}
-      {vault && view && data && (
-        <>
-          <Card className={layout}>
-            <CardTitle>{current?.name ?? "Cópia de campo"}</CardTitle>
-            <div className="flex flex-wrap gap-4 text-primary">
-              {[
-                [view.animals.length, "Animais"],
-                [view.weights.length, "Pesagens"],
-                [data.outbox.length, "Pendências"],
-                [data.conflicts.length, "Conflitos"],
-              ].map(([n, label]) => (
-                <div key={label} className="min-w-24 flex-1">
-                  <strong className="block font-serif text-3xl">{n}</strong>
-                  {label}
-                </div>
-              ))}
-            </div>
-            <p>
-              Cofre {vault.id.slice(0, 12)} · Acesso até{" "}
-              {format.format(vault.expires)} · Revisão confirmada{" "}
-              {data.base.seq}
-            </p>
-            <p className="rounded-xl bg-muted p-3">
-              Os lançamentos ficam neste aparelho até a próxima sincronização.{" "}
-              {online
-                ? "Sincronize antes de encerrar o turno."
-                : "Bloqueie o cofre e entre novamente com conexão para enviar os registros."}
-            </p>
-            {session && (
-              <button
-                disabled={disabled}
-                onClick={() =>
-                  void run(async () => {
-                    await synchronize(vault, transport(session));
-                    setData(vault.read());
-                    setMessage(
-                      "Cópia conferida. Revise eventuais conflitos abaixo.",
-                    );
-                  }, "Não foi possível confirmar a sincronização. A fila local foi preservada.")
-                }
-              >
-                <RefreshCw size={17} />
-                Sincronizar
-              </button>
-            )}
-          </Card>
-          <div className="grid gap-5 sm:grid-cols-2">
-            {vault.scope.permissions.includes("animals.create") && (
-              <Card className={layout}>
-                <CardTitle>Novo animal</CardTitle>
-                <form
-                  className="space-y-4"
-                  onSubmit={submit(async (f) => {
-                    const op = await enqueue(vault, {
-                      kind: "animals",
-                      sex: f.get("sex") === "M" ? "M" : "F",
-                      born_on: String(f.get("born")) || null,
-                    });
-                    setData(vault.read());
-                    setMessage(
-                      "Animal salvo no aparelho. Código permanente " +
-                        op.data.id,
-                    );
-                  }, "Não foi possível registrar. Confira o nascimento e o espaço disponível.")}
-                >
-                  <label className="block">
-                    Sexo
-                    <select className={input} required name="sex">
-                      <option value="">Selecione</option>
-                      <option value="F">Fêmea</option>
-                      <option value="M">Macho</option>
-                    </select>
-                  </label>
-                  <label className="block">
-                    Nascimento, se conhecido
-                    <input className={input} name="born" type="date" />
-                  </label>
-                  <button disabled={disabled}>Cadastrar no aparelho</button>
-                </form>
-              </Card>
-            )}
-            {canStore(vault.scope, "weights") &&
-              vault.scope.permissions.includes("weights.create") && (
-                <Card className={layout}>
-                  <CardTitle>Nova pesagem</CardTitle>
-                  <form
-                    className="space-y-4"
-                    onSubmit={submit(async (f) => {
-                      await enqueue(vault, {
-                        kind: "weights",
-                        animal_id: String(f.get("animal")),
-                        weight_kg: String(f.get("kg")),
-                      });
-                      setData(vault.read());
-                      setMessage("Pesagem salva no aparelho.");
-                    }, "Confira o peso, conflitos e possíveis repetições no último minuto.")}
-                  >
-                    <label className="block">
-                      Código permanente
-                      <select className={input} required name="animal">
-                        <option value="">Selecione o animal</option>
-                        {view.animals.map((a) => (
-                          <option key={a.id}>{a.id}</option>
-                        ))}
-                      </select>
-                    </label>
-                    <label className="block">
-                      Peso em kg
-                      <input
-                        className={input}
-                        name="kg"
-                        inputMode="decimal"
-                        required
-                      />
-                    </label>
-                    <button disabled={disabled || !view.animals.length}>
-                      Registrar no aparelho
-                    </button>
-                  </form>
-                </Card>
-              )}
-          </div>
-          {data.conflicts.length > 0 && (
-            <Card className={layout}>
-              <CardTitle>Conferência necessária</CardTitle>
-              {data.conflicts.map(({ command, reason }) => (
-                <p className="break-all" key={command.op_id}>
-                  {reasons[reason] ?? "Revisar registro"} ·{" "}
-                  {command.kind === "weights"
-                    ? command.data.weight_kg + " kg · " + command.data.animal_id
-                    : command.data.id}{" "}
-                  · Operação {command.op_id}
-                </p>
-              ))}
-            </Card>
-          )}
-          <Card className={layout}>
-            <CardTitle>Registros deste aparelho</CardTitle>
-            <details>
-              <summary className="cursor-pointer">
-                Animais ({view.animals.length})
-              </summary>
-              {view.animals.map((a) => (
-                <p key={a.id} className="break-all border-t py-3">
-                  {pending.has(a.id) && <strong>Pendente · </strong>}
-                  {a.id} · {a.sex === "F" ? "Fêmea" : "Macho"} ·{" "}
-                  {a.born_on ?? "Nascimento desconhecido"}
-                </p>
-              ))}
-            </details>
-            {canStore(vault.scope, "weights") && (
-              <details>
-                <summary className="cursor-pointer">
-                  Pesagens ({view.weights.length})
-                </summary>
-                {view.weights.map((w) => (
-                  <p key={w.id} className="break-all border-t py-3">
-                    {pending.has(w.id) && <strong>Pendente · </strong>}
-                    {format.format(Date.parse(w.occurred_at))} ·{" "}
-                    {w.weight_kg.replace(".", ",")} kg · {w.animal_id}
-                  </p>
-                ))}
-              </details>
-            )}
-          </Card>
-        </>
-      )}
-      {session && property && vault?.scope.owner && (
-        <Team key={property} session={session} p={property} />
       )}
       {!session && !vault && (
         <a

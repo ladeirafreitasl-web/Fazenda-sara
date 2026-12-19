@@ -1,6 +1,12 @@
 # VALE DAS ARARAS
 
-Gestão de pecuária de corte em ciclo completo. O painel da Vale das Araras roda em modo de demonstração local, sem autenticação. Todos os números e tarefas são exemplos sintéticos. A lista de atividades recentes mostra as tarefas concluídas na sessão, da mais recente à mais antiga. Desmarcar uma tarefa também a remove dessa lista. As alterações ficam em memória. Atualizar a página reinicia a demonstração. Os demais itens do menu descrevem recursos planejados.
+Gestão de pecuária de corte em ciclo completo. O painel da Vale das Araras roda em modo de demonstração local, sem autenticação. Todos os números e tarefas são exemplos sintéticos. A lista de atividades recentes mostra as tarefas concluídas na sessão, da mais recente à mais antiga. Desmarcar uma tarefa também a remove dessa lista. As alterações ficam em memória. Atualizar a página reinicia a demonstração. Os menus Rebanho, Manejo e Administração oferecem acesso à área operacional. Os demais descrevem recursos planejados.
+
+## Etapa 08 · Propriedade e rebanho
+
+Na rota `/campo`, o caderno permite cadastrar e editar animais individualmente, registrar grupos, acompanhar pesagens, genealogia, identificações, lotes, entradas e saídas. Os indicadores operacionais usam somente registros confirmados. A configuração administrativa da propriedade exige conexão e segundo fator para salvar.
+
+Consulte o [guia da etapa 08, validação e capturas de tela](docs/etapa-08.md). A [fundação local](docs/fundacao.md) explica as variáveis privadas e o provisionamento assistido.
 
 ## Desenvolvimento
 
