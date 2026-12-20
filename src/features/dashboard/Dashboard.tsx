@@ -77,15 +77,15 @@ function Indicators({
           {total === 1 ? "cabeça" : "cabeças"}
         </p>
       </article>
-      {/* A gravura é monocromática. O filtro transforma o preto de fundo
-          em transparência e preserva os meios-tons sobre o off-white. */}
+      {/* A matriz tinge a gravura em musgo e transforma o fundo preto
+          em transparência, mantendo o traço original sem desfoque. */}
       <svg aria-hidden="true" width="0" height="0" className="absolute">
         <filter id="herd-ink" colorInterpolationFilters="sRGB">
           <feColorMatrix
             type="matrix"
-            values="0.90 0 0 0 0.07
-                    0 0.88 0 0 0.09
-                    0 0 0.85 0 0.06
+            values="0.53 0 0 0 0.10
+                    0 0.53 0 0 0.17
+                    0 0 0.48 0 0.11
                     0 4 0 0 -0.04"
           />
         </filter>

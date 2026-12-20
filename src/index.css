@@ -59,9 +59,10 @@
   --forest: #20391b;
   --action: var(--forest);
   --negative-action: var(--color-danger);
-  --plot-cria: #315c32;
-  --plot-recria: #788957;
-  --plot-engorda: #a86c42;
+  --brand-on-dark: #8eb48c;
+  --plot-cria: #174b34;
+  --plot-recria: #53783f;
+  --plot-engorda: #749485;
   --field-surface: var(--color-card);
   --focus: var(--color-primary);
   --page-title: clamp(2.4rem, 4.6vw, 3.95rem);
@@ -105,9 +106,9 @@
   --color-success-bg: #233c2d;
   --action: #335b32;
   --negative-action: #973e32;
-  --plot-cria: #98c597;
-  --plot-recria: #c5ca8e;
-  --plot-engorda: #db9b6d;
+  --plot-cria: #4b966c;
+  --plot-recria: #8cae6c;
+  --plot-engorda: #b6d4c6;
   --shadow-card: 0 6px 18px -10px #070a0860;
   --shadow-action: inset 0 0 0 1px #ffffff25;
   --shadow-overlay: 0 18px 62px #0009;
@@ -216,11 +217,14 @@
 .access .brand-name {
   font-size: 26px;
 }
+.sidebar .brand {
+  gap: 14px;
+}
 .sidebar-desktop .brand img {
-  width: clamp(60px, 4.6vw, 68px);
+  width: clamp(58px, 4.5vw, 66px);
 }
 .sidebar-mobile .brand img {
-  width: 68px;
+  width: 65px;
 }
 .access .brand img {
   width: 54px;
@@ -271,9 +275,7 @@
 }
 :root[data-theme="dark"] .header-mark,
 :root[data-theme="dark"] .loading-field img {
-  background: var(--color-primary-foreground);
-  border-radius: 50%;
-  padding: 3px;
+  content: url("/marca-escura.svg");
 }
 .demo-badge {
   display: flex;
@@ -788,9 +790,6 @@
 @media (width < 420px) {
   .header-inner {
     gap: 3px;
-  }
-  .header-mark {
-    width: 33px;
   }
   .appearance-dialog label {
     grid-template-columns: 37px 1fr 20px;

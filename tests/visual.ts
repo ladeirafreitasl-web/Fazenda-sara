@@ -2,9 +2,15 @@
 import { chromium } from "playwright-core";
 import { preview } from "vite";
 import assert from "node:assert/strict";
-import { mkdirSync, mkdtempSync, rmSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { resolve } from "node:path";
 import { checkScreen, checkTheme, chooseTheme, folder } from "./appearance";
+
+// A aplicação sobre o carvão permite somente novos preenchimentos.
+const original = readFileSync("public/marca.svg", "utf8");
+const onDark = readFileSync("public/marca-escura.svg", "utf8");
+assert.equal(onDark.replace(/<path fill="#[\da-f]{6}" /gi, "<path "), original);
+assert.doesNotMatch(onDark, /<(circle|rect)\b/);
 
 const manifestId = "http://127.0.0.1:4397/";
 const site = await preview({
@@ -65,6 +71,38 @@ try {
       await page.setViewportSize({ width, height });
       await page.locator(".welcome h2").click();
       await checkScreen(page, "dashboard-" + label + "-" + theme);
+      const colors = await page.locator(".chart-key li").evaluateAll((rows) =>
+        rows.map((row) => {
+          const arc = document.querySelector(
+            `.phase-chart circle[data-phase="${row.getAttribute("data-phase")}"]`,
+          )!;
+          const dot = getComputedStyle(
+            row.querySelector(".phase-name")!,
+            "::before",
+          );
+          const bar = getComputedStyle(row.querySelector(".phase-track span")!);
+          return [
+            getComputedStyle(arc).stroke,
+            dot.backgroundColor,
+            bar.backgroundColor,
+          ];
+        }),
+      );
+      assert.equal(new Set(colors.map(([arc]) => arc)).size, 3);
+      for (const [arc, dot, bar] of colors) {
+        assert.equal(dot, arc);
+        assert.equal(bar, arc);
+        const [r, g, b] = arc.match(/\d+/g)!.map(Number);
+        assert(g > r && g > b, "Esperado tom de verde para " + arc);
+      }
+      const header = await page.locator(".header-mark").evaluate((el) => {
+        const style = getComputedStyle(el);
+        return [
+          style.backgroundColor,
+          style.content.includes("marca-escura.svg"),
+        ];
+      });
+      assert.deepEqual(header, ["rgba(0, 0, 0, 0)", theme === "escuro"]);
       // O degradê ultrapassa os limites da grade, sem moldura ou recorte.
       const landscape = await page
         .locator(".herd-summary")
@@ -83,6 +121,10 @@ try {
               style.borderRadius !== "0px" ||
               style.borderWidth !== "0px" ||
               style.boxShadow !== "none",
+            subtle:
+              Number(art.opacity) > 0 &&
+              Number(art.opacity) < 0.7 &&
+              !art.filter.includes("blur("),
             feathered:
               art.maskImage !== "none" &&
               getComputedStyle(el, "::before").maskImage !== "none",
@@ -95,6 +137,7 @@ try {
           clipped: false,
           framed: false,
           feathered: true,
+          subtle: true,
         },
         "Integração do rebanho em " + label + " · " + theme,
       );
@@ -233,6 +276,7 @@ try {
       { src: "/apple-touch-icon.png", sizes: "180x180" },
       { src: "/favicon.svg", sizes: "" },
       { src: "/marca.svg", sizes: "" },
+      { src: "/marca-escura.svg", sizes: "" },
     ],
   );
   assert(

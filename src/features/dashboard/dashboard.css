@@ -28,14 +28,14 @@
 .welcome h2 {
   display: flex;
   align-items: center;
-  gap: clamp(13px, 1.9cqw, 25px);
+  gap: clamp(15px, 2.1cqw, 26px);
 }
 .welcome .header-mark {
-  width: clamp(52px, 10.3cqw, 100px);
+  width: clamp(54px, 10.5cqw, 102px);
 }
 @container dashboard (width < 550px) {
   .welcome .header-mark {
-    width: clamp(50px, 16cqw, 72px);
+    width: clamp(52px, 16.8cqw, 72px);
   }
   .welcome .brand-line {
     font-size: 11px;
@@ -84,9 +84,9 @@
 
 /* A paisagem se dissipa no fundo da página antes dos limites da camada. */
 .herd-summary {
-  --mist: #e0e5d4;
-  --grove: #91a28b;
-  --meadow: #bac7a9;
+  --mist: #e6e9dc;
+  --grove: #aebfa8;
+  --meadow: #cbd5bf;
   --hero-ink: var(--color-primary);
   --hero-pale: #394f36;
   --divider: color-mix(in srgb, var(--hero-ink) 24%, transparent);
@@ -101,8 +101,8 @@
 }
 [data-theme="dark"] .herd-summary {
   --mist: #23382f;
-  --grove: #214832;
-  --meadow: #425a36;
+  --grove: #223d2b;
+  --meadow: #334630;
   --hero-ink: var(--color-primary-foreground);
   --hero-pale: #d7e4cc;
 }
@@ -143,7 +143,7 @@
   width: calc(100% + 2 * var(--gutter));
   height: 82%;
   color: var(--hero-ink);
-  opacity: 0.22;
+  opacity: 0.13;
   mask-image: radial-gradient(
     ellipse 48% 39% at 46% 61%,
     black 15%,
@@ -159,14 +159,17 @@
   aspect-ratio: 1983 / 793;
   margin-left: -6%;
   background: url(/matriz-e-cria.webp) center / contain no-repeat;
+  pointer-events: none;
+  z-index: -1;
+  opacity: 0.57;
   filter: url(#herd-ink);
   mask-image:
-    linear-gradient(to right, transparent, black 8% 91%, transparent),
-    linear-gradient(to top, transparent 2%, black 10% 99%, transparent);
+    linear-gradient(to right, transparent 1%, black 15% 83%, transparent 99%),
+    linear-gradient(to top, transparent 1%, black 15% 91%, transparent);
   mask-composite: intersect;
 }
 [data-theme="dark"] .herd-print {
-  filter: none;
+  opacity: 0.41;
   mix-blend-mode: screen;
 }
 .herd-total {
@@ -254,9 +257,6 @@
 .metric-icon {
   color: var(--hero-pale);
   flex-shrink: 0;
-}
-.metric.tasks .metric-icon {
-  color: color-mix(in srgb, var(--color-accent) 75%, var(--hero-ink));
 }
 .agenda,
 .composition {

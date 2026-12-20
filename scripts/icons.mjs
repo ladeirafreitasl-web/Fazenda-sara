@@ -12,7 +12,15 @@ const disk = (r) =>
       [626 - r, 629 - r, 2 * r, 2 * r].join(" ") +
       `" width="${2 * r}" height="${2 * r}"><circle cx="626" cy="629" r="${r}" fill="${paper}"/>`,
   );
-await writeFile("public/marca-escura.svg", disk(565));
+// Os quatro segmentos do anel e as duas peças do pinheiro conservam
+// os caminhos e contornos da matriz, com o próprio cabeçalho ao fundo.
+const ring = tokens.match(/--brand-on-dark: (#[0-9a-f]{6});/i)[1];
+let part = 0;
+const onDark = source.replace(
+  /<path /g,
+  () => `<path fill="${part++ < 4 ? ring : paper}" `,
+);
+await writeFile("public/marca-escura.svg", onDark);
 await writeFile("public/favicon.svg", disk(508));
 
 const browser = await chromium.launch({

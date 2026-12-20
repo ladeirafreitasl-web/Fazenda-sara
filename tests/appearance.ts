@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { mkdirSync } from "node:fs";
 import type { Page } from "playwright-core";
 
-export const folder = "docs/capturas-08.3.1-integracao";
+export const folder = "docs/capturas-08.3.2-refinamento";
 
 export async function chooseTheme(
   page: Page,
