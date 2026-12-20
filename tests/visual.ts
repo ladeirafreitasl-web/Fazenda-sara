@@ -6,11 +6,15 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { resolve } from "node:path";
 import { checkScreen, checkTheme, chooseTheme, folder } from "./appearance";
 
-// A aplicação sobre o carvão permite somente novos preenchimentos.
+// As variantes transparentes só diferem pela cor comum aos seis traçados.
 const original = readFileSync("public/marca.svg", "utf8");
 const onDark = readFileSync("public/marca-escura.svg", "utf8");
-assert.equal(onDark.replace(/<path fill="#[\da-f]{6}" /gi, "<path "), original);
-assert.doesNotMatch(onDark, /<(circle|rect)\b/);
+const groupFill = /<g fill="#[\da-f]{6}"/i;
+assert.equal(
+  onDark.replace(groupFill, "<g"),
+  original.replace(groupFill, "<g"),
+);
+assert.doesNotMatch(onDark, /<(circle|rect)\b|<path\b[^>]*\bfill=/);
 
 const manifestId = "http://127.0.0.1:4397/";
 const site = await preview({
@@ -271,18 +275,20 @@ try {
         await img.decode();
         if (sizes && sizes !== img.naturalWidth + "x" + img.naturalHeight)
           throw Error(src);
-        // O centro do tronco fica dentro da mesma área em todas as escalas da PWA.
-        const inverse = src === "/marca-escura.svg";
-        ctx.clearRect(0, 0, 100, 100);
-        ctx.drawImage(img, 0, 0, 100, 100);
-        const [r, g, b, alpha] = ctx.getImageData(50, 66, 1, 1).data;
-        const token = inverse ? "--color-primary-foreground" : "--forest";
+        const token =
+          src === "/marca-escura.svg" ? "--brand-on-dark" : "--moss";
         const expected = Number.parseInt(
           palette.getPropertyValue(token).trim().slice(1),
           16,
         );
-        if (alpha !== 255 || ((r << 16) | (g << 8) | b) !== expected)
-          throw Error("Cor do pinheiro divergente em " + src);
+        ctx.clearRect(0, 0, 100, 100);
+        ctx.drawImage(img, 0, 0, 100, 100);
+        // A seta e o tronco devem manter o musgo mesmo nos ícones com margem.
+        for (const y of [32, 66]) {
+          const [r, g, b, alpha] = ctx.getImageData(50, y, 1, 1).data;
+          if (alpha !== 255 || ((r << 16) | (g << 8) | b) !== expected)
+            throw Error("Cor do pinheiro divergente em " + src);
+        }
         if (
           src.startsWith("/marca") &&
           ctx.getImageData(50, 13, 1, 1).data[3] !== 0

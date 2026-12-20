@@ -79,7 +79,7 @@ export async function checkScreen(page: Page, name: string, fullPage = true) {
         mark.src.endsWith("/marca-escura.svg") ||
         style.content.includes("marca-escura.svg");
       const ink = style
-        .getPropertyValue(inverse ? "--brand-on-dark" : "--forest")
+        .getPropertyValue(inverse ? "--brand-on-dark" : "--moss")
         .trim();
       if (colors.contrast(colors.surfaceColor(mark), ink) < 3)
         issues.push("contraste insuficiente no anel da marca");

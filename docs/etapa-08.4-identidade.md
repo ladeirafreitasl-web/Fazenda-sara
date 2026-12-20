@@ -4,7 +4,9 @@ Base visual [08.3.2](etapa-08.3.2-refinamento.md), commit `87aad7e`. A composiç
 
 ## Marca e gravura
 
-- Nos fundos claros, o pinheiro e o anel usam `#1C301B`. No menu, no login e no cabeçalho escuro, o anel usa `#566C46` e o pinheiro permanece off-white. Os seis traçados, os contornos e os espaços transparentes foram conferidos contra a versão anterior.
+[Marca no tema claro](capturas-08.4-identidade/marca-claro.png) · [Marca no tema escuro](capturas-08.4-identidade/marca-escuro.png)
+
+- O anel e as duas partes do pinheiro compartilham um único preenchimento verde-musgo. A marca usa `#42593A` sobre o off-white e `#566C46` no menu, no login e no cabeçalho escuro. Os seis traçados, os contornos e os espaços transparentes foram conferidos contra a versão anterior.
 - `npm run icons` produz a variante para fundo escuro, o favicon e os [ícones de instalação](../public/icon-512.png). Os dois SVGs institucionais preservam a transparência. Os ícones de instalação conservam a base off-white e as margens existentes.
 - A opacidade da gravura subiu de 57% para 62% no claro e de 41% para 47% no escuro. A matriz de cor aumenta o contraste interno dos traços. A imagem original, as máscaras e o degradê da paisagem permanecem intactos.
 

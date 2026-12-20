@@ -12,14 +12,9 @@ const disk = (r) =>
       [626 - r, 629 - r, 2 * r, 2 * r].join(" ") +
       `" width="${2 * r}" height="${2 * r}"><circle cx="626" cy="629" r="${r}" fill="${paper}"/>`,
   );
-// Os quatro segmentos do anel e as duas peças do pinheiro conservam
-// os caminhos e contornos da matriz, com o próprio cabeçalho ao fundo.
-const ring = tokens.match(/--brand-on-dark: (#[0-9a-f]{6});/i)[1];
-let part = 0;
-const onDark = source.replace(
-  /<path /g,
-  () => `<path fill="${part++ < 4 ? ring : paper}" `,
-);
+// Anel e pinheiro herdam um único preenchimento, em qualquer ordem dos traçados.
+const moss = tokens.match(/--brand-on-dark: (#[0-9a-f]{6});/i)[1];
+const onDark = source.replace(/<g fill="#[0-9a-f]{6}"/i, `<g fill="${moss}"`);
 await writeFile("public/marca-escura.svg", onDark);
 await writeFile("public/favicon.svg", disk(508));
 
