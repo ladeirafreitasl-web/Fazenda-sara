@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { mkdirSync } from "node:fs";
 import type { Page } from "playwright-core";
 
-export const folder = "docs/capturas-08.3.2-refinamento";
+export const folder = "docs/capturas-08.4-identidade";
 
 export async function chooseTheme(
   page: Page,
@@ -70,6 +70,20 @@ export async function checkScreen(page: Page, name: string, fullPage = true) {
         return getComputedStyle(parent).backgroundColor;
       },
     };
+    for (const mark of document.querySelectorAll<HTMLImageElement>(
+      ".brand img, .header-mark",
+    )) {
+      if (!mark.offsetWidth) continue;
+      const style = getComputedStyle(mark);
+      const inverse =
+        mark.src.endsWith("/marca-escura.svg") ||
+        style.content.includes("marca-escura.svg");
+      const ink = style
+        .getPropertyValue(inverse ? "--brand-on-dark" : "--forest")
+        .trim();
+      if (colors.contrast(colors.surfaceColor(mark), ink) < 3)
+        issues.push("contraste insuficiente no anel da marca");
+    }
     // A cor de cada fase precisa se destacar tanto no cartão quanto na barra.
     for (const bar of document.querySelectorAll(".phase-track span")) {
       const color = getComputedStyle(bar).backgroundColor;

@@ -261,12 +261,33 @@ try {
   const resources = await page.evaluate(
     async (icons: { src: string; sizes: string }[]) => {
       const results = [];
+      const palette = getComputedStyle(document.documentElement);
+      const canvas = document.createElement("canvas");
+      canvas.width = canvas.height = 100;
+      const ctx = canvas.getContext("2d", { willReadFrequently: true })!;
       for (const { src, sizes } of icons) {
         const img = new Image();
         img.src = src;
         await img.decode();
         if (sizes && sizes !== img.naturalWidth + "x" + img.naturalHeight)
           throw Error(src);
+        // O centro do tronco fica dentro da mesma área em todas as escalas da PWA.
+        const inverse = src === "/marca-escura.svg";
+        ctx.clearRect(0, 0, 100, 100);
+        ctx.drawImage(img, 0, 0, 100, 100);
+        const [r, g, b, alpha] = ctx.getImageData(50, 66, 1, 1).data;
+        const token = inverse ? "--color-primary-foreground" : "--forest";
+        const expected = Number.parseInt(
+          palette.getPropertyValue(token).trim().slice(1),
+          16,
+        );
+        if (alpha !== 255 || ((r << 16) | (g << 8) | b) !== expected)
+          throw Error("Cor do pinheiro divergente em " + src);
+        if (
+          src.startsWith("/marca") &&
+          ctx.getImageData(50, 13, 1, 1).data[3] !== 0
+        )
+          throw Error("Fundo da marca opaco em " + src);
         results.push(src);
       }
       return results;

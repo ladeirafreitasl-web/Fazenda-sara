@@ -56,12 +56,12 @@
 }
 :root {
   color-scheme: light;
-  --forest: #20391b;
-  --moss: #475f37;
-  --olive: #737552;
+  --forest: #1c301b;
+  --moss: #42593a;
+  --olive: #6d755f;
   --action: var(--forest);
   --negative-action: var(--color-danger);
-  --brand-on-dark: #697951;
+  --brand-on-dark: #566c46;
   --plot-cria: var(--forest);
   --plot-recria: var(--moss);
   --plot-engorda: var(--olive);
@@ -86,11 +86,11 @@
 :root[data-theme="dark"] {
   color-scheme: dark;
   --color-background: #171916;
-  --color-card: #20221e;
+  --color-card: #1c1e1b;
   --field-surface: #191b18;
   --color-foreground: #f4f0e7;
   --color-primary: #dddece;
-  --color-secondary: #82896b;
+  --color-secondary: #7f896f;
   --color-accent: var(--color-secondary);
   --color-navigation: #10120f;
   --color-nav-muted: #cecec2;
@@ -100,19 +100,19 @@
   --color-input: #888b7d;
   --color-muted: #303628;
   --color-muted-foreground: #bfbfb2;
-  --color-primary-hover: #3b5031;
+  --color-primary-hover: #394e32;
   --color-warning: #edba8b;
   --color-warning-bg: #412f21;
   --color-danger: #ffafa2;
   --color-danger-bg: #462929;
   --color-success: #dadcc7;
   --color-success-bg: #283622;
-  --action: #263f25;
+  --action: #243b23;
   --negative-action: #973e32;
   /* As três fases mantêm contraste com o carvão da superfície e das barras. */
-  --plot-cria: #47774a;
-  --plot-recria: #728457;
-  --plot-engorda: #949576;
+  --plot-cria: #50704d;
+  --plot-recria: #6c815d;
+  --plot-engorda: #909780;
   --plot-track: var(--color-background);
   --shadow-card: 0 6px 18px -10px #070a0860;
   --shadow-action: inset 0 0 0 1px #ffffff25;

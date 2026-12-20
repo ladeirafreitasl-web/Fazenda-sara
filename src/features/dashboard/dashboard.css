@@ -161,7 +161,7 @@
   background: url(/matriz-e-cria.webp) center / contain no-repeat;
   pointer-events: none;
   z-index: -1;
-  opacity: 0.57;
+  opacity: 0.62;
   filter: url(#herd-ink);
   mask-image:
     linear-gradient(to right, transparent 1%, black 15% 83%, transparent 99%),
@@ -169,7 +169,7 @@
   mask-composite: intersect;
 }
 [data-theme="dark"] .herd-print {
-  opacity: 0.41;
+  opacity: 0.47;
   mix-blend-mode: screen;
 }
 .herd-total {

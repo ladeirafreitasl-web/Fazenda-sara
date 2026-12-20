@@ -83,9 +83,9 @@ function Indicators({
         <filter id="herd-ink" colorInterpolationFilters="sRGB">
           <feColorMatrix
             type="matrix"
-            values="0.52 0 0 0 0.11
-                    0 0.51 0 0 0.15
-                    0 0 0.46 0 0.08
+            values="0.57 0 0 0 0.075
+                    0 0.56 0 0 0.125
+                    0 0 0.52 0 0.065
                     0 4 0 0 -0.04"
           />
         </filter>
