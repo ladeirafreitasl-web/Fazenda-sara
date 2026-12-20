@@ -62,8 +62,9 @@
   --action: var(--forest);
   --negative-action: var(--color-danger);
   --brand-on-dark: #566c46;
-  --pine: #304727;
-  --pine-on-dark: #436f3a;
+  --pine: #243b1d;
+  --pine-on-dark: #395e30;
+  --pine-edge: #436f3a;
   --plot-cria: #0c2818;
   --plot-recria: #425f2c;
   --plot-engorda: #748e71;

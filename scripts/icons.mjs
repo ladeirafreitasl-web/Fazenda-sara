@@ -15,11 +15,20 @@ const disk = (r) =>
 // O pinheiro tem preenchimento próprio e herda os contornos da marca.
 const ring = tokens.match(/--brand-on-dark: (#[0-9a-f]{6});/i)[1];
 const pine = tokens.match(/--pine-on-dark: (#[0-9a-f]{6});/i)[1];
+const edge = tokens.match(/--pine-edge: (#[0-9a-f]{6});/i)[1];
+// A máscara escurece só o interior. Preserva a faixa externa de musgo
+// em contato com o fundo escuro e o traçado original, sem ampliar a silhueta.
 const onDark = source
   .replace(/<g fill="#[0-9a-f]{6}"/i, `<g fill="${ring}"`)
   .replace(
-    /<g id="pinheiro" fill="#[0-9a-f]{6}"/i,
-    `<g id="pinheiro" fill="${pine}"`,
+    /<g id="pinheiro" fill="#[0-9a-f]{6}">([\s\S]*?)<\/g>/i,
+    `<g fill="${edge}">
+      <g id="pinheiro">$1</g>
+    </g>
+    <mask id="interior">
+      <use href="#pinheiro" fill="white" stroke="black" stroke-width="24"/>
+    </mask>
+    <use href="#pinheiro" fill="${pine}" stroke="none" mask="url(#interior)"/>`,
   );
 await writeFile("public/marca-escura.svg", onDark);
 await writeFile("public/favicon.svg", disk(508));

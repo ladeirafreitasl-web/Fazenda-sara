@@ -81,15 +81,34 @@ export async function checkScreen(page: Page, name: string, fullPage = true) {
       const ring = style
         .getPropertyValue(inverse ? "--brand-on-dark" : "--moss")
         .trim();
-      const pine = style
-        .getPropertyValue(inverse ? "--pine-on-dark" : "--pine")
+      // Em fundo escuro, a máscara mantém o musgo anterior junto ao contorno.
+      const pineEdge = style
+        .getPropertyValue(inverse ? "--pine-edge" : "--pine")
         .trim();
       const surface = colors.surfaceColor(mark);
       if (
         colors.contrast(surface, ring) < 3 ||
-        colors.contrast(surface, pine) < 3
+        colors.contrast(surface, pineEdge) < 3
       )
         issues.push("contraste insuficiente no anel ou no pinheiro");
+    }
+    // Há cortes dentro da margem mesmo quando a página não tem rolagem.
+    for (const card of document.querySelectorAll(".composition")) {
+      const bounds = card.getBoundingClientRect();
+      const inset = parseFloat(getComputedStyle(card).paddingInlineEnd);
+      for (const el of card.querySelectorAll(
+        ".unit-selector select, .phase-values strong, .phase-track, .phase-counter, .phase-counter input",
+      )) {
+        const box = el.getBoundingClientRect();
+        if (
+          box.left < bounds.left + inset ||
+          box.right > bounds.right - inset ||
+          el.scrollWidth > el.clientWidth + 1
+        )
+          issues.push(
+            "corte no cartão de fases em " + (el.className || el.tagName),
+          );
+      }
     }
     // A cor de cada fase precisa se destacar tanto no cartão quanto na barra.
     for (const bar of document.querySelectorAll(".phase-track span")) {

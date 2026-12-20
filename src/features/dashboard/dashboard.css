@@ -268,6 +268,7 @@
 }
 .dashboard-panels {
   display: grid;
+  min-width: 0;
   grid-template-columns: minmax(0, 0.83fr) minmax(0, 1.17fr);
   gap: var(--space);
   align-items: start;
@@ -308,6 +309,9 @@
 }
 .unit-selector {
   position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  max-width: 100%;
 }
 .unit-selector select,
 .filter {
@@ -317,6 +321,8 @@
   color: var(--color-primary);
 }
 .unit-selector select {
+  width: 100%;
+  min-width: min(8em, 100%);
   padding: 0 31px 0 12px;
   border: 1px solid var(--color-input);
   border-radius: var(--radius-control);
@@ -423,6 +429,30 @@
   .phase-counter input {
     width: 69px;
     font-size: 16px;
+  }
+}
+/* Reservar a largura da linha para os controles quando a fonte ou o toque
+   ampliado deixariam a contagem e a barra fora da margem do cartão. */
+@container panel (width < calc(160px + 5.5rem)) {
+  .composition .panel-header {
+    gap: 6px;
+  }
+  .unit-selector {
+    width: 100%;
+  }
+  .phase-counter {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    justify-self: stretch;
+    margin-block: 3px;
+  }
+  .phase-counter input {
+    flex: 1;
+  }
+  .edit-percent {
+    grid-row: 1;
+    grid-column: 2;
+    text-align: right;
   }
 }
 .filter {

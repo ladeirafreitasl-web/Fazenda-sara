@@ -1,5 +1,6 @@
 .herd-distribution {
   container: distribution / inline-size;
+  min-width: 0;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -75,7 +76,7 @@
 }
 .chart-key li {
   display: grid;
-  grid-template-columns: 1fr auto;
+  grid-template-columns: max-content minmax(0, 1fr);
   align-items: center;
   gap: 5px 6px;
   padding-block: 6px;
@@ -99,8 +100,10 @@
 }
 .phase-values {
   display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
   align-items: baseline;
-  gap: 12px;
+  gap: 2px 12px;
   white-space: nowrap;
 }
 .phase-values small,
@@ -137,7 +140,7 @@
 }
 @container distribution (width < 280px) {
   .phase-values {
-    gap: 7px;
+    column-gap: 7px;
   }
   .phase-values strong {
     font-size: 17px;

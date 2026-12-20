@@ -1,12 +1,12 @@
 # Agropecuária Vale das Araras · Identidade visual 08.4
 
-Base visual [08.3.2](etapa-08.3.2-refinamento.md), commit `87aad7e`. A versão com pinheiro e anel da mesma cor está preservada no commit `30dbc92`. A composição, a navegação, os dados e as operações de campo permanecem iguais.
+Base visual [08.3.2](etapa-08.3.2-refinamento.md), commit `87aad7e`. A versão com pinheiro e anel da mesma cor está preservada em `30dbc92`. A versão imediatamente anterior ao acabamento está em `1e23a84`. A composição, a navegação, os dados e as operações de campo permanecem iguais.
 
 ## Marca e gravura
 
 [Marca no tema claro](capturas-08.4-identidade/marca-claro.png) · [Marca no tema escuro](capturas-08.4-identidade/marca-escuro.png) · [Marca no menu](capturas-08.4-identidade/marca-menu.png)
 
-- A copa e o tronco usam `#304727` sobre o off-white e `#436F3A` no cabeçalho escuro, no menu e no login. O escurecimento é mais sutil em fundo escuro para manter contraste de pelo menos 3 para 1 com a superfície. O anel preserva `#42593A` e `#566C46`, respectivamente. Os seis traçados, os contornos e os espaços transparentes foram conferidos contra a versão anterior.
+- A copa e o tronco usam `#243B1D` sobre o off-white e `#395E30` no cabeçalho escuro, no menu e no login. Na variante escura, uma máscara mantém uma faixa fina da cor anterior (`#436F3A`) por dentro do contorno preto. Essa faixa mantém contraste de pelo menos 3 para 1 com o fundo. O anel preserva `#42593A` e `#566C46`, respectivamente. Os seis traçados, os contornos e os espaços transparentes foram conferidos contra a versão anterior.
 - `npm run icons` produz a variante para fundo escuro, o favicon e os [ícones de instalação](../public/icon-512.png). Os dois SVGs institucionais preservam a transparência. Os ícones de instalação conservam a base off-white e as margens existentes.
 - A opacidade da gravura subiu de 57% para 62% no claro e de 41% para 47% no escuro. A matriz de cor aumenta o contraste interno dos traços. A imagem original, as máscaras e o degradê da paisagem permanecem intactos.
 
@@ -22,6 +22,8 @@ A fatia, o marcador da legenda e a barra de cada fase usam a mesma cor. O fundo 
 
 Para conferir as proporções na demonstração, alterne os temas em **Aparência**, abra **Simular distribuição**, altere Recria de 168 para 240 e use **Restaurar**. O total deve passar de 480 para 552 e voltar para 480.
 
+O cartão reserva espaço para a fase e alinha os números à direita, com quebra entre a quantidade e a porcentagem quando necessário. Se faltar espaço para os botões de toque, o seletor e os controles do simulador passam a ocupar linhas inteiras. As barras mantêm a largura interna do cartão.
+
 Na prévia HTML sem rede, foram verificadas as distribuições de 60/30/10, 10/60/30, 10/30/60, 0/25/75 e 0/0/100 por cento, além do rebanho vazio e da restauração. Veja os exemplos de [Cria com 60% no tema claro](capturas-08.4-identidade/fases-claro.png) e [Engorda com 60% no tema escuro](capturas-08.4-identidade/fases-escuro.png).
 
 ## Capturas da demonstração
@@ -32,6 +34,8 @@ Na prévia HTML sem rede, foram verificadas as distribuições de 60/30/10, 10/6
 | Tablet horizontal · 1024 × 768 | [Claro](capturas-08.4-identidade/dashboard-paisagem-claro.png) | [Escuro](capturas-08.4-identidade/dashboard-paisagem-escuro.png) |
 | Celular · 390 × 844 | [Claro](capturas-08.4-identidade/dashboard-celular-claro.png) | [Escuro](capturas-08.4-identidade/dashboard-celular-escuro.png) |
 | Celular compacto · 320 × 640 | [Claro](capturas-08.4-identidade/dashboard-compacto-claro.png) | [Escuro](capturas-08.4-identidade/dashboard-compacto-escuro.png) |
+| Simulador · celular compacto com fonte a 125% | [Claro](capturas-08.4-identidade/ampliado-compacto-claro.png) | [Escuro](capturas-08.4-identidade/ampliado-compacto-escuro.png) |
+| Simulador · tablet horizontal com fonte a 125% | [Claro](capturas-08.4-identidade/ampliado-paisagem-claro.png) | [Escuro](capturas-08.4-identidade/ampliado-paisagem-escuro.png) |
 | Computador · 1440 × 980 | [Claro](capturas-08.4-identidade/dashboard-desktop-claro.png) | [Escuro](capturas-08.4-identidade/dashboard-desktop-escuro.png) |
 | Menu do tablet | [Claro](capturas-08.4-identidade/menu-tablet-claro.png) | [Escuro](capturas-08.4-identidade/menu-tablet-escuro.png) |
 | Menu do celular | [Claro](capturas-08.4-identidade/menu-celular-claro.png) | [Escuro](capturas-08.4-identidade/menu-celular-escuro.png) |
@@ -43,6 +47,7 @@ O Chromium emulou as dimensões indicadas. As capturas de dashboard da tabela us
 ## Verificação
 
 - `npm run lint`, `npm run typecheck`, `npm test` e `npm run build` passaram. A suíte executou 38 testes.
+- Na prévia HTML, o Chromium emulou 34 larguras entre 280 e 1920 px, com fonte raiz de 16 e 20 px, nos dois temas e em três modos (cabeças, percentual e simulador com seis dígitos). As 408 combinações mantiveram os controles dentro do cartão e a página sem rolagem horizontal. O teste em tablet físico continua pendente.
 - `npm run test:visual` verificou o contraste da marca e do gráfico, as cores do pinheiro nos recursos gerados, a transparência dos SVGs, o simulador, os temas e a instalação da PWA. A variável `VDA_SCREENSHOTS=1` habilita as capturas do painel. O login foi conferido separadamente em `/campo`.
 
 ### Verificações anteriores da etapa 08.4

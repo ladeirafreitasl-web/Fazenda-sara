@@ -6,11 +6,17 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { resolve } from "node:path";
 import { checkScreen, checkTheme, chooseTheme, folder } from "./appearance";
 
-// As variantes transparentes só diferem nos preenchimentos do anel e do pinheiro.
+// A máscara da variante escura deve reutilizar os seis traçados originais.
 const original = readFileSync("public/marca.svg", "utf8");
 const onDark = readFileSync("public/marca-escura.svg", "utf8");
-const groupFill = / fill="#[\da-f]{6}"/gi;
-assert.equal(onDark.replace(groupFill, ""), original.replace(groupFill, ""));
+const outlines = (svg: string) => svg.match(/<path\b[^>]+>/g);
+assert.equal(outlines(original)?.length, 6);
+assert.deepEqual(outlines(onDark), outlines(original));
+assert.equal(
+  onDark.match(/<svg [^>]+>/)?.[0],
+  original.match(/<svg [^>]+>/)?.[0],
+);
+assert.ok(onDark.includes('stroke="#000" stroke-width="3.6"'));
 assert.doesNotMatch(onDark, /<(circle|rect)\b|<path\b[^>]*\bfill=/);
 
 const manifestId = "http://127.0.0.1:4397/";
@@ -89,7 +95,13 @@ try {
           ];
         }),
       );
-      assert.equal(new Set(colors.map(([arc]) => arc)).size, 3);
+      assert.deepEqual(
+        colors.map(([arc]) => arc),
+        theme === "claro"
+          ? ["rgb(12, 40, 24)", "rgb(66, 95, 44)", "rgb(116, 142, 113)"]
+          : ["rgb(56, 118, 73)", "rgb(125, 153, 94)", "rgb(180, 202, 176)"],
+        "Paleta aprovada de Cria, Recria e Engorda",
+      );
       for (const [arc, dot, bar] of colors) {
         assert.equal(dot, arc);
         assert.equal(bar, arc);
@@ -159,6 +171,20 @@ try {
         "17,4%",
       ]);
       await checkScreen(page, "simulacao-" + label + "-" + theme);
+      if (label === "compacto" || label === "paisagem") {
+        await page.evaluate(
+          () => (document.documentElement.style.fontSize = "125%"),
+        );
+        await page.getByLabel("Unidade do rebanho").selectOption("Percentual");
+        await recria.fill("987654");
+        await recria.blur();
+        await checkScreen(page, "ampliado-" + label + "-" + theme);
+        await page.getByLabel("Unidade do rebanho").selectOption("Cabeças");
+        await page.evaluate(() =>
+          document.documentElement.style.removeProperty("font-size"),
+        );
+        await recria.fill("240");
+      }
       await press("Diminuir Cria");
       await press("Aumentar Engorda");
       await press("Restaurar");
@@ -264,7 +290,6 @@ try {
       const results = [];
       const palette = getComputedStyle(document.documentElement);
       const canvas = document.createElement("canvas");
-      canvas.width = canvas.height = 100;
       const ctx = canvas.getContext("2d", { willReadFrequently: true })!;
       for (const { src, sizes } of icons) {
         const img = new Image();
@@ -275,8 +300,10 @@ try {
         const dark = src === "/marca-escura.svg";
         const ring = dark ? "--brand-on-dark" : "--moss";
         const pine = dark ? "--pine-on-dark" : "--pine";
-        ctx.clearRect(0, 0, 100, 100);
-        ctx.drawImage(img, 0, 0, 100, 100);
+        // Amostrar a borda interna do tronco na resolução original do SVG.
+        const size = dark ? img.naturalWidth : 100;
+        canvas.width = canvas.height = size;
+        ctx.drawImage(img, 0, 0, size, size);
         // Ajustar a amostra do anel à margem de cada formato de instalação.
         const ringY =
           src.includes("maskable") || src.includes("apple-touch")
@@ -284,22 +311,29 @@ try {
             : sizes
               ? 15
               : 9;
-        for (const [x, y, token] of [
+        const samples: [number, number, string][] = [
           [40, ringY, ring],
           [50, 32, pine],
           [50, 66, pine],
-        ] as const) {
+        ];
+        if (dark) samples.push([45.8, 66, "--pine-edge"]);
+        for (const [x, y, token] of samples) {
           const expected = Number.parseInt(
             palette.getPropertyValue(token).trim().slice(1),
             16,
           );
-          const [r, g, b, alpha] = ctx.getImageData(x, y, 1, 1).data;
+          const [r, g, b, alpha] = ctx.getImageData(
+            (x * size) / 100,
+            (y * size) / 100,
+            1,
+            1,
+          ).data;
           if (alpha !== 255 || ((r << 16) | (g << 8) | b) !== expected)
             throw Error("Cor divergente de " + token + " em " + src);
         }
         if (
           src.startsWith("/marca") &&
-          ctx.getImageData(50, 13, 1, 1).data[3] !== 0
+          ctx.getImageData(size * 0.5, size * 0.13, 1, 1).data[3] !== 0
         )
           throw Error("Fundo da marca opaco em " + src);
         results.push(src);
