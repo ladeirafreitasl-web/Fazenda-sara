@@ -84,11 +84,11 @@
 
 /* A paisagem se dissipa no fundo da página antes dos limites da camada. */
 .herd-summary {
-  --mist: #e6e9dc;
-  --grove: #aebfa8;
-  --meadow: #cbd5bf;
+  --mist: #e4e5d8;
+  --grove: #a6b19a;
+  --meadow: #c4cbb5;
   --hero-ink: var(--color-primary);
-  --hero-pale: #394f36;
+  --hero-pale: var(--moss);
   --divider: color-mix(in srgb, var(--hero-ink) 24%, transparent);
   position: relative;
   display: grid;
@@ -100,11 +100,11 @@
   color: var(--hero-ink);
 }
 [data-theme="dark"] .herd-summary {
-  --mist: #23382f;
-  --grove: #223d2b;
-  --meadow: #334630;
+  --mist: #222d20;
+  --grove: #233922;
+  --meadow: #34402a;
   --hero-ink: var(--color-primary-foreground);
-  --hero-pale: #d7e4cc;
+  --hero-pale: var(--color-primary);
 }
 .herd-summary::before {
   content: "";

@@ -568,7 +568,7 @@
 }
 .field-ui .bar {
   margin-top: 7px;
-  background: var(--line);
+  background: var(--plot-track);
   mask-image: var(--ruler);
 }
 .field-ui .bar > div {

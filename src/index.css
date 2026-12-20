@@ -25,26 +25,26 @@
   --color-card: #fffdfa;
   --color-foreground: #121411;
   --color-card-foreground: var(--color-foreground);
-  --color-primary: #20391b;
-  --color-primary-foreground: #fffdfa;
-  --color-secondary: #657451;
-  --color-accent: #ac8960;
+  --color-primary: var(--forest);
+  --color-primary-foreground: #f4f0e7;
+  --color-secondary: var(--olive);
+  --color-accent: var(--olive);
   --color-border: #dedbd1;
   --color-input: #858779;
-  --color-muted: #e9ede2;
+  --color-muted: #e6e7da;
   --color-muted-foreground: #565b50;
-  --color-primary-hover: #365330;
+  --color-primary-hover: var(--moss);
   --color-navigation: #121411;
-  --color-nav-muted: #c5c9bf;
+  --color-nav-muted: #c8c8bb;
   --color-nav-rule: #393d35;
   --color-nav-hover: #292e26;
-  --color-selection: #ccdbb9;
+  --color-selection: #d4d3bf;
   --color-warning: #774014;
   --color-warning-bg: #f7ead9;
   --color-danger: #922f24;
   --color-danger-bg: #fbe7e2;
-  --color-success: #245535;
-  --color-success-bg: #e1eedf;
+  --color-success: var(--forest);
+  --color-success-bg: #e4e7d7;
   --shadow-card: 0 1px 2px #12141106, 0 9px 22px -16px #41362438;
   --shadow-action: 0 2px 4px #12141114;
   --shadow-overlay: 0 14px 56px #12141140;
@@ -57,12 +57,15 @@
 :root {
   color-scheme: light;
   --forest: #20391b;
+  --moss: #475f37;
+  --olive: #737552;
   --action: var(--forest);
   --negative-action: var(--color-danger);
-  --brand-on-dark: #8eb48c;
-  --plot-cria: #174b34;
-  --plot-recria: #53783f;
-  --plot-engorda: #749485;
+  --brand-on-dark: #697951;
+  --plot-cria: var(--forest);
+  --plot-recria: var(--moss);
+  --plot-engorda: var(--olive);
+  --plot-track: var(--color-border);
   --field-surface: var(--color-card);
   --focus: var(--color-primary);
   --page-title: clamp(2.4rem, 4.6vw, 3.95rem);
@@ -82,33 +85,35 @@
 }
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --color-background: #181b19;
-  --color-card: #242825;
-  --field-surface: #1c201d;
+  --color-background: #171916;
+  --color-card: #20221e;
+  --field-surface: #191b18;
   --color-foreground: #f4f0e7;
-  --color-primary: #bbd6ab;
-  --color-secondary: #9fbc8a;
-  --color-accent: #d19b6e;
-  --color-navigation: #0e110f;
-  --color-nav-muted: #ccd0c8;
-  --color-nav-rule: #383f39;
-  --color-nav-hover: #262e28;
-  --color-border: #404740;
-  --color-input: #818c80;
-  --color-muted: #303a30;
-  --color-muted-foreground: #b8bfb6;
-  --color-primary-hover: #42693d;
+  --color-primary: #dddece;
+  --color-secondary: #82896b;
+  --color-accent: var(--color-secondary);
+  --color-navigation: #10120f;
+  --color-nav-muted: #cecec2;
+  --color-nav-rule: #383b32;
+  --color-nav-hover: #262a22;
+  --color-border: #414439;
+  --color-input: #888b7d;
+  --color-muted: #303628;
+  --color-muted-foreground: #bfbfb2;
+  --color-primary-hover: #3b5031;
   --color-warning: #edba8b;
   --color-warning-bg: #412f21;
   --color-danger: #ffafa2;
   --color-danger-bg: #462929;
-  --color-success: #b9dfb5;
-  --color-success-bg: #233c2d;
-  --action: #335b32;
+  --color-success: #dadcc7;
+  --color-success-bg: #283622;
+  --action: #263f25;
   --negative-action: #973e32;
-  --plot-cria: #4b966c;
-  --plot-recria: #8cae6c;
-  --plot-engorda: #b6d4c6;
+  /* As três fases mantêm contraste com o carvão da superfície e das barras. */
+  --plot-cria: #47774a;
+  --plot-recria: #728457;
+  --plot-engorda: #949576;
+  --plot-track: var(--color-background);
   --shadow-card: 0 6px 18px -10px #070a0860;
   --shadow-action: inset 0 0 0 1px #ffffff25;
   --shadow-overlay: 0 18px 62px #0009;
@@ -749,7 +754,7 @@
   color: var(--forest);
 }
 [data-choice="dark"] .theme-sample {
-  background: #181b19;
+  background: #171916;
   color: #f4f0e7;
 }
 .theme-check svg {

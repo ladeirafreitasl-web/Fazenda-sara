@@ -44,6 +44,42 @@ export async function checkScreen(page: Page, name: string, fullPage = true) {
       .getContext("2d", { willReadFrequently: true })!;
     const pairs = new Map<string, number>();
     const issues: string[] = [];
+    const colors = {
+      contrast(bg: string, color: string) {
+        const [low, high] = [bg, color]
+          .map((css) => {
+            ctx.fillStyle = css;
+            ctx.fillRect(0, 0, 1, 1);
+            const [r, g, b] = Array.from(ctx.getImageData(0, 0, 1, 1).data)
+              .map((x) => x / 255)
+              .map((x) =>
+                x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4,
+              );
+            return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+          })
+          .sort((a, b) => a - b);
+        return (high + 0.05) / (low + 0.05);
+      },
+      surfaceColor(el: Element) {
+        let parent = el;
+        while (
+          getComputedStyle(parent).backgroundColor === "rgba(0, 0, 0, 0)" &&
+          parent.parentElement
+        )
+          parent = parent.parentElement;
+        return getComputedStyle(parent).backgroundColor;
+      },
+    };
+    // A cor de cada fase precisa se destacar tanto no cartão quanto na barra.
+    for (const bar of document.querySelectorAll(".phase-track span")) {
+      const color = getComputedStyle(bar).backgroundColor;
+      const card = bar.closest(".herd-distribution")!;
+      for (const surface of [bar.parentElement!, card]) {
+        const ratio = colors.contrast(colors.surfaceColor(surface), color);
+        if (ratio < 3)
+          issues.push("contraste da fase " + color + " " + ratio.toFixed(2));
+      }
+    }
     for (const chart of document.querySelectorAll(".phase-chart svg")) {
       const { width, height } = chart.getBoundingClientRect();
       if (width < 140 || Math.abs(width - height) > 1)
@@ -79,29 +115,11 @@ export async function checkScreen(page: Page, name: string, fullPage = true) {
         !el.matches("input,select")
       )
         continue;
-      let parent = el;
-      while (
-        getComputedStyle(parent).backgroundColor === "rgba(0, 0, 0, 0)" &&
-        parent.parentElement
-      )
-        parent = parent.parentElement;
-      const bg = getComputedStyle(parent).backgroundColor;
+      const bg = colors.surfaceColor(el);
       const color = getComputedStyle(el).color;
       const pair = color + "/" + bg;
       if (pairs.has(pair)) continue;
-      const [low, high] = [bg, color]
-        .map((css) => {
-          ctx.fillStyle = css;
-          ctx.fillRect(0, 0, 1, 1);
-          const [r, g, b] = Array.from(ctx.getImageData(0, 0, 1, 1).data)
-            .map((x) => x / 255)
-            .map((x) =>
-              x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4,
-            );
-          return 0.2126 * r + 0.7152 * g + 0.0722 * b;
-        })
-        .sort((a, b) => a - b);
-      const ratio = (high + 0.05) / (low + 0.05);
+      const ratio = colors.contrast(bg, color);
       pairs.set(pair, ratio);
       if (ratio < 4.5)
         issues.push(

@@ -119,7 +119,7 @@
 .phase-track {
   grid-column: 1/-1;
   height: 5px;
-  background: var(--color-border);
+  background: var(--plot-track);
   border-radius: 3px;
   overflow: hidden;
 }
