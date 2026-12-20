@@ -1,6 +1,8 @@
+import { AppearanceSettings } from "@/components/AppearanceSettings";
 import { useEffect, useState, type FormEvent } from "react";
 import { z } from "zod";
 import { LockKeyhole, ShieldCheck } from "lucide-react";
+import { Brand, Relief } from "../../components/Identity";
 import { Card, CardTitle } from "../../components/ui/card";
 import { type Session } from "../../domain/field";
 import {
@@ -232,22 +234,21 @@ export default function Field() {
       />
     );
   return (
-    <main className="access mx-auto max-w-xl space-y-5 px-4 py-6 sm:py-12">
+    <main className="access mx-auto max-w-xl px-4 py-6 sm:py-12">
       <header className="access-header">
-        <img src="/marca-escura.svg" width="60" height="60" alt="" />
-        <div className="grow">
-          <p className="text-xs font-bold tracking-[.2em] text-nav-muted">
-            VALE DAS ARARAS
-          </p>
-          <h1 className="font-serif text-[clamp(1.45rem,5vw,1.95rem)] leading-tight font-semibold tracking-tight text-card">
-            Caderno de campo
-          </h1>
+        <Relief />
+        <Brand />
+        <div className="access-actions">
+          <AppearanceSettings compact />
+          {(session || vault) && (
+            <button disabled={busy} onClick={() => void logout()}>
+              <LockKeyhole size={17} /> {session ? "Sair" : "Bloquear"}
+            </button>
+          )}
         </div>
-        {(session || vault) && (
-          <button disabled={busy} onClick={() => void logout()}>
-            <LockKeyhole size={17} /> {session ? "Sair" : "Bloquear"}
-          </button>
-        )}
+        <h1>
+          Caderno <em>de</em> campo
+        </h1>
       </header>
       <p
         role="status"

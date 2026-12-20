@@ -1,20 +1,20 @@
+import { AppearanceSettings } from "@/components/AppearanceSettings";
 import { useState, useEffect } from "react";
 import {
   ArrowLeft,
   ArrowUpRight,
-  ChartNoAxesCombined,
   CloudCheck,
   CloudOff,
   CloudUpload,
   LandPlot,
-  Layers,
   LockKeyhole,
   PenLine,
   Plus,
   RefreshCw,
   Scale,
-  UsersRound,
 } from "lucide-react";
+import { Brand } from "../../components/Identity";
+import { Administration, RanchGate, Reports } from "@/components/FarmIcons";
 import { Cattle } from "../../components/Cattle";
 import { canStore, type Session, type Snapshot } from "../../domain/field";
 import type { Payload, Vault } from "../../data/local/vault";
@@ -214,10 +214,10 @@ export function Workspace({
   const nav = [
     ["Rebanho", Cattle, true],
     ["Pesagens", Scale, canStore(scope, "weights")],
-    ["Lotes", Layers, canStore(scope, "lots")],
-    ["Indicadores", ChartNoAxesCombined, true],
+    ["Lotes", RanchGate, canStore(scope, "lots")],
+    ["Indicadores", Reports, true],
     ["Propriedade", LandPlot, session && scope.owner],
-    ["Equipe", UsersRound, session && scope.owner],
+    ["Equipe", Administration, session && scope.owner],
   ] as const;
   const memberPage = page === "Ficha" || page === "Editar ficha";
   const activeNav = memberPage || page === "Novo animal" ? "Rebanho" : page;
@@ -279,13 +279,12 @@ export function Workspace({
     <div className="field-ui">
       <header>
         <div className="topline">
-          <div className="mark">
-            <img src="/marca-escura.svg" alt="" width="50" height="50" />
-            <div>
-              <b>VALE DAS ARARAS</b>
-              <small>{title}</small>
-            </div>
-          </div>
+          <Brand />
+          <AppearanceSettings compact />
+          <span className="current-farm">
+            <LandPlot aria-hidden="true" />
+            {title}
+          </span>
           <div className="tools">
             <button
               className="sync-state"

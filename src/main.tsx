@@ -1,4 +1,5 @@
 import { StrictMode, lazy, Suspense } from "react";
+import { COMPANY_NAME } from "@/components/Identity";
 import { createRoot } from "react-dom/client";
 import { App } from "./App";
 import "./index.css";
@@ -10,12 +11,7 @@ createRoot(document.getElementById("root")!).render(
       <Suspense
         fallback={
           <p role="status" className="loading-field">
-            <img
-              src="/marca.svg"
-              width="72"
-              height="72"
-              alt="Vale das Araras"
-            />
+            <img src="/marca.svg" width="72" height="72" alt={COMPANY_NAME} />
             Abrindo caderno de campo…
           </p>
         }

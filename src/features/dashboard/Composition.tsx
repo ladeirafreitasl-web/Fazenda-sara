@@ -1,26 +1,60 @@
 import { useState } from "react";
 import { ChevronDown } from "lucide-react";
-import { Card, CardTitle } from "@/components/ui/card";
-import { Cattle } from "@/components/Cattle";
 import { phases, total } from "./demo";
 
-// Cada circunferência usa 100 unidades, com um pequeno intervalo entre as fases.
-const gap = 0.9;
-const segments = phases.map((phase, index) => {
-  const before = phases.slice(0, index).reduce((sum, p) => sum + p.count, 0);
+// Cada arco tem comprimento normalizado em 100. A legenda informa os valores exatos.
+const segments = phases.map(({ name, count }, i) => {
+  const start = phases.slice(0, i).reduce((sum, phase) => sum + phase.count, 0);
+  const share = (count / total) * 100;
   return {
-    ...phase,
-    start: (before / total) * 100,
-    share: (phase.count / total) * 100,
+    name,
+    count,
+    start: (start / total) * 100,
+    share,
+    percent: Math.round(share) + "%",
   };
 });
 
+function PhaseChart() {
+  return (
+    <div className="phase-chart" aria-hidden="true">
+      <svg viewBox="0 0 260 135" fill="none">
+        {segments.map((p) => (
+          <path
+            key={p.name}
+            data-phase={p.name}
+            d="M18 130a112 112 0 0 1 224 0"
+            pathLength={100}
+            strokeWidth={29}
+            stroke="var(--phase)"
+            strokeDasharray={`${p.share - 0.95} 100`}
+            strokeDashoffset={-p.start - 0.475}
+          />
+        ))}
+        {Array.from({ length: 41 }, (_, i) => (
+          <path
+            key={i}
+            d={i % 5 ? "M39 130h4" : "M39 130h9"}
+            stroke="currentColor"
+            strokeWidth={1.3}
+            transform={`rotate(${i * 4.5} 130 130)`}
+          />
+        ))}
+      </svg>
+      <span>
+        Ciclo <em>completo</em>
+      </span>
+    </div>
+  );
+}
+
 export function Composition() {
   const [unit, setUnit] = useState("Cabeças");
+  const byHead = unit === "Cabeças";
   return (
-    <Card className="panel composition">
+    <section className="composition" aria-labelledby="phase-heading">
       <div className="panel-header">
-        <CardTitle>Rebanho por fase</CardTitle>
+        <h2 id="phase-heading">Rebanho por fase</h2>
         <label className="unit-selector">
           <select
             aria-label="Unidade do rebanho"
@@ -33,46 +67,18 @@ export function Composition() {
           <ChevronDown size={15} />
         </label>
       </div>
-      <div className="composition-content">
-        <div className="herd-chart">
-          <svg aria-hidden="true" viewBox="0 0 120 120" className="-rotate-90">
-            {segments.map((p) => (
-              <circle
-                key={p.name}
-                cx="60"
-                cy="60"
-                r="51"
-                pathLength="100"
-                strokeDasharray={`${p.share - gap} 100`}
-                strokeDashoffset={-p.start - gap / 2}
-                fill="none"
-                stroke={p.color}
-                strokeWidth="17"
-              />
-            ))}
-          </svg>
-          <div className="chart-label">
-            <Cattle size={26} />
-            <strong>{total}</strong>
-            <span>cabeças</span>
-          </div>
-        </div>
-        <ul className="chart-key">
-          {segments.map((p) => (
-            <li key={p.name}>
-              {p.name}
-              <strong>
-                {unit === "Cabeças" ? p.count : Math.round(p.share) + "%"}
-              </strong>
-              <span className="key-track" aria-hidden="true">
-                <span
-                  style={{ backgroundColor: p.color, width: p.share + "%" }}
-                />
-              </span>
-            </li>
-          ))}
-        </ul>
-      </div>
-    </Card>
+      <PhaseChart />
+      <ul className="chart-key">
+        {segments.map((p) => (
+          <li key={p.name} data-phase={p.name}>
+            <span className="phase-name">{p.name}</span>
+            <span className="phase-values">
+              <small>{byHead ? p.percent : p.count + " cab."}</small>
+              <strong>{byHead ? p.count : p.percent}</strong>
+            </span>
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }

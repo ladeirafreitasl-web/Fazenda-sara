@@ -1,3 +1,4 @@
+import { checkScreen, checkTheme, chooseTheme } from "./appearance";
 import { chromium } from "playwright-core";
 import { build, preview } from "vite";
 import assert from "node:assert/strict";
@@ -156,6 +157,9 @@ try {
   await page.goto(url);
   await page.evaluate(() => navigator.serviceWorker.ready.then(() => true));
   await enter();
+  await chooseTheme(page, "Tema escuro");
+  await checkScreen(page, "lista-inicial-escuro");
+  await checkTheme(page, "dark");
   await ctx.setOffline(true);
   await page.reload();
   await fill("phrase", phrase);
@@ -169,6 +173,21 @@ try {
   await fill("kg", "375,250");
   await click("Registrar no aparelho");
   await page.getByText(/Pesagem salva no aparelho/).waitFor();
+  // Trocar aparência não pode desmontar o caderno nem reescrever a fila.
+  const pending = page.getByRole("button", { name: "2 pendências" });
+  await pending.waitFor();
+  await checkTheme(page, "dark");
+  await checkScreen(page, "pendencias-escuro");
+  await chooseTheme(page, "Tema claro");
+  await checkTheme(page, "light");
+  await pending.waitFor();
+  await checkScreen(page, "pendencias-claro");
+  await page.reload();
+  await checkTheme(page, "light");
+  await fill("phrase", phrase);
+  await click("Desbloquear cópia local");
+  await pending.waitFor();
+  await click("Pesagens");
   for (const width of [360, 768, 1440]) {
     await page.setViewportSize({ width, height: 900 });
     assert.equal(

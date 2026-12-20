@@ -1,32 +1,71 @@
 /* Entrada e desbloqueio do cofre */
 .access-header {
-  display: flex;
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: clamp(24px, 4vw, 38px) 8px;
   align-items: center;
-  flex-wrap: wrap;
-  gap: 16px;
-  color: var(--color-card);
+  color: var(--color-primary-foreground);
   background: var(--color-navigation);
-  border-radius: var(--radius-panel);
+  border-radius: var(--radius-panel) var(--radius-panel) 0 0;
   padding: var(--card-padding);
+  overflow: hidden;
+}
+.access-header .relief {
+  color: var(--color-selection);
+  opacity: 0.27;
+  mask-image: linear-gradient(100deg, transparent 12%, black 100%);
+  z-index: -1;
+}
+.access-header h1 {
+  grid-column: 1/-1;
+  color: inherit;
+  font: 500 clamp(27px, 6.3vw, 42px)/1.1 var(--font-serif);
+  letter-spacing: -0.045em;
+}
+.access [data-slot="card"] {
+  border-top: none;
+  border-start-start-radius: 0;
+  border-start-end-radius: 0;
+}
+.access [data-slot="card"] + [data-slot="card"] {
+  margin-top: var(--spacing-section);
+  border-top: 3px solid var(--color-primary);
+}
+.access [data-slot="card-title"] {
+  font-size: var(--section-title);
+  letter-spacing: -0.035em;
+}
+.access > .notice {
+  border-radius: 0;
+}
+.access > a {
+  margin-top: 12px;
 }
 .access label {
   font-size: 0.92rem;
   font-weight: 600;
 }
-.access button {
+.access button:not(.appearance-trigger) {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 9px;
   padding: 12px 16px;
   min-height: var(--spacing-touch);
-  background: var(--color-primary);
+  background: var(--action);
   border-radius: var(--radius-control);
   box-shadow: var(--shadow-action);
-  color: var(--color-card);
+  color: var(--color-primary-foreground);
   font-weight: 650;
 }
-.access-header button {
+.access-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.access-header button:not(.appearance-trigger) {
   border: 1px solid var(--color-selection);
 }
 .access button:hover {
@@ -36,17 +75,18 @@
   opacity: 0.65;
   cursor: not-allowed;
 }
-@media (max-width: 410px) {
-  .access-header {
-    gap: 10px;
-    padding-inline: 14px;
+@media (width < 470px) {
+  .access-actions:has(button + button) {
+    grid-column: 1/-1;
+    justify-content: space-between;
   }
-  .access-header img {
-    width: 46px;
+  .access-header:has(button + button) {
+    gap: 14px;
   }
-  .access-header h1 {
-    font-size: 22px;
-  }
+}
+.access input,
+.access select {
+  background-color: var(--field-surface);
 }
 
 .field-ui {
@@ -60,14 +100,13 @@
 }
 .field-ui header {
   background: var(--color-navigation);
-  color: var(--paper);
+  color: var(--color-primary-foreground);
 }
 .field-ui :is(.topline, .field-nav, main) {
   width: min(1140px, 92%);
   margin: auto;
 }
 .field-ui .topline,
-.field-ui .mark,
 .field-ui .tools,
 .field-ui button,
 .field-ui h2,
@@ -79,20 +118,15 @@
   align-items: center;
   gap: 10px;
 }
+.field-ui .topline > .appearance-trigger {
+  order: 1;
+  padding: 0;
+}
 .field-ui .topline {
   justify-content: space-between;
-  min-height: 82px;
-  padding: 14px 0;
-}
-.field-ui .mark {
-  gap: 14px;
-  line-height: 1.4;
-  min-width: 0;
-}
-.field-ui .mark b {
-  color: var(--paper);
-  font-size: 15px;
-  letter-spacing: 0.13em;
+  min-height: 94px;
+  padding-block: 18px;
+  flex-wrap: wrap;
 }
 .field-ui small {
   display: block;
@@ -102,7 +136,7 @@
   line-height: 1.55;
 }
 .field-ui main {
-  padding: 26px 0 60px;
+  padding: clamp(22px, 3vw, 44px) 0 60px;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: var(--spacing-section);
@@ -140,8 +174,8 @@
 .field-ui .primary,
 .field-ui button[aria-pressed="true"],
 .field-ui [data-slot="card"] button {
-  background: var(--color-primary);
-  color: var(--paper);
+  background: var(--action);
+  color: var(--color-primary-foreground);
   box-shadow: var(--shadow-action);
 }
 .field-ui .primary {
@@ -156,12 +190,25 @@
   gap: 8px;
   flex-shrink: 0;
 }
-.field-ui header small {
+.field-ui .current-farm {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+  min-width: 0;
+  border-left: 1px solid var(--color-nav-rule);
+  margin-left: 10px;
+  padding: 4px 0 4px 18px;
   color: var(--color-nav-muted);
-  margin-top: 2px;
+  font-weight: 550;
+  font-size: 14px;
+  line-height: 1.35;
+}
+.field-ui .current-farm svg {
+  color: var(--color-selection);
 }
 .field-ui header button {
-  color: var(--paper);
+  color: var(--color-primary-foreground);
 }
 .field-ui header button:hover {
   background: var(--color-nav-hover);
@@ -176,7 +223,7 @@
   text-underline-offset: 3px;
 }
 .field-ui .sync-button {
-  color: var(--paper);
+  color: var(--color-primary-foreground);
   border-color: var(--color-nav-muted);
   background: transparent;
 }
@@ -189,15 +236,16 @@
 }
 .field-ui .field-nav {
   border-top: 1px solid var(--color-nav-rule);
-  padding-block: 10px 13px;
+  padding-block: 10px;
 }
 .field-ui .field-nav button {
-  padding-inline: 17px;
+  padding-inline: clamp(10px, 1.6vw, 24px);
+  font-weight: 550;
+  color: var(--color-nav-muted);
 }
 .field-ui .field-nav button[aria-pressed="true"] {
-  box-shadow:
-    inset 0 -3px var(--color-selection),
-    inset 0 0 0 1px var(--color-secondary);
+  color: var(--color-primary-foreground);
+  box-shadow: inset 0 -3px var(--color-selection);
 }
 .field-ui .field-nav button[aria-pressed="true"] svg {
   color: var(--color-selection);
@@ -207,7 +255,7 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--spacing-section);
-  padding-block: 4px;
+  padding-bottom: 6px;
 }
 .field-ui .field-hero button:not(.primary) {
   padding-inline: 4px;
@@ -220,20 +268,13 @@
   color: var(--color-muted-foreground);
   font-weight: 550;
 }
-.field-ui .eyebrow {
-  font-size: var(--text-kicker);
-  font-weight: 750;
-  text-transform: uppercase;
-  letter-spacing: 0.15em;
-  color: var(--color-primary);
-}
 .field-ui h1,
 .field-ui h2,
 .field-ui .metrics strong {
   font-family: var(--font-serif);
   line-height: 1.15;
-  letter-spacing: -0.028em;
-  font-weight: 600;
+  letter-spacing: -0.042em;
+  font-weight: 530;
   color: var(--ink);
 }
 .field-ui h1 {
@@ -241,7 +282,7 @@
   margin: 6px 0;
 }
 .field-ui h2 {
-  font-size: 24px;
+  font-size: var(--section-title);
 }
 .field-ui h3 {
   color: var(--ink);
@@ -291,20 +332,28 @@
   background: var(--color-danger-bg);
 }
 .field-ui button.critical.primary {
-  background: var(--color-danger);
-  color: var(--paper);
+  background: var(--negative-action);
+  color: var(--color-primary-foreground);
 }
 .field-ui button.critical.primary:hover {
   background: var(--color-navigation);
 }
-.field-ui .sheet,
-.field-ui .metrics > div {
+.field-ui .sheet {
   border-radius: var(--radius-panel);
   padding: var(--card-padding);
   background: var(--paper);
   border: 1px solid var(--line);
-  box-shadow: var(--shadow-card);
   min-width: 0;
+  box-shadow: var(--shadow-card);
+}
+.field-ui .sheet > h2:first-child {
+  border-bottom: var(--rule);
+  padding-bottom: 16px;
+}
+.field-ui .sheet h2 svg {
+  color: var(--color-primary);
+  width: 23px;
+  height: 23px;
 }
 .field-ui .sheet > * + *,
 .field-ui .sheet form > * + * {
@@ -340,7 +389,7 @@
 .field-ui .fields.filters {
   grid-template-columns: repeat(3, minmax(0, 1fr));
   padding: 18px;
-  border-radius: 14px;
+  border-radius: var(--radius-control);
   background-color: var(--color-background);
 }
 .field-ui .unit {
@@ -369,7 +418,7 @@
 .field-ui :is(input:not([type="checkbox"]), select, textarea) {
   display: block;
   margin-top: 6px;
-  background: var(--paper);
+  background: var(--field-surface);
   color: var(--color-foreground);
   font-weight: 450;
   width: 100%;
@@ -437,32 +486,24 @@
 }
 .field-ui .ledger .column-head {
   margin-bottom: calc(-1 * var(--spacing-section));
-  font-size: 12px;
-  color: var(--color-muted-foreground);
-  min-height: 42px;
-  background: var(--color-background);
-  border-radius: 10px 10px 0 0;
-}
-.field-ui .row-id {
-  display: flex;
-  align-items: center;
-  gap: 12px;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-weight: 700;
+  color: var(--color-primary);
+  min-height: 45px;
+  background: var(--mist);
+  border-block: var(--rule);
 }
 .field-ui .row-id b {
-  font-size: 16px;
+  color: var(--color-primary);
+  font-size: 18px;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
 }
-.field-ui .row-id i {
-  flex-shrink: 0;
-  display: grid;
-  place-items: center;
-  width: 42px;
-  height: 42px;
-  border-radius: 50%;
-  background: var(--mist);
-}
-.field-ui .row-id svg {
-  width: 23px;
-  height: 23px;
+.field-ui .ledger button.herd-row:is(:hover, :focus-visible) {
+  background: var(--color-background);
+  box-shadow: inset 3px 0 var(--color-secondary);
 }
 .field-ui .row-state small {
   display: flex;
@@ -475,53 +516,109 @@
   height: 15px;
 }
 .field-ui .pill {
-  display: inline-block;
-  border-radius: 100px;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  border-radius: 4px;
   padding: 4px 11px;
   background: var(--color-success-bg);
   font-size: 13px;
   font-weight: 650;
   color: var(--color-success);
 }
+.field-ui .pill::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+}
 .field-ui .pill.closed {
   color: var(--color-muted-foreground);
   background: var(--color-background);
 }
 .field-ui .metrics {
-  grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
-  gap: 14px;
+  grid-template-columns: repeat(auto-fit, minmax(125px, 1fr));
+  gap: 1px;
+  background: var(--line);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-panel);
+  overflow: hidden;
 }
 .field-ui .metrics > div {
   color: var(--color-muted-foreground);
-  padding: 20px;
+  font-weight: 580;
+  font-size: 14px;
+  background: var(--paper);
+  padding: clamp(14px, 2vw, 26px);
 }
 .field-ui .metrics strong {
   display: block;
-  font-size: 36px;
-  margin-top: 10px;
+  color: var(--color-primary);
+  font-size: clamp(36px, 4vw, 56px);
+  font-variant-numeric: lining-nums;
+  margin-top: 6px;
+}
+.field-ui .metrics > div:first-child {
+  background: var(--action);
+  color: var(--color-primary-foreground);
+}
+.field-ui .metrics > div:first-child strong {
+  color: inherit;
 }
 .field-ui .bar {
   margin-top: 7px;
-  border-radius: 12px;
-  background: var(--mist);
-  overflow: hidden;
+  background: var(--line);
+  mask-image: var(--ruler);
 }
 .field-ui .bar > div {
-  background: var(--color-primary);
-  height: 10px;
+  background: var(--plot-cria);
+  height: 16px;
 }
 .field-ui .two .sheet:last-child .bar > div {
   background: var(--color-secondary);
 }
+.field-ui .profile {
+  display: grid;
+  grid-template-columns: 244px minmax(0, 1fr);
+  align-items: start;
+  gap: var(--folio-gap);
+}
 .field-ui .sections {
-  padding: 10px;
-  background: var(--paper);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-panel);
+  display: grid;
+  gap: 3px;
+  border-block: var(--rule);
+  padding-block: 10px;
 }
 .field-ui .sections button {
-  font-size: 14px;
-  padding: 7px 10px;
+  text-align: left;
+  justify-content: flex-start;
+  line-height: 1.3;
+  gap: 12px;
+}
+.field-ui .sections button[aria-pressed="false"] svg {
+  color: var(--color-primary);
+}
+@media (width < 960px) {
+  .field-ui .profile {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--spacing-section);
+  }
+  .field-ui .sections {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (701px <= width < 930px) {
+  .field-ui .current-farm {
+    order: 2;
+    flex: 0 0 100%;
+    padding: 0;
+    border: none;
+    margin-left: 0;
+  }
+  .field-ui .tools {
+    margin-left: auto;
+  }
 }
 @media (max-width: 900px) {
   .field-ui .unit {
@@ -531,9 +628,6 @@
     grid-template-columns: 1.3fr 1.2fr 1fr 0.9fr 0.8fr 18px;
     gap: 9px;
     padding-inline: 8px;
-  }
-  .field-ui .row-id i {
-    display: none;
   }
   .field-ui .field-nav button {
     flex: 1 1 auto;
@@ -546,18 +640,24 @@
     width: 92%;
   }
   .field-ui .topline {
-    flex-wrap: wrap;
-    padding: 9px 0;
+    padding: 13px 0 8px;
     gap: 4px;
   }
-  .field-ui .mark {
-    gap: 10px;
+  .field-ui .topline > .appearance-trigger {
+    order: 0;
   }
-  .field-ui .mark img {
-    width: 40px;
+  .field-ui .brand img {
+    width: 44px;
   }
-  .field-ui .mark b {
+  .field-ui .current-farm {
+    flex: 0 0 100%;
+    border: 0;
+    margin: 3px 0;
+    padding: 0;
     font-size: 13px;
+  }
+  .field-ui .current-farm svg {
+    width: 16px;
   }
   .field-ui .tools {
     width: 100%;
@@ -586,7 +686,7 @@
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
   .field-ui .field-nav button {
-    font-size: 12px;
+    font-size: 12.5px;
     flex-direction: column;
     padding: 6px 2px;
     gap: 3px;
@@ -595,6 +695,23 @@
     padding: 7px 0;
     flex-wrap: wrap;
     gap: 10px;
+  }
+  .field-ui .field-hero:has(div > button) {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 3px 10px;
+  }
+  .field-ui .field-hero:has(div > button) > div {
+    display: contents;
+  }
+  .field-ui .field-hero:has(div > button) button {
+    justify-self: start;
+  }
+  .field-ui .field-hero:has(div > button) .primary {
+    grid-area: 1/2;
+  }
+  .field-ui .field-hero :is(h1, p) {
+    grid-column: 1/-1;
   }
   .field-ui .field-hero p {
     font-size: 14px;
@@ -609,7 +726,7 @@
     position: relative;
     grid-template-columns: 1fr 1fr;
     gap: 12px 8px;
-    padding: 16px 0;
+    padding: 16px 6px;
   }
   .field-ui .ledger button.herd-row > svg {
     display: none;
@@ -625,15 +742,17 @@
     grid-column: 1;
     grid-row: 1;
   }
-  .field-ui .row-id i {
-    display: none;
-  }
   .field-ui .two,
   .field-ui .fields {
     grid-template-columns: minmax(0, 1fr);
   }
-  .field-ui .fields.filters,
   .field-ui .metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .field-ui .metrics > div:first-child:nth-last-child(odd) {
+    grid-column: 1/-1;
+  }
+  .field-ui .fields.filters {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 12px;
   }
@@ -641,15 +760,12 @@
     padding: 12px;
   }
   .field-ui .sections {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .field-ui .sections button {
     padding: 5px;
     font-size: 13px;
-    text-align: left;
-    justify-content: flex-start;
-    line-height: 1.3;
+    gap: 7px;
   }
   .field-ui .sheet {
     padding: 16px;

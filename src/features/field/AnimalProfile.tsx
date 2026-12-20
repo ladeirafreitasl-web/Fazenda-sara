@@ -4,14 +4,12 @@ import {
   FileText,
   GitBranch,
   History,
-  Leaf,
   MoveRight,
   Scale,
-  ShieldPlus,
   Tag,
-  HeartPulse,
   Archive,
 } from "lucide-react";
+import { AnimalHealth, Breeding, Feed } from "@/components/FarmIcons";
 import { canStore, type Snapshot, type Scope } from "../../domain/field";
 import { canWrite } from "../../sync/field";
 import { type Animal, recordOf, date, sexName, day } from "./herd";
@@ -22,9 +20,9 @@ const sections = [
   ["Identificação", Tag],
   ["Genealogia", GitBranch],
   ["Pesagens", Scale],
-  ["Reprodução", HeartPulse],
-  ["Sanidade", ShieldPlus],
-  ["Nutrição", Leaf],
+  ["Reprodução", Breeding],
+  ["Sanidade", AnimalHealth],
+  ["Nutrição", Feed],
   ["Movimentações", MoveRight],
   ["Histórico de operações", History],
   ["Documentos e fotografias", FileText],
@@ -116,7 +114,7 @@ export function AnimalProfile({
     };
   }
   return (
-    <>
+    <div className="profile">
       <nav className="sections" aria-label="Seções da ficha">
         {sections.map(([label, Icon], i) => (
           <button
@@ -384,6 +382,6 @@ export function AnimalProfile({
         )}
         {[4, 5, 6, 9].includes(page) && future}
       </section>
-    </>
+    </div>
   );
 }

@@ -187,7 +187,7 @@ export async function fieldBrowser(
         .first()
         .waitFor();
       console.log(
-        "Atualização 50da48b → 08.1 na mesma origem · nova marca, cofre e 7 pendências verificados sem conexão.",
+        "Atualização 50da48b → versão atual na mesma origem · nova marca, cofre e 7 pendências verificados sem conexão.",
       );
     }
     await context.setOffline(false);

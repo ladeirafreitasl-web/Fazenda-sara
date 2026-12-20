@@ -2,7 +2,28 @@ import assert from "node:assert/strict";
 import { mkdirSync } from "node:fs";
 import type { Page } from "playwright-core";
 
-export const folder = "docs/capturas-08.1";
+export const folder = "docs/capturas-08.2-temas";
+
+export async function chooseTheme(
+  page: Page,
+  name: "Tema claro" | "Tema escuro" | "Automático",
+) {
+  await page
+    .getByRole("button", { name: "Configurações de aparência" })
+    .click();
+  await page.getByRole("radio", { name, exact: true }).check();
+  await page.getByLabel("Fechar configurações").click();
+}
+
+export async function checkTheme(page: Page, theme: "light" | "dark") {
+  await page.locator(`html[data-theme="${theme}"]`).waitFor();
+  assert.equal(
+    await page.evaluate(
+      () => getComputedStyle(document.documentElement).colorScheme,
+    ),
+    theme,
+  );
+}
 
 // Cores efetivamente renderizadas em fundos sólidos. Inclui color-mix e variáveis CSS.
 export async function checkScreen(page: Page, name: string, fullPage = true) {
@@ -32,7 +53,7 @@ export async function checkScreen(page: Page, name: string, fullPage = true) {
         continue;
       if (
         el.matches(
-          "button,select,input:not([type=checkbox]),.task-list label,.nav-link",
+          "button,select,input:not([type=checkbox]),.task-list label,.nav-link,.field-shortcut,.module-action",
         ) &&
         (el.offsetHeight < 44 || el.offsetWidth < 44)
       )

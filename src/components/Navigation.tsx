@@ -1,21 +1,27 @@
 import {
+  ArrowUpRight,
+  BookOpen,
   Bell,
-  Boxes,
-  CalendarDays,
-  ChartNoAxesCombined,
   ChevronRight,
-  Dna,
-  HeartPulse,
   LayoutDashboard,
-  MapPinned,
-  Settings,
-  Wallet,
   X,
 } from "lucide-react";
 import type { LucideProps } from "lucide-react";
 import type { ComponentType } from "react";
 import * as Dialog from "@radix-ui/react-dialog";
-import { Pasture } from "./FarmIcons";
+import { AppearanceSettings } from "./AppearanceSettings";
+import {
+  Administration,
+  AnimalHealth,
+  Breeding,
+  FieldBook,
+  Finance,
+  LandMap,
+  Pasture,
+  Reports,
+  Storehouse,
+} from "./FarmIcons";
+import { Brand, COMPANY_NAME, Relief } from "./Identity";
 import { Cattle } from "./Cattle";
 
 export interface Module {
@@ -29,9 +35,9 @@ const sections = [
     title: "Pecuária",
     items: [
       { name: "Rebanho", icon: Cattle, features: "Animais · Lotes" },
-      { name: "Reprodução", icon: Dna, features: "Reprodução · Genética" },
-      { name: "Sanidade", icon: HeartPulse, features: "Sanidade" },
-      { name: "Manejo", icon: CalendarDays, features: "Manejo · Pesagens" },
+      { name: "Reprodução", icon: Breeding, features: "Reprodução · Genética" },
+      { name: "Sanidade", icon: AnimalHealth, features: "Sanidade" },
+      { name: "Manejo", icon: FieldBook, features: "Manejo · Pesagens" },
       {
         name: "Pastagens",
         icon: Pasture,
@@ -42,21 +48,29 @@ const sections = [
   {
     title: "Gestão",
     items: [
-      { name: "Estoque", icon: Boxes, features: "Estoque · Compras · Vendas" },
-      { name: "Financeiro", icon: Wallet, features: "Financeiro · Patrimônio" },
+      {
+        name: "Estoque",
+        icon: Storehouse,
+        features: "Estoque · Compras · Vendas",
+      },
+      {
+        name: "Financeiro",
+        icon: Finance,
+        features: "Financeiro · Patrimônio",
+      },
       {
         name: "Relatórios",
-        icon: ChartNoAxesCombined,
+        icon: Reports,
         features: "Relatórios · Documentos",
       },
-      { name: "Mapas", icon: MapPinned, features: "Mapas" },
+      { name: "Mapas", icon: LandMap, features: "Mapas" },
     ],
   },
 ] satisfies { title: string; items: Module[] }[];
 
 const administration: Module = {
   name: "Administração",
-  icon: Settings,
+  icon: Administration,
   features: "Funcionários · Permissões",
 };
 export const notifications: Module = {
@@ -100,16 +114,11 @@ export function Navigation({ onOpen, onHome, collapsed }: NavigationProps) {
         <a
           href="#painel"
           onClick={onHome}
-          aria-label="Vale das Araras"
-          className="brand"
+          aria-label={COMPANY_NAME}
+          title={collapsed ? COMPANY_NAME : undefined}
+          className="brand-link"
         >
-          <img src="/marca-escura.svg" width="61" height="61" alt="" />
-          {!collapsed && (
-            <span aria-hidden="true">
-              <span className="brand-prefix">Vale das</span>
-              <span className="brand-name">Araras</span>
-            </span>
-          )}
+          <Brand compact={collapsed} />
         </a>
         {onHome && (
           <Dialog.Close aria-label="Fechar menu" className="icon-button">
@@ -127,7 +136,11 @@ export function Navigation({ onOpen, onHome, collapsed }: NavigationProps) {
           className="nav-link"
         >
           <LayoutDashboard size={20} aria-hidden="true" />
-          {!collapsed && "Visão geral"}
+          {!collapsed && (
+            <>
+              Visão geral <ChevronRight className="active-arrow" size={16} />
+            </>
+          )}
         </a>
         {sections.map((section) => (
           <div key={section.title} role="group" aria-label={section.title}>
@@ -141,7 +154,23 @@ export function Navigation({ onOpen, onHome, collapsed }: NavigationProps) {
         ))}
         <div className="nav-divider" />
         {moduleButton(administration)}
+        <AppearanceSettings navigation compact={collapsed} />
       </nav>
+      <a
+        className="field-shortcut"
+        href="/campo"
+        aria-label="Caderno de campo"
+        title={collapsed ? "Caderno de campo" : undefined}
+      >
+        <Relief />
+        <BookOpen size={22} />
+        {!collapsed && (
+          <>
+            <span>Caderno de campo</span>
+            <ArrowUpRight size={18} />
+          </>
+        )}
+      </a>
     </>
   );
 }

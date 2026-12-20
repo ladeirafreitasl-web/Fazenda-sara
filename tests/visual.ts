@@ -4,7 +4,7 @@ import { preview } from "vite";
 import assert from "node:assert/strict";
 import { mkdirSync, mkdtempSync, rmSync } from "node:fs";
 import { resolve } from "node:path";
-import { checkScreen, folder } from "./appearance";
+import { checkScreen, checkTheme, chooseTheme, folder } from "./appearance";
 
 const manifestId = "http://127.0.0.1:4397/";
 const site = await preview({
@@ -12,17 +12,19 @@ const site = await preview({
 });
 mkdirSync(".npm-cache", { recursive: true });
 const home = mkdtempSync(resolve(".npm-cache/visual-chrome-"));
-const context = await chromium.launchPersistentContext(home + "/user", {
-  executablePath: process.env.CHROMIUM_BIN ?? "/usr/bin/chromium",
-  locale: "pt-BR",
-  env: {
-    HOME: home,
-    PATH: process.env.PATH,
-    XDG_CONFIG_HOME: home + "/config",
-    XDG_DATA_HOME: home + "/data",
-    XDG_CACHE_HOME: home + "/cache",
-  },
-});
+const launch = () =>
+  chromium.launchPersistentContext(home + "/user", {
+    executablePath: process.env.CHROMIUM_BIN ?? "/usr/bin/chromium",
+    locale: "pt-BR",
+    env: {
+      HOME: home,
+      PATH: process.env.PATH,
+      XDG_CONFIG_HOME: home + "/config",
+      XDG_DATA_HOME: home + "/data",
+      XDG_CACHE_HOME: home + "/cache",
+    },
+  });
+let context = await launch();
 try {
   const page = context.pages()[0];
   page.setDefaultTimeout(10000);
@@ -30,33 +32,93 @@ try {
   page.on("pageerror", (e) => errors.push(e.name));
   const cdp = await context.newCDPSession(page);
   await cdp.send("Page.enable");
+  // Exercitar os três estados da agenda com a mesma hora nos dois temas.
+  const noon = new Date();
+  noon.setHours(12, 0, 0, 0);
+  await page.clock.setFixedTime(noon);
+  await page.emulateMedia({ colorScheme: "dark", reducedMotion: "reduce" });
   await page.goto(manifestId);
   await page.evaluate(() => navigator.serviceWorker.ready.then(() => true));
   await page.getByText("Dados de demonstração").waitFor();
 
-  for (const [width, height, label] of [
-    [320, 640, "compacto"],
-    [390, 844, "celular"],
-    [834, 1112, "tablet"],
-    [1024, 768, "paisagem"],
-    [1440, 980, "desktop"],
-  ] as const) {
-    await page.setViewportSize({ width, height });
-    await checkScreen(page, "dashboard-" + label);
-    if (width < 1024) {
-      await page.getByLabel("Abrir menu").click();
-      await page.getByLabel("Fechar menu").waitFor();
-      await checkScreen(page, "menu-" + label, false);
-      await page.keyboard.press("Escape");
-    } else {
-      await page.getByLabel("Recolher menu").click();
-      await page.getByLabel("Expandir menu").click();
+  await checkTheme(page, "light");
+  await page.getByRole("checkbox", { name: /Pesagem do lote/ }).check();
+  assert.deepEqual(await page.locator(".task-state").allTextContents(), [
+    "Concluída",
+    "Atrasada",
+    "Pendente",
+    "Pendente",
+  ]);
+  for (const theme of ["claro", "escuro"] as const) {
+    if (theme === "escuro") {
+      await chooseTheme(page, "Tema escuro");
+      await checkTheme(page, "dark");
+      assert.equal(await page.locator("input:checked").count(), 1);
     }
+    for (const [width, height, label] of [
+      [320, 640, "compacto"],
+      [390, 844, "celular"],
+      [834, 1112, "tablet"],
+      [1024, 768, "paisagem"],
+      [1440, 980, "desktop"],
+    ] as const) {
+      await page.setViewportSize({ width, height });
+      await page.locator(".welcome h2").click();
+      await checkScreen(page, "dashboard-" + label + "-" + theme);
+      if (width < 1024) {
+        await page.getByLabel("Abrir menu").click();
+        await page.getByLabel("Fechar menu").waitFor();
+        const shortcut = page.getByRole("dialog").getByRole("link", {
+          name: "Caderno de campo",
+        });
+        const bounds = await shortcut.boundingBox();
+        assert(bounds && bounds.y >= 0 && bounds.y + bounds.height <= height);
+        await checkScreen(page, "menu-" + label + "-" + theme, false);
+        if (width === 390) {
+          await page
+            .getByRole("dialog", { name: "Menu" })
+            .getByRole("button", { name: "Configurações", exact: true })
+            .click();
+          await checkScreen(page, "aparencia-" + theme, false);
+          await page.getByLabel("Fechar configurações").click();
+        }
+        await page.keyboard.press("Escape");
+      } else {
+        await page.getByLabel("Recolher menu").click();
+        await page.getByLabel("Expandir menu").click();
+      }
+    }
+    await page.getByRole("button", { name: "Rebanho", exact: true }).click();
+    await page.getByRole("link", { name: "Abrir caderno de campo" }).waitFor();
+    await checkScreen(page, "dialogo-" + theme, false);
+    await page.keyboard.press("Escape");
   }
-  await page.getByRole("button", { name: "Rebanho", exact: true }).click();
-  await page.getByRole("link", { name: "Abrir caderno de campo" }).waitFor();
-  await checkScreen(page, "dialogo", false);
-  await page.keyboard.press("Escape");
+  // A escolha é local, permanece sem rede e deve acompanhar o sistema só no automático.
+  const other = await context.newPage();
+  await other.goto(manifestId);
+  await checkTheme(other, "dark");
+  await context.setOffline(true);
+  await page.reload();
+  await checkTheme(page, "dark");
+  await page.emulateMedia({ colorScheme: "light" });
+  await checkTheme(page, "dark");
+  await chooseTheme(page, "Automático");
+  await checkTheme(page, "light");
+  await page.emulateMedia({ colorScheme: "dark" });
+  await checkTheme(page, "dark");
+  await page.reload();
+  await checkTheme(page, "dark");
+  await page.emulateMedia({ colorScheme: "light" });
+  await checkTheme(page, "light");
+  await other.emulateMedia({ colorScheme: "dark" });
+  await checkTheme(other, "dark");
+  await chooseTheme(page, "Tema claro");
+  await checkTheme(other, "light");
+  await other.close();
+  await context.setOffline(false);
+  console.log(
+    "Claro padrão, escuro persistente, automático, troca entre abas e recarga offline OK.",
+  );
   assert.deepEqual((await cdp.send("Page.getAppManifest")).errors, []);
   assert.deepEqual(
     (await cdp.send("Page.getInstallabilityErrors")).installabilityErrors,
@@ -65,6 +127,8 @@ try {
   const manifest = await (
     await page.request.get(manifestId + "manifest.webmanifest")
   ).json();
+  assert.equal(manifest.name, "AGROPECUÁRIA VALE DAS ARARAS");
+  assert.equal(manifest.short_name, "Vale das Araras");
   assert.equal(manifest.theme_color, "#121411");
   assert.equal(manifest.background_color, "#F4F0E7");
   assert.equal(manifest.display, "standalone");
@@ -122,10 +186,21 @@ try {
   } finally {
     await cdp.send("PWA.uninstall", { manifestId });
   }
+  await chooseTheme(page, "Tema escuro");
   await page.goto(manifestId + "icon-512.png");
   if (process.env.VDA_SCREENSHOTS === "1")
     await page.locator("img").screenshot({ path: folder + "/icone.png" });
   assert.deepEqual(errors, []);
+  // O mesmo perfil deve recuperar o tema até após encerrar o processo do navegador.
+  await context.close();
+  context = await launch();
+  const reopened = context.pages()[0];
+  reopened.setDefaultTimeout(10000);
+  await reopened.emulateMedia({ colorScheme: "light" });
+  await reopened.goto(manifestId);
+  await reopened.getByText("Dados de demonstração").waitFor();
+  await checkTheme(reopened, "dark");
+  console.log("Tema escuro mantido após fechar e reabrir o Chromium.");
 } finally {
   await context.close();
   await site.close();

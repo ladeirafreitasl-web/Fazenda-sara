@@ -5,7 +5,6 @@ import {
   SlidersHorizontal,
   CloudUpload,
 } from "lucide-react";
-import { Cattle } from "../../components/Cattle";
 import { options, sexName, type Animal } from "./herd";
 import { canStore, type Scope } from "../../domain/field";
 import type { Payload } from "../../data/local/vault";
@@ -160,13 +159,8 @@ export function HerdList({
         {filtered.slice(0, limit).map((a) => (
           <button className="herd-row" key={a.id} onClick={() => select(a.id)}>
             <span className="row-id">
-              <i>
-                <Cattle />
-              </i>
-              <span>
-                <b>{a.label}</b>
-                <small>{a.record?.breed ?? "Raça não informada"}</small>
-              </span>
+              <b>{a.label}</b>
+              <small>{a.record?.breed ?? "Raça não informada"}</small>
             </span>
             <span>
               {a.record?.category ?? "Sem categoria"}

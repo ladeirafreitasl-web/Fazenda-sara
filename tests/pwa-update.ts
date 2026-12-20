@@ -87,9 +87,13 @@ export async function updateOfflineClient(old: Page) {
     return resources.flat().map((r) => new URL(r.url).pathname);
   });
   assert(paths.includes("/icon-maskable-512.png"));
+  assert(paths.includes("/matriz-e-cria.webp"));
   assert(
     !paths.some(
-      (p) => p.startsWith("/api/") || p.endsWith(".webp") || p === "/campo.svg",
+      (p) =>
+        p.startsWith("/api/") ||
+        (p.endsWith(".webp") && p !== "/matriz-e-cria.webp") ||
+        p === "/campo.svg",
     ),
   );
   return next;
