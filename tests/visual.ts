@@ -65,6 +65,19 @@ try {
       await page.setViewportSize({ width, height });
       await page.locator(".welcome h2").click();
       await checkScreen(page, "dashboard-" + label + "-" + theme);
+      const checkNavigation = async () => {
+        const nav = page.locator(".navigation:visible");
+        const settings = nav.getByRole("button", { name: "Configurações" });
+        if (height < 768) await settings.scrollIntoViewIfNeeded();
+        assert(
+          await settings.evaluate((item) => {
+            const control = item.getBoundingClientRect();
+            const panel = item.closest("nav")!.getBoundingClientRect();
+            return control.top >= panel.top && control.bottom <= panel.bottom;
+          }),
+          "Configurações deve ficar visível acima do atalho de campo em " + label,
+        );
+      };
       if (width < 1024) {
         await page.getByLabel("Abrir menu").click();
         await page.getByLabel("Fechar menu").waitFor();
@@ -74,6 +87,7 @@ try {
         const bounds = await shortcut.boundingBox();
         assert(bounds && bounds.y >= 0 && bounds.y + bounds.height <= height);
         await checkScreen(page, "menu-" + label + "-" + theme, false);
+        await checkNavigation();
         if (width === 390) {
           await page
             .getByRole("dialog", { name: "Menu" })
@@ -84,6 +98,7 @@ try {
         }
         await page.keyboard.press("Escape");
       } else {
+        await checkNavigation();
         await page.getByLabel("Recolher menu").click();
         await page.getByLabel("Expandir menu").click();
       }

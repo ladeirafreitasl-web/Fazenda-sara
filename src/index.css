@@ -554,7 +554,7 @@
     display: none;
   }
   .nav-link {
-    min-height: clamp(46px, 5.5vh, 56px);
+    min-height: clamp(44px, 5dvh, 56px);
     font-size: 16px;
   }
   .brand-row {
@@ -586,22 +586,23 @@
     min-height: 54px;
   }
 }
-@media (height <= 840px) {
+/* Priorizar a altura de toque e o acesso às configurações acima do atalho fixo. */
+@media (height < 1000px) {
   .brand-row {
-    padding-block: 16px;
+    padding-block: clamp(9px, 10dvh - 68px, 23px);
   }
   .nav-heading {
-    padding-block: 15px 6px;
+    padding-block: clamp(10px, 10dvh - 67px, 21px) 4px;
   }
   .nav-divider {
-    margin-block: 10px;
+    margin-block: clamp(6px, 8dvh - 55px, 14px);
   }
   .navigation {
-    padding-block: 12px;
+    padding-block: clamp(6px, 10dvh - 71px, 18px);
   }
   .field-shortcut {
-    min-height: 54px;
-    margin-block: 8px 12px;
+    min-height: clamp(50px, 10dvh - 27px, 62px);
+    margin-block: 7px 10px;
   }
 }
 @media (width<370px) {
