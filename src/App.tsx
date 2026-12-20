@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { COMPANY_NAME, Relief } from "@/components/Identity";
 import * as Dialog from "@radix-ui/react-dialog";
 import {
   ArrowUpRight,
@@ -65,7 +66,7 @@ export function App() {
             <img
               className="header-mark lg:hidden"
               src="/marca.svg"
-              alt="Vale das Araras"
+              alt={COMPANY_NAME}
               width="42"
               height="42"
             />
@@ -98,6 +99,7 @@ export function App() {
           <Dialog.Overlay className="scrim" />
           <Dialog.Content className="module-dialog">
             <div className="module-masthead">
+              <Relief />
               {selected && <selected.icon size={28} aria-hidden="true" />}
               <Dialog.Title>{selected?.name}</Dialog.Title>
             </div>

@@ -26,7 +26,7 @@ export default defineConfig({
     tailwind(),
     VitePWA({
       manifest: {
-        name: "VALE DAS ARARAS",
+        name: "AGROPECUÁRIA VALE DAS ARARAS",
         short_name: "Vale das Araras",
         lang: "pt-BR",
         start_url: "/",

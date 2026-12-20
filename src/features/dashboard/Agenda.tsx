@@ -64,7 +64,7 @@ export function Agenda({ done, onToggle }: AgendaProps) {
                 />
                 <Check size={14} />
               </span>
-              <time>{t.time}</time>
+              <time dateTime={t.time}>{t.time}</time>
               <span className="task-title">{t.title}</span>
               <AreaTag area={t.area} />
             </label>
@@ -97,13 +97,16 @@ export function RecentActivity({ done }: Pick<AgendaProps, "done">) {
         </span>
       </div>
       {recent.length ? (
-        <ol>
+        <ol aria-live="polite">
           {recent.map(
             (task) =>
               task && (
                 <li key={task.id}>
-                  <CircleCheck size={18} />
-                  <span>Conclusão de tarefa · {task.title}</span>
+                  <CircleCheck size={21} aria-hidden="true" />
+                  <span className="activity-event">
+                    <span>Conclusão de tarefa</span>
+                    <strong>{task.title}</strong>
+                  </span>
                   <AreaTag area={task.area} />
                 </li>
               ),

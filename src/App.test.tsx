@@ -12,11 +12,17 @@ afterEach(cleanup);
 it("identifica a demonstração e troca a unidade do gráfico", () => {
   render(<App />);
   screen.getByText("Dados de demonstração");
-  screen.getByText("216");
+  const chart = within(
+    screen.getByRole("region", { name: "Rebanho por fase" }),
+  );
+  expect(chart.getByText("216").closest("strong")).toBeTruthy();
+  expect(chart.getByText("45%").closest("strong")).toBeNull();
   fireEvent.change(screen.getByRole("combobox"), {
     target: { value: "Percentual" },
   });
-  for (const value of ["45%", "35%", "20%"]) screen.getByText(value);
+  for (const value of ["45%", "35%", "20%"])
+    expect(chart.getByText(value).closest("strong")).toBeTruthy();
+  chart.getByText("216 cab.");
 });
 it("filtra tarefas e reinicia a demonstração ao remontar", () => {
   const { unmount } = render(<App />);
@@ -24,7 +30,9 @@ it("filtra tarefas e reinicia a demonstração ao remontar", () => {
   screen.getByText("3");
   fireEvent.click(screen.getByText("Só pendentes"));
   expect(screen.getAllByRole("checkbox")).toHaveLength(3);
-  expect(screen.queryByText("Pesagem do lote 04")).toBeNull();
+  expect(
+    screen.queryByRole("checkbox", { name: /Pesagem do lote 04/ }),
+  ).toBeNull();
   unmount();
   render(<App />);
   expect(screen.getAllByRole("checkbox", { checked: false })).toHaveLength(4);
@@ -41,8 +49,12 @@ it("mantém o horário, a tarefa e a categoria acessíveis na agenda", () => {
     pressed: false,
   });
   fireEvent.click(pending);
-  expect(screen.queryByText("Rotação de pastagem")).toBeNull();
-  screen.getByText("Conclusão de tarefa · Rotação de pastagem");
+  expect(
+    screen.queryByRole("checkbox", { name: /Rotação de pastagem/ }),
+  ).toBeNull();
+  within(screen.getByRole("region", { name: "Atividades recentes" })).getByText(
+    "Rotação de pastagem",
+  );
   fireEvent.click(
     screen.getByRole("button", { name: "Ver todas", pressed: true }),
   );
@@ -64,7 +76,7 @@ it("separa a demonstração da entrada no caderno de campo", () => {
 
 it("mantém a identidade e o acesso a todos os módulos ao recolher o menu", () => {
   render(<App />);
-  screen.getByRole("heading", { name: "Vale das Araras" });
+  screen.getByRole("heading", { name: "Agropecuária Vale das Araras" });
   const toggle = screen.getByRole("button", { name: "Recolher menu" });
   fireEvent.click(toggle);
   expect(toggle.getAttribute("aria-expanded")).toBe("false");
@@ -98,7 +110,7 @@ it("identifica a página atual e mantém a navegação pelo menu móvel", () => 
   const trigger = screen.getByRole("button", { name: "Abrir menu" });
   fireEvent.click(trigger);
   const menu = within(screen.getByRole("dialog", { name: "Menu" }));
-  menu.getByRole("link", { name: "Vale das Araras" });
+  menu.getByRole("link", { name: "Agropecuária Vale das Araras" });
   expect(
     menu.getByRole("link", { name: "Caderno de campo" }).getAttribute("href"),
   ).toBe("/campo");
@@ -123,12 +135,13 @@ it("mostra somente as conclusões da sessão na ordem mais recente", () => {
   const [first, second] = screen.getAllByRole("checkbox");
   fireEvent.click(second);
   fireEvent.click(first);
-  expect(
-    screen.getAllByText(/^Conclusão de tarefa/).map((el) => el.textContent),
-  ).toEqual([
-    "Conclusão de tarefa · Pesagem do lote 04",
-    "Conclusão de tarefa · Rotação de pastagem",
-  ]);
+  const history = within(
+    screen.getByRole("region", { name: "Atividades recentes" }),
+  );
+  const items = history.getAllByRole("listitem");
+  expect(items).toHaveLength(2);
+  within(items[0]).getByText("Pesagem do lote 04");
+  within(items[1]).getByText("Rotação de pastagem");
   fireEvent.click(first);
   expect(screen.getAllByText(/^Conclusão de tarefa/)).toHaveLength(1);
   unmount();

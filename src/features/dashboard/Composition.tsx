@@ -3,13 +3,14 @@ import { ChevronDown } from "lucide-react";
 import { phases, total } from "./demo";
 
 // A régua de cada fase usa como referência o total do rebanho.
-const segments = phases.map((phase) => ({
-  ...phase,
-  share: (phase.count / total) * 100,
-}));
+const segments = phases.map(({ name, count }) => {
+  const share = (count / total) * 100;
+  return { name, count, share, percent: Math.round(share) + "%" };
+});
 
 export function Composition() {
   const [unit, setUnit] = useState("Cabeças");
+  const byHead = unit === "Cabeças";
   return (
     <section className="composition" aria-labelledby="phase-heading">
       <div className="panel-header">
@@ -30,9 +31,10 @@ export function Composition() {
         {segments.map((p) => (
           <li key={p.name}>
             <span className="phase-name">{p.name}</span>
-            <strong>
-              {unit === "Cabeças" ? p.count : Math.round(p.share) + "%"}
-            </strong>
+            <span className="phase-values">
+              <small>{byHead ? p.percent : p.count + " cab."}</small>
+              <strong>{byHead ? p.count : p.percent}</strong>
+            </span>
             <span className="key-track" aria-hidden="true">
               <span style={{ width: p.share + "%" }} />
             </span>

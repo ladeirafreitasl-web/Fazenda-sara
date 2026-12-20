@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Relief } from "@/components/Identity";
+import { CompanyName, Relief } from "@/components/Identity";
 import { tasks, total, lots } from "./demo";
 import { Composition } from "./Composition";
 import { Agenda, RecentActivity } from "./Agenda";
@@ -11,12 +11,9 @@ function Welcome() {
     date.toLocaleDateString("pt-BR", options);
   return (
     <section className="welcome" aria-label="Boas-vindas">
-      <div>
-        <p className="eyebrow">Boas-vindas ao</p>
-        <h2>
-          Vale <em>das</em> Araras
-        </h2>
-      </div>
+      <h2>
+        <CompanyName />
+      </h2>
       <time className="welcome-date" aria-label={format({ dateStyle: "full" })}>
         <b>{format({ day: "2-digit" })}</b>
         <span>{format({ weekday: "long" })}</span>

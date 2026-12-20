@@ -1,6 +1,10 @@
-# VALE DAS ARARAS
+# AGROPECUÁRIA VALE DAS ARARAS
 
-Gestão de pecuária de corte em ciclo completo. O painel da Vale das Araras roda em modo de demonstração local, sem autenticação. Todos os números e tarefas são exemplos sintéticos. A lista de atividades recentes mostra as tarefas concluídas na sessão, da mais recente à mais antiga. Desmarcar uma tarefa também a remove dessa lista. As alterações ficam em memória. Atualizar a página reinicia a demonstração. O atalho Caderno de campo e os menus Rebanho, Manejo e Administração oferecem acesso à área operacional. Os demais descrevem recursos planejados.
+Gestão de pecuária de corte em ciclo completo. O painel da Agropecuária Vale das Araras roda em modo de demonstração local, sem autenticação. Todos os números e tarefas são exemplos sintéticos. A lista de atividades recentes mostra as tarefas concluídas na sessão, da mais recente à mais antiga. Desmarcar uma tarefa também a remove dessa lista. As alterações ficam em memória. Atualizar a página reinicia a demonstração. O atalho Caderno de campo e os menus Rebanho, Manejo e Administração oferecem acesso à área operacional. Os demais descrevem recursos planejados.
+
+## Etapa 08.3 · Identidade institucional
+
+[Galeria atual e verificações de uso em campo](docs/etapa-08.3.md). O painel, o menu e o caderno de campo usam a assinatura Agropecuária Vale das Araras. O nome curto fica reservado ao espaço reduzido do lançador da PWA.
 
 ## Etapa 08.2 · Painel e caderno de campo
 
@@ -50,7 +54,7 @@ SPA em React e TypeScript estrito, empacotada com Vite. O domínio do painel man
 | public/ | Marca, favicon e ícones de instalação |
 | vite.config.ts | Alias @, React, Tailwind e PWA |
 
-O símbolo do Vale das Araras é o pinheiro geométrico dentro do anel segmentado de `public/marca.svg`. A navegação em carvão, as ações em verde musgo e as superfícies claras seguem os tokens de `src/index.css`. As fontes Source Serif 4 e DM Sans são servidas localmente via Fontsource.
+O símbolo da Agropecuária Vale das Araras é o pinheiro geométrico dentro do anel segmentado de `public/marca.svg`. A navegação em carvão, as ações em verde musgo e as superfícies claras seguem os tokens de `src/index.css`. As fontes Source Serif 4 e DM Sans são servidas localmente via Fontsource.
 
 Use `npm run icons` para gerar a variante de fundo escuro, o favicon e os PNGs a partir da matriz vetorial. Confira o tema em `index.html` e `vite.config.ts` e rode `npm run test:visual` após o build. O ensaio usa Chromium local em perfil temporário.
 

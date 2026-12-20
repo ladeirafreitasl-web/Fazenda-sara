@@ -18,7 +18,7 @@ import type { LucideProps } from "lucide-react";
 import type { ComponentType } from "react";
 import * as Dialog from "@radix-ui/react-dialog";
 import { Pasture } from "./FarmIcons";
-import { Brand, Relief } from "./Identity";
+import { Brand, COMPANY_NAME, Relief } from "./Identity";
 import { Cattle } from "./Cattle";
 
 export interface Module {
@@ -103,10 +103,11 @@ export function Navigation({ onOpen, onHome, collapsed }: NavigationProps) {
         <a
           href="#painel"
           onClick={onHome}
-          aria-label="Vale das Araras"
+          aria-label={COMPANY_NAME}
+          title={collapsed ? COMPANY_NAME : undefined}
           className="brand-link"
         >
-          <Brand compact={collapsed} subtitle="Pecuária de corte" />
+          <Brand compact={collapsed} />
         </a>
         {onHome && (
           <Dialog.Close aria-label="Fechar menu" className="icon-button">

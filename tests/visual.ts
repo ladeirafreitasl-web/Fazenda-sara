@@ -46,6 +46,11 @@ try {
     if (width < 1024) {
       await page.getByLabel("Abrir menu").click();
       await page.getByLabel("Fechar menu").waitFor();
+      const shortcut = page.getByRole("dialog").getByRole("link", {
+        name: "Caderno de campo",
+      });
+      const bounds = await shortcut.boundingBox();
+      assert(bounds && bounds.y >= 0 && bounds.y + bounds.height <= height);
       await checkScreen(page, "menu-" + label, false);
       await page.keyboard.press("Escape");
     } else {
@@ -65,6 +70,8 @@ try {
   const manifest = await (
     await page.request.get(manifestId + "manifest.webmanifest")
   ).json();
+  assert.equal(manifest.name, "AGROPECUÁRIA VALE DAS ARARAS");
+  assert.equal(manifest.short_name, "Vale das Araras");
   assert.equal(manifest.theme_color, "#121411");
   assert.equal(manifest.background_color, "#F4F0E7");
   assert.equal(manifest.display, "standalone");

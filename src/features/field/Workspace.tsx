@@ -280,7 +280,11 @@ export function Workspace({
     <div className="field-ui">
       <header>
         <div className="topline">
-          <Brand subtitle={title} />
+          <Brand />
+          <span className="current-farm">
+            <LandPlot aria-hidden="true" />
+            {title}
+          </span>
           <div className="tools">
             <button
               className="sync-state"

@@ -14,10 +14,26 @@
   justify-content: space-between;
   gap: 12px;
 }
-.welcome h2 {
-  font: 510 clamp(46px, 5.8cqw, 76px)/1.06 var(--font-serif);
-  letter-spacing: -0.054em;
-  margin-top: 7px;
+.welcome .brand-line {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  color: var(--color-primary);
+  font-size: clamp(12px, 1.2cqw, 16px);
+  letter-spacing: 0.24em;
+}
+.welcome .brand-line::before {
+  content: "";
+  width: 32px;
+  height: 2px;
+  background: var(--color-accent);
+}
+.welcome .brand-name {
+  font-size: clamp(46px, 5.8cqw, 76px);
+  line-height: 1.05;
+  font-weight: 510;
+  letter-spacing: -0.049em;
+  margin: 6px 0 0 -0.028em;
 }
 .welcome h2 em {
   font-weight: 440;
@@ -59,7 +75,7 @@
   isolation: isolate;
   overflow: hidden;
   display: grid;
-  grid-template-columns: 28% 24% 1fr;
+  grid-template-columns: 27% 25% 1fr;
   padding: clamp(26px, 3.2cqw, 40px) clamp(24px, 4cqw, 58px);
   align-items: center;
   min-height: clamp(216px, 23cqw, 310px);
@@ -69,22 +85,22 @@
 }
 .herd-summary .relief {
   color: var(--color-selection);
-  top: 30%;
-  height: 96%;
-  opacity: 0.24;
+  top: 29%;
+  height: 95%;
+  opacity: 0.19;
   mask-image: linear-gradient(105deg, transparent 20%, black 70%);
   z-index: -2;
 }
 .herd-print {
   position: absolute;
   z-index: -1;
-  right: -2%;
-  width: 55%;
-  top: 9%;
-  bottom: 6%;
+  right: 2.6%;
+  width: 46%;
+  top: 10%;
+  bottom: 8%;
   background: url(/matriz-e-cria.webp) center/contain no-repeat;
   mix-blend-mode: screen;
-  opacity: 0.92;
+  opacity: 0.9;
 }
 .herd-summary::before {
   content: "";
@@ -96,7 +112,7 @@
   translate: 0 -50%;
   border: 1px solid var(--color-selection);
   border-radius: 50%;
-  opacity: 0.17;
+  opacity: 0.16;
   mask-image: linear-gradient(
     black 48.8%,
     transparent 48.8% 51.2%,
@@ -135,7 +151,7 @@
 }
 .herd-details h2 {
   font-size: clamp(14px, 1.45cqw, 17px);
-  font-weight: 510;
+  font-weight: 570;
 }
 .herd-details p {
   font-size: clamp(30px, 3.7cqw, 46px);
@@ -208,7 +224,7 @@
   display: grid;
   grid-template-rows: repeat(3, 1fr);
   flex: 1;
-  margin-top: 6px;
+  margin-top: 12px;
 }
 .chart-key li {
   display: grid;
@@ -219,17 +235,30 @@
   min-height: 72px;
 }
 .phase-name {
-  font-size: 15px;
-  font-weight: 600;
-}
-.chart-key strong {
+  font-size: 16px;
   font-weight: 630;
-  font-size: 22px;
+}
+.phase-values {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
   font-variant-numeric: tabular-nums;
-  letter-spacing: -0.04em;
+}
+.phase-values small {
+  font-size: 14px;
+  font-weight: 550;
+  color: var(--color-muted-foreground);
+}
+.phase-values strong {
+  font-weight: 630;
+  min-width: 3.3ch;
+  text-align: right;
+  font-size: 24px;
+  line-height: 1.2;
+  letter-spacing: -0.035em;
 }
 .key-track {
-  height: 18px;
+  height: 16px;
   grid-column: 1/-1;
   background: var(--color-border);
   mask-image: var(--ruler);
@@ -276,14 +305,14 @@
 }
 .task-list label {
   display: grid;
-  grid-template-columns: 48px 22px 1fr auto;
+  grid-template-columns: 50px 24px 1fr auto;
   position: relative;
   gap: 15px;
   align-items: center;
-  min-height: clamp(63px, 13cqw, 76px);
-  font-size: 15px;
+  min-height: clamp(72px, 13cqw, 82px);
+  font-size: 16px;
   font-weight: 580;
-  padding-block: 12px;
+  padding-block: 14px;
   line-height: 1.35;
 }
 .task-list time {
@@ -303,15 +332,15 @@
 .task-check::after {
   content: "";
   width: 1px;
-  height: calc(50% - 3px);
+  height: calc(50% - 6px);
   position: absolute;
   background: var(--color-input);
 }
 .task-check::before {
-  top: -13px;
+  top: -15px;
 }
 .task-check::after {
-  bottom: -13px;
+  bottom: -15px;
 }
 .task-list li:first-child .task-check::before,
 .task-list li:last-child .task-check::after {
@@ -319,8 +348,8 @@
 }
 .task-check input {
   display: block;
-  width: 22px;
-  height: 22px;
+  width: 24px;
+  height: 24px;
   border: 1.5px solid var(--color-secondary);
   border-radius: 50%;
   appearance: none;
@@ -354,7 +383,7 @@
   align-items: center;
   justify-self: end;
   gap: 6px;
-  font-size: 12px;
+  font-size: 12.5px;
   font-weight: 620;
   color: var(--color-primary);
   background: color-mix(in srgb, var(--color-secondary) 17%, var(--color-card));
@@ -414,8 +443,25 @@
   align-items: center;
   grid-template-columns: auto 1fr auto;
   gap: 12px;
-  padding: 10px 0;
+  padding: 14px 0;
   font-size: 15px;
+}
+.activity li:first-child {
+  padding-top: 0;
+}
+.activity li:last-child {
+  padding-bottom: 0;
+}
+.activity-event {
+  display: grid;
+  gap: 2px;
+}
+.activity-event span {
+  color: var(--color-muted-foreground);
+  font-size: 13px;
+}
+.activity-event strong {
+  font-weight: 630;
 }
 .activity li + li {
   border-top: 1px solid var(--color-border);
@@ -435,7 +481,8 @@
     gap: 26px;
   }
   .herd-print {
-    width: 53%;
+    right: 2%;
+    width: 46%;
   }
   .herd-details {
     padding-left: 21px;
@@ -443,9 +490,9 @@
 }
 @container panel (width < 490px) {
   .task-list label {
-    font-size: 14px;
-    grid-template-columns: 45px 22px 1fr;
-    gap: 6px 12px;
+    font-size: 15px;
+    grid-template-columns: 47px 24px 1fr;
+    gap: 5px 12px;
   }
   .task-check,
   .task-list time {
@@ -504,26 +551,26 @@
     grid-area: 1/1;
   }
   .herd-total h2 {
-    font-size: 10.5px;
-    letter-spacing: 0.11em;
+    font-size: 11px;
+    letter-spacing: 0.1em;
     text-wrap: balance;
   }
   .herd-total strong {
-    font-size: clamp(58px, 14cqw, 76px);
+    font-size: clamp(61px, 18cqw, 78px);
   }
   .herd-total p {
     font-size: 14px;
   }
   .herd-print {
-    width: 63%;
-    height: 56%;
-    top: 4%;
-    right: -4%;
+    width: 56%;
+    height: 51%;
+    top: 5%;
+    right: 3%;
   }
   .herd-summary::before {
     width: min(51%, 236px);
     top: 30%;
-    right: calc(27.5% - min(25.5%, 118px));
+    right: calc(31% - min(25.5%, 118px));
     mask-image: linear-gradient(
       black 46%,
       transparent 46% 49%,
@@ -561,8 +608,8 @@
     padding-block: 0;
   }
   .chart-key li {
-    min-height: 65px;
-    gap: 4px;
+    min-height: 70px;
+    gap: 7px;
   }
   .key-track {
     height: 14px;
@@ -577,16 +624,15 @@
     align-items: center;
   }
   .activity li {
-    font-size: 14px;
     gap: 6px 10px;
-    grid-template-columns: 20px 1fr;
+    grid-template-columns: 22px 1fr;
   }
   .activity .area {
     grid-column: 2;
     justify-self: start;
   }
-  .welcome h2 {
-    font-size: clamp(36px, 10cqw, 46px);
+  .welcome .brand-name {
+    font-size: clamp(37px, 11.8cqw, 46px);
   }
   .welcome-date {
     grid-template-columns: 1fr;

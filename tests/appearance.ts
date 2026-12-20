@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { mkdirSync } from "node:fs";
 import type { Page } from "playwright-core";
 
-export const folder = "docs/capturas-08.2";
+export const folder = "docs/capturas-08.3";
 
 // Cores efetivamente renderizadas em fundos sólidos. Inclui color-mix e variáveis CSS.
 export async function checkScreen(page: Page, name: string, fullPage = true) {

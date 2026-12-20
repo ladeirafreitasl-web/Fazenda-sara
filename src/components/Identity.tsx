@@ -1,24 +1,22 @@
-import type { ReactNode } from "react";
+export const COMPANY_NAME = "Agropecuária Vale das Araras";
 
-// A marca oficial permanece separada das linhas de relevo usadas nas superfícies.
-export function Brand({
-  compact = false,
-  subtitle,
-}: {
-  compact?: boolean;
-  subtitle?: ReactNode;
-}) {
+export function CompanyName() {
+  return (
+    <span className="brand-type">
+      <span className="brand-line">Agropecuária</span>{" "}
+      <span className="brand-name">
+        Vale <em>das</em> Araras
+      </span>
+    </span>
+  );
+}
+
+// O símbolo oficial e as curvas de relevo são elementos independentes.
+export function Brand({ compact = false }: { compact?: boolean }) {
   return (
     <span className="brand">
       <img src="/marca-escura.svg" width="52" height="52" alt="" />
-      {!compact && (
-        <span className="brand-type">
-          <span className="brand-name">
-            Vale <em>das</em> Araras
-          </span>
-          {subtitle && <small>{subtitle}</small>}
-        </span>
-      )}
+      {!compact && <CompanyName />}
     </span>
   );
 }

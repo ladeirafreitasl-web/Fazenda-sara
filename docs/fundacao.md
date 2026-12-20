@@ -1,4 +1,4 @@
-# Fundação local do Vale das Araras
+# Fundação local da Agropecuária Vale das Araras
 
 > Este guia registra a etapa 3. Veja a [etapa 08](etapa-08.md) para as três migrações adicionais, novos limites e permissões da réplica, telas operacionais, validação com os serviços locais e capturas.
 
