@@ -2,6 +2,10 @@
 
 Gestão de pecuária de corte em ciclo completo. O painel da Agropecuária Vale das Araras roda em modo de demonstração local, sem autenticação. Todos os números e tarefas são exemplos sintéticos. A lista de atividades recentes mostra as tarefas concluídas na sessão, da mais recente à mais antiga. Desmarcar uma tarefa também a remove dessa lista. As alterações ficam em memória. Atualizar a página reinicia a demonstração. Os menus Rebanho, Manejo e Administração oferecem acesso à área operacional. Os demais descrevem recursos planejados.
 
+## Etapa 08.3 · Distribuição do rebanho
+
+No painel, use **Rebanho por fase → Simular distribuição** para digitar quantidades ou ajustá-las com os botões de mais e menos. **Restaurar** recupera os valores iniciais. O caderno de campo usa a mesma visualização somente para leitura dos animais ativos confirmados. Consulte a [galeria e as regras de cálculo](docs/etapa-08.3-painel.md).
+
 ## Etapa 08.2 · Aparência e temas
 
 Em **Configurações → Aparência**, escolha **Tema claro** (padrão), **Tema escuro** ou **Automático**. A preferência vale para o painel e o caderno, inclusive offline, e fica salva no navegador separadamente das tarefas de demonstração. Consulte a [galeria de temas e o roteiro de validação](docs/etapa-08.2-temas.md).

@@ -13,10 +13,17 @@ import {
   RefreshCw,
   Scale,
 } from "lucide-react";
+import { herdDistribution } from "@/lib/herdDistribution";
+import { HerdDistribution } from "@/components/HerdDistribution";
 import { Brand } from "../../components/Identity";
 import { Administration, RanchGate, Reports } from "@/components/FarmIcons";
 import { Cattle } from "../../components/Cattle";
-import { canStore, type Session, type Snapshot } from "../../domain/field";
+import {
+  canStore,
+  phases,
+  type Session,
+  type Snapshot,
+} from "../../domain/field";
 import type { Payload, Vault } from "../../data/local/vault";
 import {
   canIdentify,
@@ -67,6 +74,9 @@ const reason: Record<string, string> = {
 };
 function Overview({ base, showLots }: { base: Snapshot; showLots: boolean }) {
   const m = indicators(base);
+  // Mostrar fases vazias sem reclassificar os animais sem informação.
+  const phaseCounts = new Map<string, number>(phases.map((name) => [name, 0]));
+  for (const [name, count] of m.phases) phaseCounts.set(name, count);
   const values = [
     ["Total de fichas", m.total],
     ["Animais ativos", m.active],
@@ -109,7 +119,14 @@ function Overview({ base, showLots }: { base: Snapshot; showLots: boolean }) {
         ))}
       </div>
       <div className="two">
-        {bars("Fases produtivas", m.phases)}
+        <section className="sheet" aria-labelledby="field-phases">
+          <h2 id="field-phases">Fases produtivas</h2>
+          {m.active ? (
+            <HerdDistribution data={herdDistribution([...phaseCounts])} />
+          ) : (
+            <p>Sem animais ativos confirmados.</p>
+          )}
+        </section>
         {bars("Categorias", m.categories)}
       </div>
     </>

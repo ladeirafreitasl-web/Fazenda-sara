@@ -216,7 +216,12 @@
 .access .brand-name {
   font-size: 26px;
 }
-.sidebar-mobile .brand img,
+.sidebar-desktop .brand img {
+  width: clamp(60px, 4.6vw, 68px);
+}
+.sidebar-mobile .brand img {
+  width: 68px;
+}
 .access .brand img {
   width: 54px;
 }
@@ -230,12 +235,12 @@
 }
 
 .layout {
-  --rail: clamp(250px, 19vw, 286px);
+  --rail: clamp(268px, 19.8vw, 302px);
   padding-left: var(--rail);
   transition: padding-left 0.22s;
 }
 .layout[data-collapsed="true"] {
-  --rail: 82px;
+  --rail: 94px;
 }
 .header-inner {
   display: flex;
@@ -261,8 +266,8 @@
   letter-spacing: -0.015em;
 }
 .header-mark {
-  width: 39px;
   height: auto;
+  flex: none;
 }
 :root[data-theme="dark"] .header-mark,
 :root[data-theme="dark"] .loading-field img {
@@ -589,7 +594,7 @@
 /* Priorizar a altura de toque e o acesso às configurações acima do atalho fixo. */
 @media (height < 1000px) {
   .brand-row {
-    padding-block: clamp(9px, 10dvh - 68px, 23px);
+    padding-block: clamp(5px, 10dvh - 72px, 20px);
   }
   .nav-heading {
     padding-block: clamp(10px, 10dvh - 67px, 21px) 4px;
@@ -613,15 +618,14 @@
   .access .brand-name {
     font-size: 22px;
   }
-  .sidebar-mobile .brand img,
+  .sidebar-mobile .brand img {
+    width: 54px;
+  }
   .access .brand img {
     width: 44px;
   }
   .header-inner {
     gap: 5px;
-  }
-  .header-mark {
-    width: 35px;
   }
   .demo-badge {
     font-size: 11px;

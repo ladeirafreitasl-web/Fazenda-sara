@@ -1,56 +1,68 @@
 import { useState } from "react";
-import { ChevronDown } from "lucide-react";
-import { phases, total } from "./demo";
+import {
+  ChevronDown,
+  ChevronUp,
+  Minus,
+  Plus,
+  RotateCcw,
+  SlidersHorizontal,
+} from "lucide-react";
+import { HerdDistribution } from "@/components/HerdDistribution";
+import type { HerdDistributionData } from "@/lib/herdDistribution";
+import { phases } from "./demo";
 
-// Cada arco tem comprimento normalizado em 100. A legenda informa os valores exatos.
-const segments = phases.map(({ name, count }, i) => {
-  const start = phases.slice(0, i).reduce((sum, phase) => sum + phase.count, 0);
-  const share = (count / total) * 100;
-  return {
-    name,
-    count,
-    start: (start / total) * 100,
-    share,
-    percent: Math.round(share) + "%",
-  };
-});
-
-function PhaseChart() {
-  return (
-    <div className="phase-chart" aria-hidden="true">
-      <svg viewBox="0 0 260 135" fill="none">
-        {segments.map((p) => (
-          <path
-            key={p.name}
-            data-phase={p.name}
-            d="M18 130a112 112 0 0 1 224 0"
-            pathLength={100}
-            strokeWidth={29}
-            stroke="var(--phase)"
-            strokeDasharray={`${p.share - 0.95} 100`}
-            strokeDashoffset={-p.start - 0.475}
-          />
-        ))}
-        {Array.from({ length: 41 }, (_, i) => (
-          <path
-            key={i}
-            d={i % 5 ? "M39 130h4" : "M39 130h9"}
-            stroke="currentColor"
-            strokeWidth={1.3}
-            transform={`rotate(${i * 4.5} 130 130)`}
-          />
-        ))}
-      </svg>
-      <span>
-        Ciclo <em>completo</em>
-      </span>
-    </div>
-  );
+interface Props {
+  data: HerdDistributionData;
+  simulation: string[] | null;
+  onChange: (values: string[] | null) => void;
 }
 
-export function Composition() {
+// As edições pertencem apenas à demonstração, sem acesso à sessão ou à fila.
+export function Composition({ data, simulation, onChange }: Props) {
   const [unit, setUnit] = useState("Cabeças");
-  const byHead = unit === "Cabeças";
+  function restore() {
+    onChange(phases.map(([, count]) => String(count)));
+  }
+
+  function controls(index: number, name: string, count: number) {
+    if (!simulation) return null;
+    const values = simulation;
+    function update(value: string) {
+      if (!/^\d{0,6}$/.test(value)) return;
+      onChange(values.map((v, i) => (i === index ? value : v)));
+    }
+    return (
+      <div className="phase-counter">
+        <button
+          type="button"
+          aria-label={`Diminuir ${name}`}
+          disabled={!count}
+          onClick={() => update(String(count - 1))}
+        >
+          <Minus size={16} />
+        </button>
+        <input
+          type="text"
+          inputMode="numeric"
+          autoComplete="off"
+          aria-label={`Animais em ${name}`}
+          value={values[index]}
+          onFocus={(event) => event.currentTarget.select()}
+          onBlur={() => update(String(count))}
+          onChange={(event) => update(event.currentTarget.value)}
+        />
+        <button
+          type="button"
+          aria-label={`Aumentar ${name}`}
+          disabled={count >= 999999}
+          onClick={() => update(String(count + 1))}
+        >
+          <Plus size={16} />
+        </button>
+      </div>
+    );
+  }
+
   return (
     <section className="composition" aria-labelledby="phase-heading">
       <div className="panel-header">
@@ -67,18 +79,35 @@ export function Composition() {
           <ChevronDown size={15} />
         </label>
       </div>
-      <PhaseChart />
-      <ul className="chart-key">
-        {segments.map((p) => (
-          <li key={p.name} data-phase={p.name}>
-            <span className="phase-name">{p.name}</span>
-            <span className="phase-values">
-              <small>{byHead ? p.percent : p.count + " cab."}</small>
-              <strong>{byHead ? p.count : p.percent}</strong>
-            </span>
-          </li>
-        ))}
-      </ul>
+      <HerdDistribution
+        data={data}
+        byHead={unit === "Cabeças"}
+        renderCount={simulation ? controls : undefined}
+      />
+      <div className="simulation">
+        <button
+          type="button"
+          aria-expanded={!!simulation}
+          onClick={() => (simulation ? onChange(null) : restore())}
+        >
+          {simulation ? (
+            <ChevronUp size={17} />
+          ) : (
+            <SlidersHorizontal size={17} />
+          )}
+          {simulation ? "Encerrar" : "Simular distribuição"}
+        </button>
+        {simulation && (
+          <button type="button" onClick={restore}>
+            <RotateCcw size={16} /> Restaurar
+          </button>
+        )}
+      </div>
+      {simulation && (
+        <p className="simulation-note">
+          Simulação local. Encerrar restaura os valores iniciais.
+        </p>
+      )}
     </section>
   );
 }

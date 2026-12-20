@@ -182,6 +182,21 @@ try {
   await checkTheme(page, "light");
   await pending.waitFor();
   await checkScreen(page, "pendencias-claro");
+  // A demonstração no mesmo perfil não pode usar os registros ou gravar na fila.
+  await click("Indicadores");
+  await page.getByText("Fases produtivas").waitFor();
+  await page.getByText("Sem animais ativos confirmados.").first().waitFor();
+  assert.equal(await page.locator(".simulation, .phase-counter").count(), 0);
+  const demoPage = await ctx.newPage();
+  await demoPage.goto(new URL("/", url).href);
+  await demoPage.getByRole("button", { name: "Simular distribuição" }).click();
+  await demoPage.getByLabel("Animais em Recria").fill("240");
+  assert.equal(
+    await demoPage.locator(".chart-total strong").innerText(),
+    "552",
+  );
+  await demoPage.close();
+  await pending.waitFor();
   await page.reload();
   await checkTheme(page, "light");
   await fill("phrase", phrase);
@@ -202,6 +217,21 @@ try {
   await enter();
   assert.equal(animals.length, 1);
   assert.equal(weights.length, 1);
+  await click("Indicadores");
+  await page.locator(".chart-total strong").waitFor();
+  assert.equal(await page.locator(".chart-total strong").innerText(), "1");
+  assert.equal(await page.locator(".simulation, .phase-counter").count(), 0);
+  const unclassified = page.locator(
+    '.chart-key li[data-phase="Sem informação"]',
+  );
+  assert.equal(await unclassified.locator("strong").innerText(), "1");
+  assert.equal(await unclassified.locator("small").innerText(), "100%");
+  await checkScreen(page, "distribuicao-confirmada");
+  await chooseTheme(page, "Tema escuro");
+  for (const width of [390, 834]) {
+    await page.setViewportSize({ width, height: 900 });
+    await checkScreen(page, "distribuicao-confirmada-" + width);
+  }
   const cached = await page.evaluate(async () => {
     const names = await caches.keys();
     return (

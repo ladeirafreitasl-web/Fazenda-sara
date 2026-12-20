@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { mkdirSync } from "node:fs";
 import type { Page } from "playwright-core";
 
-export const folder = "docs/capturas-08.2-temas";
+export const folder = "docs/capturas-08.3-painel";
 
 export async function chooseTheme(
   page: Page,
@@ -44,6 +44,11 @@ export async function checkScreen(page: Page, name: string, fullPage = true) {
       .getContext("2d", { willReadFrequently: true })!;
     const pairs = new Map<string, number>();
     const issues: string[] = [];
+    for (const chart of document.querySelectorAll(".phase-chart svg")) {
+      const { width, height } = chart.getBoundingClientRect();
+      if (width < 140 || Math.abs(width - height) > 1)
+        issues.push("rosca fora de escala " + width + "×" + height);
+    }
     for (const el of document.querySelectorAll<HTMLElement>("body *")) {
       if (
         !el.offsetWidth ||

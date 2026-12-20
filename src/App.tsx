@@ -1,6 +1,6 @@
 import { AppearanceSettings } from "@/components/AppearanceSettings";
 import { useState } from "react";
-import { COMPANY_NAME, Relief } from "@/components/Identity";
+import { Relief } from "@/components/Identity";
 import * as Dialog from "@radix-ui/react-dialog";
 import {
   ArrowUpRight,
@@ -64,13 +64,6 @@ export function App() {
             >
               <PanelIcon size={20} />
             </button>
-            <img
-              className="header-mark lg:hidden"
-              src="/marca.svg"
-              alt={COMPANY_NAME}
-              width="42"
-              height="42"
-            />
             <span className="header-divider max-sm:hidden" />
             <h1 className="page-name max-sm:sr-only">Visão geral</h1>
             <span className="demo-badge">

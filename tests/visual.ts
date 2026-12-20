@@ -65,6 +65,30 @@ try {
       await page.setViewportSize({ width, height });
       await page.locator(".welcome h2").click();
       await checkScreen(page, "dashboard-" + label + "-" + theme);
+      const press = (name: string) =>
+        page.getByRole("button", { name, exact: true }).click();
+      await press("Simular distribuição");
+      const recria = page.getByLabel("Animais em Recria");
+      await recria.fill("240");
+      await recria.blur();
+      assert.equal(await page.locator(".herd-total strong").innerText(), "552");
+      assert.equal(
+        await page.locator(".chart-total strong").innerText(),
+        "552",
+      );
+      assert.deepEqual(await page.locator(".edit-percent").allTextContents(), [
+        "39,1%",
+        "43,5%",
+        "17,4%",
+      ]);
+      await checkScreen(page, "simulacao-" + label + "-" + theme);
+      await press("Diminuir Cria");
+      await press("Aumentar Engorda");
+      await press("Restaurar");
+      assert.equal(await recria.inputValue(), "168");
+      assert.equal(await page.locator(".herd-total strong").innerText(), "480");
+      await press("Encerrar");
+      await page.evaluate(() => scrollTo(0, 0));
       const checkNavigation = async () => {
         const nav = page.locator(".navigation:visible");
         const settings = nav.getByRole("button", { name: "Configurações" });
@@ -75,7 +99,8 @@ try {
             const panel = item.closest("nav")!.getBoundingClientRect();
             return control.top >= panel.top && control.bottom <= panel.bottom;
           }),
-          "Configurações deve ficar visível acima do atalho de campo em " + label,
+          "Configurações deve ficar visível acima do atalho de campo em " +
+            label,
         );
       };
       if (width < 1024) {
@@ -115,14 +140,19 @@ try {
   await context.setOffline(true);
   await page.reload();
   await checkTheme(page, "dark");
+  await page.getByRole("button", { name: "Simular distribuição" }).click();
+  await page.getByLabel("Animais em Cria").fill("0");
+  assert.equal(await page.locator(".chart-total strong").innerText(), "264");
   await page.emulateMedia({ colorScheme: "light" });
   await checkTheme(page, "dark");
   await chooseTheme(page, "Automático");
   await checkTheme(page, "light");
+  assert.equal(await page.locator(".chart-total strong").innerText(), "264");
   await page.emulateMedia({ colorScheme: "dark" });
   await checkTheme(page, "dark");
   await page.reload();
   await checkTheme(page, "dark");
+  assert.equal(await page.locator(".chart-total strong").innerText(), "480");
   await page.emulateMedia({ colorScheme: "light" });
   await checkTheme(page, "light");
   await other.emulateMedia({ colorScheme: "dark" });

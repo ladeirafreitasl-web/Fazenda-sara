@@ -1,10 +1,9 @@
 // Exemplos sintéticos. Não representam registros da propriedade.
 export const phases = [
-  { name: "Cria", count: 216, color: "var(--color-primary)" },
-  { name: "Recria", count: 168, color: "var(--color-foreground)" },
-  { name: "Engorda", count: 96, color: "var(--color-sand)" },
-];
-export const total = phases.reduce((sum, phase) => sum + phase.count, 0);
+  ["Cria", 216],
+  ["Recria", 168],
+  ["Engorda", 96],
+] as const;
 export const lots = 12;
 export const tasks = [
   { id: "weigh", title: "Pesagem do lote 04", area: "Manejo", time: "08:00" },

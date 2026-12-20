@@ -2,7 +2,8 @@ import { useEffect, useState } from "react";
 import { Cattle } from "@/components/Cattle";
 import { FieldBook, RanchGate } from "@/components/FarmIcons";
 import { CompanyName, Relief } from "@/components/Identity";
-import { tasks, total, lots } from "./demo";
+import { heads, herdDistribution } from "@/lib/herdDistribution";
+import { tasks, phases, lots } from "./demo";
 import { Composition } from "./Composition";
 import { Agenda, RecentActivity } from "./Agenda";
 import "./dashboard.css";
@@ -34,6 +35,13 @@ function Welcome({ date }: { date: Date }) {
   return (
     <section className="welcome" aria-label="Boas-vindas">
       <h2>
+        <img
+          className="header-mark"
+          src="/marca.svg"
+          width="80"
+          height="80"
+          alt=""
+        />
         <CompanyName />
       </h2>
       <time className="welcome-date" aria-label={format({ dateStyle: "full" })}>
@@ -45,19 +53,31 @@ function Welcome({ date }: { date: Date }) {
   );
 }
 
-function Indicators({ pending }: { pending: number }) {
+function Indicators({
+  pending,
+  total,
+  simulated,
+}: {
+  pending: number;
+  total: number;
+  simulated: boolean;
+}) {
   return (
     <section className="herd-summary" aria-label="Indicadores">
+      <Relief />
       <article className="herd-total">
-        <Relief />
         <h2>
-          <Cattle size={26} /> Total do rebanho
+          <Cattle size={26} />{" "}
+          {simulated ? "Total simulado" : "Total do rebanho"}
         </h2>
         <p>
-          <strong>{total}</strong> cabeças
+          <strong data-length={String(total).length}>
+            {heads.format(total)}
+          </strong>{" "}
+          {total === 1 ? "cabeça" : "cabeças"}
         </p>
-        <div className="herd-print" aria-hidden="true" />
       </article>
+      <div className="herd-print" aria-hidden="true" />
       <article className="metric">
         <span className="metric-icon">
           <RanchGate size={26} />
@@ -86,6 +106,13 @@ function Indicators({ pending }: { pending: number }) {
 
 export function Dashboard() {
   const now = useLocalMinute();
+  const [simulation, setSimulation] = useState<string[] | null>(null);
+  const distribution = herdDistribution(
+    phases.map(([name, count], i) => [
+      name,
+      simulation ? Number(simulation[i]) : count,
+    ]),
+  );
   const [done, setDone] = useState<string[]>([]);
   function toggleTask(id: string) {
     setDone((ids) =>
@@ -96,9 +123,17 @@ export function Dashboard() {
   return (
     <div className="dashboard">
       <Welcome date={now} />
-      <Indicators pending={tasks.length - done.length} />
+      <Indicators
+        total={distribution.total}
+        simulated={!!simulation}
+        pending={tasks.length - done.length}
+      />
       <div className="dashboard-panels">
-        <Composition />
+        <Composition
+          data={distribution}
+          simulation={simulation}
+          onChange={setSimulation}
+        />
         <Agenda now={now} done={done} onToggle={toggleTask} />
       </div>
       <RecentActivity done={done} />
