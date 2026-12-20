@@ -78,11 +78,18 @@ export async function checkScreen(page: Page, name: string, fullPage = true) {
       const inverse =
         mark.src.endsWith("/marca-escura.svg") ||
         style.content.includes("marca-escura.svg");
-      const ink = style
+      const ring = style
         .getPropertyValue(inverse ? "--brand-on-dark" : "--moss")
         .trim();
-      if (colors.contrast(colors.surfaceColor(mark), ink) < 3)
-        issues.push("contraste insuficiente no anel da marca");
+      const pine = style
+        .getPropertyValue(inverse ? "--pine-on-dark" : "--pine")
+        .trim();
+      const surface = colors.surfaceColor(mark);
+      if (
+        colors.contrast(surface, ring) < 3 ||
+        colors.contrast(surface, pine) < 3
+      )
+        issues.push("contraste insuficiente no anel ou no pinheiro");
     }
     // A cor de cada fase precisa se destacar tanto no cartão quanto na barra.
     for (const bar of document.querySelectorAll(".phase-track span")) {
@@ -92,6 +99,21 @@ export async function checkScreen(page: Page, name: string, fullPage = true) {
         const ratio = colors.contrast(colors.surfaceColor(surface), color);
         if (ratio < 3)
           issues.push("contraste da fase " + color + " " + ratio.toFixed(2));
+      }
+    }
+    // Evitar que duas fases voltem a parecer iguais, mesmo nos tons intermediários.
+    for (const key of document.querySelectorAll(".chart-key")) {
+      const fills = Array.from(
+        key.querySelectorAll(".phase-track span"),
+        (bar) => getComputedStyle(bar).backgroundColor,
+      );
+      for (let i = 0; i < fills.length; i++) {
+        for (const other of fills.slice(i + 1)) {
+          if (colors.contrast(fills[i], other) < 1.65)
+            issues.push(
+              "tons de fases muito próximos " + fills[i] + " e " + other,
+            );
+        }
       }
     }
     for (const chart of document.querySelectorAll(".phase-chart svg")) {

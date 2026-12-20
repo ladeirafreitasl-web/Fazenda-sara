@@ -62,10 +62,12 @@
   --action: var(--forest);
   --negative-action: var(--color-danger);
   --brand-on-dark: #566c46;
-  --plot-cria: var(--forest);
-  --plot-recria: var(--moss);
-  --plot-engorda: var(--olive);
-  --plot-track: var(--color-border);
+  --pine: #304727;
+  --pine-on-dark: #436f3a;
+  --plot-cria: #0c2818;
+  --plot-recria: #425f2c;
+  --plot-engorda: #748e71;
+  --plot-track: #eeece3;
   --field-surface: var(--color-card);
   --focus: var(--color-primary);
   --page-title: clamp(2.4rem, 4.6vw, 3.95rem);
@@ -110,9 +112,9 @@
   --action: #243b23;
   --negative-action: #973e32;
   /* As três fases mantêm contraste com o carvão da superfície e das barras. */
-  --plot-cria: #50704d;
-  --plot-recria: #6c815d;
-  --plot-engorda: #909780;
+  --plot-cria: #387649;
+  --plot-recria: #7d995e;
+  --plot-engorda: #b4cab0;
   --plot-track: var(--color-background);
   --shadow-card: 0 6px 18px -10px #070a0860;
   --shadow-action: inset 0 0 0 1px #ffffff25;

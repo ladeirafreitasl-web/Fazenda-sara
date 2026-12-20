@@ -12,9 +12,15 @@ const disk = (r) =>
       [626 - r, 629 - r, 2 * r, 2 * r].join(" ") +
       `" width="${2 * r}" height="${2 * r}"><circle cx="626" cy="629" r="${r}" fill="${paper}"/>`,
   );
-// Anel e pinheiro herdam um único preenchimento, em qualquer ordem dos traçados.
-const moss = tokens.match(/--brand-on-dark: (#[0-9a-f]{6});/i)[1];
-const onDark = source.replace(/<g fill="#[0-9a-f]{6}"/i, `<g fill="${moss}"`);
+// O pinheiro tem preenchimento próprio e herda os contornos da marca.
+const ring = tokens.match(/--brand-on-dark: (#[0-9a-f]{6});/i)[1];
+const pine = tokens.match(/--pine-on-dark: (#[0-9a-f]{6});/i)[1];
+const onDark = source
+  .replace(/<g fill="#[0-9a-f]{6}"/i, `<g fill="${ring}"`)
+  .replace(
+    /<g id="pinheiro" fill="#[0-9a-f]{6}"/i,
+    `<g id="pinheiro" fill="${pine}"`,
+  );
 await writeFile("public/marca-escura.svg", onDark);
 await writeFile("public/favicon.svg", disk(508));
 
