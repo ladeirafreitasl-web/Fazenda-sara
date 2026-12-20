@@ -1,66 +1,54 @@
 import { useState } from "react";
-import { CalendarDays, ClipboardCheck } from "lucide-react";
-import { RanchGate } from "@/components/FarmIcons";
-import { Cattle } from "@/components/Cattle";
-import { Card } from "@/components/ui/card";
+import { Relief } from "@/components/Identity";
 import { tasks, total, lots } from "./demo";
 import { Composition } from "./Composition";
 import { Agenda, RecentActivity } from "./Agenda";
 import "./dashboard.css";
 
 function Welcome() {
-  const date = new Date().toLocaleDateString("pt-BR", { dateStyle: "full" });
+  const date = new Date();
+  const format = (options: Intl.DateTimeFormatOptions) =>
+    date.toLocaleDateString("pt-BR", options);
   return (
     <section className="welcome" aria-label="Boas-vindas">
-      <p className="welcome-kicker">Boas-vindas ao</p>
-      <h2>Vale das Araras</h2>
-      <p className="welcome-date">
-        <CalendarDays size={18} />
-        {date[0].toUpperCase() + date.slice(1)}
-      </p>
+      <div>
+        <p className="eyebrow">Boas-vindas ao</p>
+        <h2>
+          Vale <em>das</em> Araras
+        </h2>
+      </div>
+      <time className="welcome-date" aria-label={format({ dateStyle: "full" })}>
+        <b>{format({ day: "2-digit" })}</b>
+        <span>{format({ weekday: "long" })}</span>
+        <span>{format({ month: "long", year: "numeric" })}</span>
+      </time>
     </section>
   );
 }
 
 function Indicators({ pending }: { pending: number }) {
-  const stats = [
-    {
-      label: "Total do rebanho",
-      value: total,
-      unit: "cabeças",
-      icon: Cattle,
-      art: "cattle",
-    },
-    {
-      label: "Lotes ativos",
-      value: lots,
-      unit: "lotes",
-      icon: RanchGate,
-      art: "pasture",
-    },
-    {
-      label: "Tarefas pendentes",
-      value: pending,
-      unit: "de " + tasks.length,
-      icon: ClipboardCheck,
-      art: "notebook",
-    },
-  ];
   return (
-    <section className="indicators" aria-label="Indicadores">
-      {stats.map(({ label, value, unit, icon: Icon, art }) => (
-        <Card key={label} className={"indicator " + art}>
-          <h2>
-            <span>
-              <Icon size={24} aria-hidden="true" />
-            </span>
-            {label}
-          </h2>
-          <p aria-live={art === "notebook" ? "polite" : undefined}>
-            <strong>{value}</strong> {unit}
+    <section className="herd-summary" aria-label="Indicadores">
+      <Relief />
+      <div className="herd-total">
+        <h2>Total do rebanho</h2>
+        <p>
+          <strong>{total}</strong> cabeças
+        </p>
+      </div>
+      <div className="herd-details">
+        <div>
+          <h2>Lotes ativos</h2>
+          <p>{lots}</p>
+        </div>
+        <div>
+          <h2>Tarefas pendentes</h2>
+          <p aria-live="polite">
+            <span>{pending}</span> <small>de {tasks.length}</small>
           </p>
-        </Card>
-      ))}
+        </div>
+      </div>
+      <div className="herd-print" aria-hidden="true" />
     </section>
   );
 }
@@ -82,7 +70,7 @@ export function Dashboard() {
         <Agenda done={done} onToggle={toggleTask} />
       </div>
       <RecentActivity done={done} />
-      <p className="text-center text-xs leading-5 text-muted-foreground">
+      <p className="demo-note">
         Demonstração · As alterações são descartadas ao recarregar a página.
       </p>
     </div>

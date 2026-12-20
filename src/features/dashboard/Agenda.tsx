@@ -12,7 +12,6 @@ import {
 } from "lucide-react";
 import type { ComponentType } from "react";
 import { Pasture } from "@/components/FarmIcons";
-import { Card, CardTitle } from "@/components/ui/card";
 import { tasks } from "./demo";
 
 const areaIcons: Record<string, ComponentType<LucideProps>> = {
@@ -41,9 +40,9 @@ export function Agenda({ done, onToggle }: AgendaProps) {
   const [pendingOnly, setPendingOnly] = useState(false);
   const visible = tasks.filter((t) => !pendingOnly || !done.includes(t.id));
   return (
-    <Card className="panel agenda">
+    <section className="agenda" aria-labelledby="agenda-heading">
       <div className="panel-header">
-        <CardTitle>Agenda de hoje</CardTitle>
+        <h2 id="agenda-heading">Agenda de hoje</h2>
         <button
           aria-pressed={pendingOnly}
           onClick={() => setPendingOnly(!pendingOnly)}
@@ -78,7 +77,7 @@ export function Agenda({ done, onToggle }: AgendaProps) {
           Nenhuma tarefa pendente.
         </p>
       )}
-    </Card>
+    </section>
   );
 }
 
@@ -89,10 +88,10 @@ export function RecentActivity({ done }: Pick<AgendaProps, "done">) {
     .reverse()
     .map((id) => tasks.find((task) => task.id === id));
   return (
-    <Card className="panel activity">
+    <section className="activity" aria-labelledby="activity-heading">
       <div className="panel-header">
-        <CardTitle>Atividades recentes</CardTitle>
-        <span className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
+        <h2 id="activity-heading">Atividades recentes</h2>
+        <span className="activity-period">
           <History size={15} />
           Nesta sessão
         </span>
@@ -115,6 +114,6 @@ export function RecentActivity({ done }: Pick<AgendaProps, "done">) {
           As tarefas concluídas na agenda aparecerão aqui.
         </p>
       )}
-    </Card>
+    </section>
   );
 }

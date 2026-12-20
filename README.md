@@ -1,6 +1,10 @@
 # VALE DAS ARARAS
 
-Gestão de pecuária de corte em ciclo completo. O painel da Vale das Araras roda em modo de demonstração local, sem autenticação. Todos os números e tarefas são exemplos sintéticos. A lista de atividades recentes mostra as tarefas concluídas na sessão, da mais recente à mais antiga. Desmarcar uma tarefa também a remove dessa lista. As alterações ficam em memória. Atualizar a página reinicia a demonstração. Os menus Rebanho, Manejo e Administração oferecem acesso à área operacional. Os demais descrevem recursos planejados.
+Gestão de pecuária de corte em ciclo completo. O painel da Vale das Araras roda em modo de demonstração local, sem autenticação. Todos os números e tarefas são exemplos sintéticos. A lista de atividades recentes mostra as tarefas concluídas na sessão, da mais recente à mais antiga. Desmarcar uma tarefa também a remove dessa lista. As alterações ficam em memória. Atualizar a página reinicia a demonstração. O atalho Caderno de campo e os menus Rebanho, Manejo e Administração oferecem acesso à área operacional. Os demais descrevem recursos planejados.
+
+## Etapa 08.2 · Painel e caderno de campo
+
+[Galeria, decisões de design e verificações](docs/etapa-08.2.md). A nova composição mantém a marca oficial e a paleta da Etapa 08.1.
 
 ## Etapa 08.1 · Identidade visual
 

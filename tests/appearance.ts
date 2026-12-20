@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { mkdirSync } from "node:fs";
 import type { Page } from "playwright-core";
 
-export const folder = "docs/capturas-08.1";
+export const folder = "docs/capturas-08.2";
 
 // Cores efetivamente renderizadas em fundos sólidos. Inclui color-mix e variáveis CSS.
 export async function checkScreen(page: Page, name: string, fullPage = true) {
@@ -32,7 +32,7 @@ export async function checkScreen(page: Page, name: string, fullPage = true) {
         continue;
       if (
         el.matches(
-          "button,select,input:not([type=checkbox]),.task-list label,.nav-link",
+          "button,select,input:not([type=checkbox]),.task-list label,.nav-link,.field-shortcut,.module-action",
         ) &&
         (el.offsetHeight < 44 || el.offsetWidth < 44)
       )

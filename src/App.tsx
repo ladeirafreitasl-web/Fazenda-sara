@@ -1,6 +1,13 @@
 import { useState } from "react";
 import * as Dialog from "@radix-ui/react-dialog";
-import { Bell, Menu, PanelLeftClose, PanelLeftOpen, X } from "lucide-react";
+import {
+  ArrowUpRight,
+  Bell,
+  Menu,
+  PanelLeftClose,
+  PanelLeftOpen,
+  X,
+} from "lucide-react";
 import {
   Navigation,
   notifications,
@@ -57,17 +64,15 @@ export function App() {
             </button>
             <img
               className="header-mark lg:hidden"
-              src="/marca-escura.svg"
+              src="/marca.svg"
               alt="Vale das Araras"
               width="42"
               height="42"
             />
             <span className="header-divider max-sm:hidden" />
-            <h1 className="text-[17px] tracking-tight font-semibold max-sm:sr-only">
-              Visão geral
-            </h1>
+            <h1 className="page-name max-sm:sr-only">Visão geral</h1>
             <span className="demo-badge">
-              <span className="size-2 rounded-full bg-accent" />
+              <span className="demo-dot" />
               Dados de demonstração
             </span>
             <span className="header-divider" />
@@ -92,28 +97,19 @@ export function App() {
         <Dialog.Portal>
           <Dialog.Overlay className="scrim" />
           <Dialog.Content className="module-dialog">
-            {selected && (
-              <span className="bg-muted text-primary inline-flex p-3 rounded-full mb-4">
-                <selected.icon size={24} aria-hidden="true" />
-              </span>
-            )}
-            <Dialog.Title className="font-serif font-semibold text-2xl tracking-tight">
-              {selected?.name}
-            </Dialog.Title>
-            <Dialog.Description className="mt-2 text-muted-foreground">
+            <div className="module-masthead">
+              {selected && <selected.icon size={28} aria-hidden="true" />}
+              <Dialog.Title>{selected?.name}</Dialog.Title>
+            </div>
+            <Dialog.Description className="module-copy">
               {fieldLink
                 ? "Entre no caderno de campo para consultar os registros da propriedade. Os dados de demonstração ficam neste painel."
                 : "Módulo em planejamento. Recursos previstos para uma próxima etapa."}
             </Dialog.Description>
-            <p className="mt-5 border-t pt-4 text-sm font-medium text-foreground">
-              {selected?.features}
-            </p>
+            <p className="module-features">{selected?.features}</p>
             {fieldLink && (
-              <a
-                className="mt-4 inline-flex rounded-control bg-primary px-4 py-3 font-semibold text-card hover:bg-primary-hover"
-                href="/campo"
-              >
-                Abrir caderno de campo
+              <a className="module-action" href="/campo">
+                Abrir caderno de campo <ArrowUpRight size={18} />
               </a>
             )}
             <Dialog.Close

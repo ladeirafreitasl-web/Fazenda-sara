@@ -116,7 +116,7 @@ export function AnimalProfile({
     };
   }
   return (
-    <>
+    <div className="profile">
       <nav className="sections" aria-label="Seções da ficha">
         {sections.map(([label, Icon], i) => (
           <button
@@ -384,6 +384,6 @@ export function AnimalProfile({
         )}
         {[4, 5, 6, 9].includes(page) && future}
       </section>
-    </>
+    </div>
   );
 }

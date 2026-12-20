@@ -1,4 +1,6 @@
 import {
+  ArrowUpRight,
+  BookOpen,
   Bell,
   Boxes,
   CalendarDays,
@@ -16,6 +18,7 @@ import type { LucideProps } from "lucide-react";
 import type { ComponentType } from "react";
 import * as Dialog from "@radix-ui/react-dialog";
 import { Pasture } from "./FarmIcons";
+import { Brand, Relief } from "./Identity";
 import { Cattle } from "./Cattle";
 
 export interface Module {
@@ -101,15 +104,9 @@ export function Navigation({ onOpen, onHome, collapsed }: NavigationProps) {
           href="#painel"
           onClick={onHome}
           aria-label="Vale das Araras"
-          className="brand"
+          className="brand-link"
         >
-          <img src="/marca-escura.svg" width="61" height="61" alt="" />
-          {!collapsed && (
-            <span aria-hidden="true">
-              <span className="brand-prefix">Vale das</span>
-              <span className="brand-name">Araras</span>
-            </span>
-          )}
+          <Brand compact={collapsed} subtitle="Pecuária de corte" />
         </a>
         {onHome && (
           <Dialog.Close aria-label="Fechar menu" className="icon-button">
@@ -127,7 +124,11 @@ export function Navigation({ onOpen, onHome, collapsed }: NavigationProps) {
           className="nav-link"
         >
           <LayoutDashboard size={20} aria-hidden="true" />
-          {!collapsed && "Visão geral"}
+          {!collapsed && (
+            <>
+              Visão geral <ChevronRight className="active-arrow" size={16} />
+            </>
+          )}
         </a>
         {sections.map((section) => (
           <div key={section.title} role="group" aria-label={section.title}>
@@ -142,6 +143,21 @@ export function Navigation({ onOpen, onHome, collapsed }: NavigationProps) {
         <div className="nav-divider" />
         {moduleButton(administration)}
       </nav>
+      <a
+        className="field-shortcut"
+        href="/campo"
+        aria-label="Caderno de campo"
+        title={collapsed ? "Caderno de campo" : undefined}
+      >
+        <Relief />
+        <BookOpen size={22} />
+        {!collapsed && (
+          <>
+            <span>Caderno de campo</span>
+            <ArrowUpRight size={18} />
+          </>
+        )}
+      </a>
     </>
   );
 }

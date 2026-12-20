@@ -15,6 +15,7 @@ import {
   Scale,
   UsersRound,
 } from "lucide-react";
+import { Brand } from "../../components/Identity";
 import { Cattle } from "../../components/Cattle";
 import { canStore, type Session, type Snapshot } from "../../domain/field";
 import type { Payload, Vault } from "../../data/local/vault";
@@ -279,13 +280,7 @@ export function Workspace({
     <div className="field-ui">
       <header>
         <div className="topline">
-          <div className="mark">
-            <img src="/marca-escura.svg" alt="" width="50" height="50" />
-            <div>
-              <b>VALE DAS ARARAS</b>
-              <small>{title}</small>
-            </div>
-          </div>
+          <Brand subtitle={title} />
           <div className="tools">
             <button
               className="sync-state"

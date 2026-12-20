@@ -69,6 +69,9 @@ it("mantém a identidade e o acesso a todos os módulos ao recolher o menu", () 
   fireEvent.click(toggle);
   expect(toggle.getAttribute("aria-expanded")).toBe("false");
   screen.getByRole("link", { name: "Visão geral", current: "page" });
+  expect(
+    screen.getByRole("link", { name: "Caderno de campo" }).getAttribute("href"),
+  ).toBe("/campo");
   for (const name of [
     "Rebanho",
     "Reprodução",
@@ -96,6 +99,9 @@ it("identifica a página atual e mantém a navegação pelo menu móvel", () => 
   fireEvent.click(trigger);
   const menu = within(screen.getByRole("dialog", { name: "Menu" }));
   menu.getByRole("link", { name: "Vale das Araras" });
+  expect(
+    menu.getByRole("link", { name: "Caderno de campo" }).getAttribute("href"),
+  ).toBe("/campo");
   menu.getByRole("link", { name: "Visão geral", current: "page" });
   fireEvent.click(menu.getByRole("button", { name: "Fechar menu" }));
   expect(screen.queryByRole("dialog")).toBeNull();
