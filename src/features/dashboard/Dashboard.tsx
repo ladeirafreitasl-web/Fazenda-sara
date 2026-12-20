@@ -77,6 +77,19 @@ function Indicators({
           {total === 1 ? "cabeça" : "cabeças"}
         </p>
       </article>
+      {/* A gravura é monocromática. O filtro transforma o preto de fundo
+          em transparência e preserva os meios-tons sobre o off-white. */}
+      <svg aria-hidden="true" width="0" height="0" className="absolute">
+        <filter id="herd-ink" colorInterpolationFilters="sRGB">
+          <feColorMatrix
+            type="matrix"
+            values="0.90 0 0 0 0.07
+                    0 0.88 0 0 0.09
+                    0 0 0.85 0 0.06
+                    0 4 0 0 -0.04"
+          />
+        </filter>
+      </svg>
       <div className="herd-print" aria-hidden="true" />
       <article className="metric">
         <span className="metric-icon">

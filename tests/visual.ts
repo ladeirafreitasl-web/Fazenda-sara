@@ -65,6 +65,39 @@ try {
       await page.setViewportSize({ width, height });
       await page.locator(".welcome h2").click();
       await checkScreen(page, "dashboard-" + label + "-" + theme);
+      // O degradê ultrapassa os limites da grade, sem moldura ou recorte.
+      const landscape = await page
+        .locator(".herd-summary")
+        .evaluate(async (el) => {
+          const style = getComputedStyle(el);
+          const art = getComputedStyle(el.querySelector(".herd-print")!);
+          const image = new Image();
+          image.src = art.backgroundImage.split('"')[1];
+          await image.decode();
+          return {
+            transparent:
+              style.backgroundColor === "rgba(0, 0, 0, 0)" &&
+              style.backgroundImage === "none",
+            clipped: style.overflow !== "visible",
+            framed:
+              style.borderRadius !== "0px" ||
+              style.borderWidth !== "0px" ||
+              style.boxShadow !== "none",
+            feathered:
+              art.maskImage !== "none" &&
+              getComputedStyle(el, "::before").maskImage !== "none",
+          };
+        });
+      assert.deepEqual(
+        landscape,
+        {
+          transparent: true,
+          clipped: false,
+          framed: false,
+          feathered: true,
+        },
+        "Integração do rebanho em " + label + " · " + theme,
+      );
       const press = (name: string) =>
         page.getByRole("button", { name, exact: true }).click();
       await press("Simular distribuição");
