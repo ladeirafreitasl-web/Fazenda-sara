@@ -5,6 +5,7 @@ type Props = Omit<SVGProps<SVGSVGElement>, "children" | "size"> & {
   size?: number | string;
 };
 export type Motivo = keyof typeof gravuras;
+export const MENU_ICON_SIZE = 27;
 
 // Grade única de 40 unidades. As hachuras entram apenas quando há espaço
 // entre os traços. O ícone herda a cor do texto de cada controle.

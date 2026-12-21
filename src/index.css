@@ -227,6 +227,7 @@
 }
 .sidebar .brand {
   gap: 14px;
+  zoom: 1.15;
 }
 .sidebar-desktop .brand img {
   width: clamp(58px, 4.5vw, 66px);
@@ -353,6 +354,7 @@
   align-items: center;
   justify-content: space-between;
   padding: clamp(22px, 3.3vh, 36px) 3px;
+  margin-inline: -7px;
   flex-shrink: 0;
   border-bottom: 1px solid var(--color-nav-rule);
 }
@@ -361,6 +363,7 @@
 }
 .navigation {
   flex: 1;
+  min-height: 0;
   padding: clamp(16px, 2.4vh, 26px) 6px 16px;
   margin-inline: -6px;
   overflow-y: auto;
@@ -390,9 +393,9 @@
   position: relative;
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: 16px;
   width: 100%;
-  padding: 0 15px;
+  padding: 0 12px;
   min-height: clamp(44px, 5vh, 52px);
   font-weight: 520;
   font-size: 15px;
@@ -403,6 +406,11 @@
 .nav-link > svg {
   color: var(--color-nav-muted);
   flex: none;
+}
+.sidebar svg[data-gravura] {
+  flex: none;
+  color: var(--color-primary-foreground);
+  stroke-width: 2.4;
 }
 .nav-arrow,
 .active-arrow,
@@ -425,21 +433,19 @@
 }
 .nav-link[aria-current] {
   font-weight: 650;
-  background: var(--action);
-  box-shadow: inset 0 0 0 1px
-    color-mix(in srgb, var(--color-selection) 27%, transparent);
-}
-.nav-link[aria-current]::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  height: 48%;
-  width: 3px;
-  background: var(--color-selection);
-  border-radius: 0 3px 3px 0;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    color-mix(in srgb, var(--moss) 68%, transparent) 18%,
+    transparent 97%
+  );
 }
 .nav-link[aria-current] > svg {
-  color: var(--color-primary-foreground);
+  color: color-mix(
+    in srgb,
+    var(--pine-edge) 42%,
+    var(--color-primary-foreground)
+  );
 }
 .field-shortcut {
   margin: 12px 0 20px;
@@ -449,10 +455,9 @@
   min-height: 64px;
   background: var(--action);
   font-size: 14px;
-  gap: 10px;
+  gap: 13px;
   font-weight: 630;
 }
-.nav-link[aria-current]:hover,
 .field-shortcut:hover {
   background: var(--color-primary-hover);
 }
@@ -470,6 +475,7 @@
 }
 [data-collapsed="true"] :is(.nav-link, .brand-row, .field-shortcut) {
   justify-content: center;
+  padding-inline: 0;
 }
 [data-collapsed="true"] .field-shortcut svg:last-child {
   margin-left: 0;
@@ -641,14 +647,18 @@
     font-size: 11px;
   }
 }
-@media (height < 420px) {
-  .sidebar {
-    overflow-y: auto;
-    overscroll-behavior: contain;
+@media (width < 350px), (370px <= width < 390px) {
+  .sidebar-mobile .brand {
+    zoom: 1.08;
   }
-  .navigation {
-    flex: none;
-    overflow: visible;
+}
+@media (height < 420px) {
+  .brand-row {
+    padding-block: 3px;
+  }
+  .field-shortcut {
+    margin-block: 4px;
+    min-height: 44px;
   }
 }
 @media (prefers-reduced-motion: reduce) {
