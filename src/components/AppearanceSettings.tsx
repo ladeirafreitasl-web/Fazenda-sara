@@ -1,7 +1,7 @@
 import { useId } from "react";
 import * as Dialog from "@radix-ui/react-dialog";
 import { Check, MonitorSmartphone, Moon, Sun, X } from "lucide-react";
-import { Adjustments } from "./FarmIcons";
+import { Adjustments, tamanhoMenu } from "./FarmIcons";
 import { setAppearance, useAppearance } from "@/lib/appearance";
 
 const choices = [
@@ -40,7 +40,7 @@ export function AppearanceSettings({
         aria-label={title}
         title={title}
       >
-        <Icon size={21} />
+        <Icon size={navigation ? tamanhoMenu : 21} />
         {!compact && <span>{navigation ? title : "Aparência"}</span>}
       </Dialog.Trigger>
       <Dialog.Portal>

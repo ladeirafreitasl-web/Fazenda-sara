@@ -47,7 +47,7 @@ html:has(.comparar-085[open]) {
 .comparar-085 {
   margin: auto;
   padding: 0;
-  width: min(638px, 100% - 18px);
+  width: min(680px, 100% - 16px);
   max-height: 94dvh;
   border: 0;
   border-radius: var(--radius-panel);
@@ -76,10 +76,10 @@ html:has(.comparar-085[open]) {
   align-items: center;
   justify-content: space-between;
 }
-.titulo-085 .eyebrow {
-  color: inherit;
+.comparar-085 .topo-085 {
+  padding-block: 6px;
 }
-.titulo-085 button {
+.titulo-085 > button {
   display: grid;
   place-items: center;
   width: 44px;
@@ -178,7 +178,7 @@ html:has(.comparar-085[open]) {
   }
 }
 @media (max-height: 570px) {
-  .comparar-085 > div {
+  .comparar-085 > div:has(.linhas-085) {
     max-height: none;
   }
   .linhas-085 {
@@ -189,5 +189,180 @@ html:has(.comparar-085[open]) {
   }
   .trio-085 svg {
     width: 46px;
+  }
+}
+.modos-085 {
+  display: flex;
+  gap: 4px;
+}
+.modos-085 button {
+  padding: 0 14px;
+  min-height: 44px;
+  font-weight: 600;
+  font-size: 0.9rem;
+  border-bottom: 2px solid transparent;
+}
+.modos-085 button[aria-pressed="true"] {
+  border-color: currentColor;
+}
+.modos-085 button[aria-pressed="false"] {
+  color: var(--color-nav-muted);
+}
+.opcoes-085 {
+  padding: 14px var(--margem) 18px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+.opcoes-085 p {
+  font-size: 0.87rem;
+  color: var(--color-muted-foreground);
+  line-height: 1.4;
+}
+.opcoes-085 h2 {
+  text-align: left;
+  font-size: 1.52rem;
+  margin: 16px 0 9px;
+}
+.alternativas-085 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+.alternativas-085 button {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+  background: var(--color-card);
+  color: var(--color-primary);
+}
+.alternativas-085 button[aria-pressed="true"] {
+  background: var(--color-muted);
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 1px var(--color-primary);
+}
+.alternativas-085 button:hover {
+  border-color: var(--color-primary);
+}
+.ampliado-085 {
+  position: relative;
+  width: 100%;
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  padding: 12px 0 9px;
+  font-size: 0.86rem;
+}
+.ampliado-085 strong {
+  margin-right: 4px;
+}
+.ampliado-085 [data-gravura] {
+  width: clamp(52px, 12vw, 80px);
+  height: auto;
+}
+.escolha-085 {
+  position: absolute;
+  right: 8px;
+  top: 8px;
+}
+.real-085 {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 0 13px;
+  min-height: 46px;
+  border-radius: 0 0 var(--radius-control) var(--radius-control);
+  font-size: 15px;
+  font-weight: 520;
+  color: var(--color-primary-foreground);
+  background: var(--color-navigation);
+}
+.real-085 svg {
+  flex: none;
+}
+.resultado-085 {
+  border-top: 1px solid var(--color-border);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 5px;
+  padding: 10px var(--margem);
+}
+.resultado-085 output {
+  font-size: 0.91rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+}
+.resultado-085 button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--action);
+  color: var(--color-primary-foreground);
+  font-weight: 600;
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: var(--radius-control);
+  font-size: 0.9rem;
+}
+@media (width<560px) {
+  .real-085 {
+    padding: 0;
+    justify-content: center;
+    min-height: 40px;
+  }
+  .real-085 span {
+    display: none;
+  }
+  .alternativas-085 {
+    gap: 7px;
+  }
+  .ampliado-085 {
+    padding: 15px 0 6px;
+    gap: 5px;
+    font-size: 0.74rem;
+  }
+  .ampliado-085 strong {
+    margin-right: 1px;
+  }
+  .opcoes-085 h2 {
+    font-size: 1.24rem;
+    margin: 10px 0 6px;
+  }
+  .escolha-085 {
+    right: 2px;
+    top: 2px;
+    width: 15px;
+    height: 15px;
+  }
+  .opcoes-085 p {
+    font-size: 0.8rem;
+  }
+  .opcoes-085 {
+    padding-block: 9px;
+  }
+  .resultado-085 {
+    padding-block: 6px;
+  }
+  .resultado-085 button {
+    padding-inline: 10px;
+  }
+}
+@media (width<370px) {
+  .ampliado-085 > span {
+    display: flex;
+    flex-direction: column;
+  }
+  .fita-085 {
+    padding-inline: 10px;
+    font-size: 0.78rem;
+  }
+  .modos-085 button {
+    padding-inline: 10px;
+  }
+  .nomes-085 {
+    font-size: 0.76rem;
   }
 }

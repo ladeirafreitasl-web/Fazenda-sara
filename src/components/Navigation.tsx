@@ -4,6 +4,7 @@ import type { ComponentType } from "react";
 import * as Dialog from "@radix-ui/react-dialog";
 import { AppearanceSettings } from "./AppearanceSettings";
 import {
+  tamanhoMenu,
   Administration,
   AnimalHealth,
   Breeding,
@@ -92,7 +93,7 @@ export function Navigation({ onOpen, onHome, collapsed }: NavigationProps) {
         aria-haspopup="dialog"
         onClick={() => onOpen(item)}
       >
-        <item.icon size={20} aria-hidden="true" />
+        <item.icon size={tamanhoMenu} aria-hidden="true" />
         {!collapsed && (
           <>
             {item.name}
@@ -130,7 +131,7 @@ export function Navigation({ onOpen, onHome, collapsed }: NavigationProps) {
           onClick={onHome}
           className="nav-link"
         >
-          <OverviewIcon size={20} aria-hidden="true" />
+          <OverviewIcon size={tamanhoMenu} aria-hidden="true" />
           {!collapsed && (
             <>
               Visão geral <ChevronRight className="active-arrow" size={16} />
@@ -158,7 +159,7 @@ export function Navigation({ onOpen, onHome, collapsed }: NavigationProps) {
         title={collapsed ? "Caderno de campo" : undefined}
       >
         <Relief />
-        <FieldBook size={22} />
+        <FieldBook size={tamanhoMenu} />
         {!collapsed && (
           <>
             <span>Caderno de campo</span>

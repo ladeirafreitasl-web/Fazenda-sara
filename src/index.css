@@ -221,18 +221,29 @@
 .brand-name em {
   font-weight: 450;
 }
-.sidebar-mobile .brand-name,
 .access .brand-name {
   font-size: 26px;
 }
 .sidebar .brand {
-  gap: 14px;
+  gap: 11px;
+}
+.sidebar .brand-line {
+  font-size: 12px;
+}
+.sidebar-desktop .brand-name {
+  font-size: 26px;
 }
 .sidebar-desktop .brand img {
-  width: clamp(58px, 4.5vw, 66px);
+  width: clamp(67px, 5.175vw, 76px);
+}
+[data-collapsed="true"] .brand img {
+  max-width: 70px;
+}
+.sidebar-mobile .brand-name {
+  font-size: clamp(27px, 7.6vw, 30px);
 }
 .sidebar-mobile .brand img {
-  width: 65px;
+  width: 75px;
 }
 .access .brand img {
   width: 54px;
@@ -329,12 +340,14 @@
 /* Navegação */
 .sidebar {
   position: fixed;
-  inset: 0 auto 0 0;
+  inset: 0 auto auto 0;
+  height: 100vh;
+  height: 100dvh;
   display: flex;
   flex-direction: column;
   background: var(--color-navigation);
   color: var(--color-primary-foreground);
-  padding: 0 18px env(safe-area-inset-bottom);
+  padding: env(safe-area-inset-top) 18px env(safe-area-inset-bottom);
   overflow: hidden;
 }
 .sidebar-desktop {
@@ -349,6 +362,7 @@
   box-shadow: var(--shadow-overlay);
 }
 .brand-row {
+  margin-inline: -6px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -360,6 +374,7 @@
   display: flex;
 }
 .navigation {
+  min-height: 0;
   flex: 1;
   padding: clamp(16px, 2.4vh, 26px) 6px 16px;
   margin-inline: -6px;
@@ -390,9 +405,9 @@
   position: relative;
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: 16px;
   width: 100%;
-  padding: 0 15px;
+  padding: 0 13px;
   min-height: clamp(44px, 5vh, 52px);
   font-weight: 520;
   font-size: 15px;
@@ -403,6 +418,9 @@
 .nav-link > svg {
   color: var(--color-nav-muted);
   flex: none;
+}
+.nav-link > [data-gravura] {
+  color: var(--color-primary-foreground);
 }
 .nav-arrow,
 .active-arrow,
@@ -425,21 +443,36 @@
 }
 .nav-link[aria-current] {
   font-weight: 650;
-  background: var(--action);
-  box-shadow: inset 0 0 0 1px
-    color-mix(in srgb, var(--color-selection) 27%, transparent);
+  color: color-mix(
+    in srgb,
+    var(--color-primary-foreground) 70%,
+    var(--pine-edge)
+  );
+  background: transparent;
+  isolation: isolate;
 }
 .nav-link[aria-current]::before {
   content: "";
   position: absolute;
-  left: 0;
-  height: 48%;
-  width: 3px;
-  background: var(--color-selection);
-  border-radius: 0 3px 3px 0;
+  inset: -3px -5px;
+  z-index: -1;
+  background: radial-gradient(
+    ellipse 82% 50% at 22% 50%,
+    var(--action) 8%,
+    transparent 100%
+  );
+  mask-image: linear-gradient(to right, transparent, black 14%);
+  pointer-events: none;
 }
 .nav-link[aria-current] > svg {
-  color: var(--color-primary-foreground);
+  color: inherit;
+}
+.nav-link[aria-current]:hover::before {
+  background: radial-gradient(
+    ellipse 82% 50% at 22% 50%,
+    color-mix(in srgb, var(--action), var(--moss)),
+    transparent
+  );
 }
 .field-shortcut {
   margin: 12px 0 20px;
@@ -452,7 +485,6 @@
   gap: 10px;
   font-weight: 630;
 }
-.nav-link[aria-current]:hover,
 .field-shortcut:hover {
   background: var(--color-primary-hover);
 }
@@ -624,12 +656,14 @@
   .sidebar-mobile {
     padding-inline: 15px;
   }
-  .sidebar-mobile .brand-name,
+  .sidebar-mobile .brand-name {
+    font-size: 25px;
+  }
   .access .brand-name {
     font-size: 22px;
   }
   .sidebar-mobile .brand img {
-    width: 54px;
+    width: 62px;
   }
   .access .brand img {
     width: 44px;
@@ -641,14 +675,20 @@
     font-size: 11px;
   }
 }
+/* O atalho fica fora da lista rolável, inclusive em modo paisagem. */
 @media (height < 420px) {
-  .sidebar {
-    overflow-y: auto;
-    overscroll-behavior: contain;
+  .sidebar-mobile .brand img {
+    width: 54px;
   }
-  .navigation {
-    flex: none;
-    overflow: visible;
+  .sidebar-mobile .brand-name {
+    font-size: 24px;
+  }
+  .sidebar .brand-row {
+    padding-block: 4px;
+  }
+  .sidebar .field-shortcut {
+    min-height: 46px;
+    margin-block: 4px;
   }
 }
 @media (prefers-reduced-motion: reduce) {
