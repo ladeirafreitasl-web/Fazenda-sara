@@ -419,7 +419,7 @@
   color: var(--color-nav-muted);
   flex: none;
 }
-.nav-link > [data-gravura] {
+.nav-link > [data-motivo] {
   color: var(--color-primary-foreground);
 }
 .nav-arrow,
@@ -443,36 +443,24 @@
 }
 .nav-link[aria-current] {
   font-weight: 650;
-  color: color-mix(
-    in srgb,
-    var(--color-primary-foreground) 70%,
-    var(--pine-edge)
+  color: var(--color-primary-foreground);
+  background: linear-gradient(
+    100deg,
+    color-mix(in srgb, var(--moss) 52%, var(--action)),
+    var(--action) 68%,
+    color-mix(in srgb, var(--action) 44%, var(--color-navigation))
   );
-  background: transparent;
-  isolation: isolate;
-}
-.nav-link[aria-current]::before {
-  content: "";
-  position: absolute;
-  inset: -3px 0;
-  z-index: -1;
-  background: radial-gradient(
-    ellipse 82% 50% at 22% 50%,
-    var(--action) 8%,
-    transparent 100%
-  );
-  mask-image: linear-gradient(to right, transparent, black 14%);
-  pointer-events: none;
+  box-shadow: inset 3px 0 var(--color-secondary);
 }
 .nav-link[aria-current] > svg {
-  color: inherit;
-}
-.nav-link[aria-current]:hover::before {
-  background: radial-gradient(
-    ellipse 82% 50% at 22% 50%,
-    color-mix(in srgb, var(--action), var(--moss)),
-    transparent
+  color: color-mix(
+    in srgb,
+    var(--color-primary-foreground) 80%,
+    var(--pine-edge)
   );
+}
+.nav-link[aria-current]:hover {
+  box-shadow: inset 3px 0 var(--color-selection);
 }
 .field-shortcut {
   margin: 12px 0 20px;

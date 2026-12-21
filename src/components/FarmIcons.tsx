@@ -4,22 +4,21 @@ import {
   type SVGProps,
   type ReactNode,
 } from "react";
-import { gravuras } from "./gravuras";
+import { silhuetas } from "./silhuetas";
 
 type Props = Omit<SVGProps<SVGSVGElement>, "children" | "size"> & {
   size?: number | string;
 };
-export type Motivo = keyof typeof gravuras;
+export type Motivo = keyof typeof silhuetas;
 
 // A prévia pode testar desenhos em toda a árvore, inclusive nos portais do menu.
 // Sem um provedor, a aplicação continua usando os desenhos da biblioteca.
 export const Amostras = createContext<
-  Partial<Record<Motivo, { codigo: string; arte: ReactNode }>>
+  Partial<Record<Motivo, { codigo: string; arte: (px: number) => ReactNode }>>
 >({});
 export const tamanhoMenu = 28;
 
-// Grade única de 40 unidades. As hachuras entram apenas quando há espaço
-// entre os traços. O ícone herda a cor do texto de cada controle.
+// A comparação da prévia pode injetar o desenho anterior em qualquer tamanho.
 export function FarmIcon({
   motivo,
   size = 20,
@@ -32,24 +31,22 @@ export function FarmIcon({
       aria-hidden="true"
       focusable="false"
       {...props}
-      data-gravura={motivo}
+      data-motivo={motivo}
       data-amostra={amostra?.codigo}
       width={size}
       height={size}
       viewBox="0 0 40 40"
-      fill="none"
-      stroke="currentColor"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      strokeWidth={px < 18 ? 3 : px < 24 ? 2.7 : px < 32 ? 2.45 : 2.2}
+      fill="currentColor"
+      fillRule="evenodd"
+      stroke="none"
     >
-      {amostra?.arte ?? gravuras[motivo](px >= 32)}
+      {amostra ? amostra.arte(px) : silhuetas[motivo]}
     </svg>
   );
 }
 
 function icone(motivo: Motivo) {
-  return function Gravura(props: Props) {
+  return function IconeRural(props: Props) {
     return <FarmIcon {...props} motivo={motivo} />;
   };
 }
