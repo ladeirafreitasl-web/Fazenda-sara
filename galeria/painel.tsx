@@ -1,8 +1,8 @@
 // Adaptadores exclusivos da galeria. O build da aplicação não os importa.
 import { createContext, useContext, type ComponentType } from "react";
 import type { LucideProps } from "lucide-react";
-import { Cattle as Nelore } from "@/components/Cattle";
-import * as atuais from "@/components/FarmIcons";
+import { Cattle as Nelore } from "./anterior/Cattle";
+import * as atuais from "./anterior/FarmIcons";
 import { IconeRural, type Modulo } from "./icones";
 import type { Familia } from "./modelos";
 

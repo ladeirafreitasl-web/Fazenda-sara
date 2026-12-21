@@ -1,6 +1,7 @@
 import { useId } from "react";
 import * as Dialog from "@radix-ui/react-dialog";
-import { Check, MonitorSmartphone, Moon, Settings, Sun, X } from "lucide-react";
+import { Check, MonitorSmartphone, Moon, Sun, X } from "lucide-react";
+import { Adjustments } from "./FarmIcons";
 import { setAppearance, useAppearance } from "@/lib/appearance";
 
 const choices = [
@@ -29,7 +30,7 @@ export function AppearanceSettings({
   const { preference, saved } = useAppearance();
   const group = useId();
   const Icon = navigation
-    ? Settings
+    ? Adjustments
     : choices.find((c) => c.id === preference)!.icon;
   const title = navigation ? "Configurações" : "Configurações de aparência";
   return (

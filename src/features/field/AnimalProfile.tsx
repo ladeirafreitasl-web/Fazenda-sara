@@ -1,25 +1,29 @@
 import { useState, type FormEvent } from "react";
 import {
-  BookOpen,
   FileText,
   GitBranch,
   History,
   MoveRight,
-  Scale,
   Tag,
   Archive,
 } from "lucide-react";
-import { AnimalHealth, Breeding, Feed } from "@/components/FarmIcons";
+import {
+  AnimalHealth,
+  Breeding,
+  Feed,
+  Weighing,
+  Cattle,
+} from "@/components/FarmIcons";
 import { canStore, type Snapshot, type Scope } from "../../domain/field";
 import { canWrite } from "../../sync/field";
 import { type Animal, recordOf, date, sexName, day } from "./herd";
 import type { Save } from "./AnimalForm";
 
 const sections = [
-  ["Visão geral", BookOpen],
+  ["Visão geral", Cattle],
   ["Identificação", Tag],
   ["Genealogia", GitBranch],
-  ["Pesagens", Scale],
+  ["Pesagens", Weighing],
   ["Reprodução", Breeding],
   ["Sanidade", AnimalHealth],
   ["Nutrição", Feed],

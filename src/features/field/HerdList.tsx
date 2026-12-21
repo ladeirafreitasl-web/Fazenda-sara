@@ -1,10 +1,6 @@
 import { useState } from "react";
-import {
-  ChevronRight,
-  Search,
-  SlidersHorizontal,
-  CloudUpload,
-} from "lucide-react";
+import { ChevronRight, Search, CloudUpload } from "lucide-react";
+import { Adjustments } from "@/components/FarmIcons";
 import { options, sexName, type Animal } from "./herd";
 import { canStore, type Scope } from "../../domain/field";
 import type { Payload } from "../../data/local/vault";
@@ -101,7 +97,7 @@ export function HerdList({
           onClick={() => setShow(!show)}
           aria-expanded={show}
         >
-          <SlidersHorizontal />
+          <Adjustments />
           Filtros{count ? " · " + count : ""}
         </button>
       </div>

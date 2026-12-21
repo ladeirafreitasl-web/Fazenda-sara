@@ -2,21 +2,27 @@ import { AppearanceSettings } from "@/components/AppearanceSettings";
 import { useState, useEffect } from "react";
 import {
   ArrowLeft,
+  ArrowDownLeft,
   ArrowUpRight,
   CloudCheck,
   CloudOff,
   CloudUpload,
-  LandPlot,
   LockKeyhole,
   PenLine,
   Plus,
   RefreshCw,
-  Scale,
 } from "lucide-react";
 import { herdDistribution } from "@/lib/herdDistribution";
 import { HerdDistribution } from "@/components/HerdDistribution";
 import { Brand } from "../../components/Identity";
-import { Administration, RanchGate, Reports } from "@/components/FarmIcons";
+import {
+  Administration,
+  RanchGate,
+  Reports,
+  LandMap,
+  Weighing,
+  FieldBook,
+} from "@/components/FarmIcons";
 import { Cattle } from "../../components/Cattle";
 import {
   canStore,
@@ -78,12 +84,12 @@ function Overview({ base, showLots }: { base: Snapshot; showLots: boolean }) {
   const phaseCounts = new Map<string, number>(phases.map((name) => [name, 0]));
   for (const [name, count] of m.phases) phaseCounts.set(name, count);
   const values = [
-    ["Total de fichas", m.total],
-    ["Animais ativos", m.active],
-    ["Entradas", m.entries],
-    ["Saídas", m.exits],
-    ...(showLots ? [["Lotes ativos", m.lots]] : []),
-  ];
+    ["Total de fichas", m.total, Reports],
+    ["Animais ativos", m.active, Cattle],
+    ["Entradas", m.entries, ArrowDownLeft],
+    ["Saídas", m.exits, ArrowUpRight],
+    ...(showLots ? [["Lotes ativos", m.lots, RanchGate] as const] : []),
+  ] as const;
   function bars(title: string, list: [string, number][]) {
     return (
       <div className="sheet">
@@ -111,9 +117,12 @@ function Overview({ base, showLots }: { base: Snapshot; showLots: boolean }) {
         rebanho ativo.
       </p>
       <div className="metrics">
-        {values.map(([label, n]) => (
+        {values.map(([label, n, Icon]) => (
           <div key={label}>
-            {label}
+            <span className="flex items-center gap-2">
+              <Icon aria-hidden="true" />
+              {label}
+            </span>
             <strong>{n}</strong>
           </div>
         ))}
@@ -230,10 +239,10 @@ export function Workspace({
   const connected = online && !!session;
   const nav = [
     ["Rebanho", Cattle, true],
-    ["Pesagens", Scale, canStore(scope, "weights")],
+    ["Pesagens", Weighing, canStore(scope, "weights")],
     ["Lotes", RanchGate, canStore(scope, "lots")],
     ["Indicadores", Reports, true],
-    ["Propriedade", LandPlot, session && scope.owner],
+    ["Propriedade", LandMap, session && scope.owner],
     ["Equipe", Administration, session && scope.owner],
   ] as const;
   const memberPage = page === "Ficha" || page === "Editar ficha";
@@ -299,7 +308,7 @@ export function Workspace({
           <Brand />
           <AppearanceSettings compact />
           <span className="current-farm">
-            <LandPlot aria-hidden="true" />
+            <LandMap aria-hidden="true" />
             {title}
           </span>
           <div className="tools">
@@ -369,7 +378,10 @@ export function Workspace({
                 Rebanho
               </button>
             ) : (
-              <div className="eyebrow">Caderno de campo</div>
+              <div className="eyebrow">
+                <FieldBook />
+                Caderno de campo
+              </div>
             )}
             <h1>
               {page === "Ficha" && animal

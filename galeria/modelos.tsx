@@ -9,8 +9,8 @@ import {
   Pasture,
   Reports,
   Storehouse,
-} from "@/components/FarmIcons";
-import { Cattle } from "@/components/Cattle";
+} from "./anterior/FarmIcons";
+import { Cattle } from "./anterior/Cattle";
 import { IconeRural, modulos, type Modulo, type Proposta } from "./icones";
 
 export type Familia = "Atual" | Proposta;

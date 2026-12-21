@@ -8,11 +8,11 @@ import {
   type LucideProps,
 } from "lucide-react";
 import type { ComponentType } from "react";
-import { Pasture, AnimalHealth, Feed, FieldBook } from "@/components/FarmIcons";
+import { Pasture, AnimalHealth, Feed, RanchGate } from "@/components/FarmIcons";
 import { tasks } from "./demo";
 
 const areaIcons: Record<string, ComponentType<LucideProps>> = {
-  Manejo: FieldBook,
+  Manejo: RanchGate,
   Pastagens: Pasture,
   Sanidade: AnimalHealth,
   Nutrição: Feed,

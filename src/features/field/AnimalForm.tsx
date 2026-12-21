@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from "react";
-import { Check, Plus, UsersRound } from "lucide-react";
+import { Check } from "lucide-react";
+import { Cattle, RanchGate } from "@/components/FarmIcons";
 import { phases, recordInput } from "../../domain/field";
 import type { Entry } from "../../sync/field";
 import { day, recordOf, type Animal, options } from "./herd";
@@ -83,7 +84,7 @@ export function AnimalForm({
             aria-pressed={!batch}
             onClick={() => setBatch(false)}
           >
-            <Plus />
+            <Cattle />
             Individual
           </button>
           <button
@@ -91,7 +92,7 @@ export function AnimalForm({
             aria-pressed={batch}
             onClick={() => setBatch(true)}
           >
-            <UsersRound />
+            <RanchGate />
             Coletivo
           </button>
         </div>

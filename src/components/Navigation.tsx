@@ -1,11 +1,4 @@
-import {
-  ArrowUpRight,
-  BookOpen,
-  Bell,
-  ChevronRight,
-  LayoutDashboard,
-  X,
-} from "lucide-react";
+import { ArrowUpRight, Bell, ChevronRight, X } from "lucide-react";
 import type { LucideProps } from "lucide-react";
 import type { ComponentType } from "react";
 import * as Dialog from "@radix-ui/react-dialog";
@@ -15,6 +8,8 @@ import {
   AnimalHealth,
   Breeding,
   FieldBook,
+  RanchGate,
+  OverviewIcon,
   Finance,
   LandMap,
   Pasture,
@@ -37,7 +32,7 @@ const sections = [
       { name: "Rebanho", icon: Cattle, features: "Animais · Lotes" },
       { name: "Reprodução", icon: Breeding, features: "Reprodução · Genética" },
       { name: "Sanidade", icon: AnimalHealth, features: "Sanidade" },
-      { name: "Manejo", icon: FieldBook, features: "Manejo · Pesagens" },
+      { name: "Manejo", icon: RanchGate, features: "Manejo · Pesagens" },
       {
         name: "Pastagens",
         icon: Pasture,
@@ -135,7 +130,7 @@ export function Navigation({ onOpen, onHome, collapsed }: NavigationProps) {
           onClick={onHome}
           className="nav-link"
         >
-          <LayoutDashboard size={20} aria-hidden="true" />
+          <OverviewIcon size={20} aria-hidden="true" />
           {!collapsed && (
             <>
               Visão geral <ChevronRight className="active-arrow" size={16} />
@@ -163,7 +158,7 @@ export function Navigation({ onOpen, onHome, collapsed }: NavigationProps) {
         title={collapsed ? "Caderno de campo" : undefined}
       >
         <Relief />
-        <BookOpen size={22} />
+        <FieldBook size={22} />
         {!collapsed && (
           <>
             <span>Caderno de campo</span>

@@ -1,12 +1,6 @@
 import { useState, useEffect, type FormEvent } from "react";
-import {
-  Check,
-  Plus,
-  Trash2,
-  MapPin,
-  LandPlot,
-  FolderOpen,
-} from "lucide-react";
+import { Check, Plus, Trash2, FolderOpen } from "lucide-react";
+import { LandMap, OverviewIcon } from "@/components/FarmIcons";
 import {
   farmSchema,
   saveFarmSchema,
@@ -129,7 +123,7 @@ export function Farm({
       <fieldset disabled={busy} className="space-y-5">
         <section className="sheet">
           <h2>
-            <MapPin />
+            <OverviewIcon />
             Dados da propriedade
           </h2>
           <div className="fields">
@@ -160,7 +154,7 @@ export function Farm({
         </section>
         <section className="sheet">
           <h2>
-            <LandPlot />
+            <LandMap />
             Divisões e instalações
           </h2>
           {detail.units.map((u, i) => {
