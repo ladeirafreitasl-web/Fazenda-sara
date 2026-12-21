@@ -2,23 +2,9 @@ import type { ReactElement, SVGProps } from "react";
 import { gravura } from "./gravura";
 import { geometrica } from "./geometrica";
 
-export const modulos = {
-  visao: "Visão geral",
-  rebanho: "Rebanho",
-  reproducao: "Reprodução",
-  sanidade: "Sanidade",
-  manejo: "Manejo",
-  pastagens: "Pastagens",
-  estoque: "Estoque",
-  financeiro: "Financeiro",
-  relatorios: "Relatórios",
-  mapas: "Mapas",
-  administracao: "Administração",
-  configuracoes: "Configurações",
-  caderno: "Caderno de campo",
-} as const;
+import type { Modulo } from "./modulos";
+export { modulos, type Modulo } from "./modulos";
 
-export type Modulo = keyof typeof modulos;
 export type Proposta = "A" | "B";
 export type Desenhos = Record<Modulo, (detalhe: boolean) => ReactElement>;
 type Props = Omit<SVGProps<SVGSVGElement>, "children" | "size"> & {

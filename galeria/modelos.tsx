@@ -1,38 +1,10 @@
-import { BookOpen, LayoutDashboard, Settings } from "lucide-react";
-import {
-  Administration,
-  AnimalHealth,
-  Breeding,
-  FieldBook,
-  Finance,
-  LandMap,
-  Pasture,
-  Reports,
-  Storehouse,
-} from "./anterior/FarmIcons";
-import { Cattle } from "./anterior/Cattle";
-import { IconeRural, modulos, type Modulo, type Proposta } from "./icones";
+import { existentes } from "./anterior";
+export { ids } from "./icones/modulos";
+import { IconeRural, type Modulo, type Proposta } from "./icones";
 
 export type Familia = "Atual" | Proposta;
 export const familias = ["Atual", "A", "B"] as const;
 export const nomes = { Atual: "Atual", A: "Gravura", B: "Geométrica" };
-export const ids = Object.keys(modulos) as Modulo[];
-const existentes = {
-  visao: LayoutDashboard,
-  rebanho: Cattle,
-  reproducao: Breeding,
-  sanidade: AnimalHealth,
-  manejo: FieldBook,
-  pastagens: Pasture,
-  estoque: Storehouse,
-  financeiro: Finance,
-  relatorios: Reports,
-  mapas: LandMap,
-  administracao: Administration,
-  configuracoes: Settings,
-  caderno: BookOpen,
-} satisfies Record<Modulo, unknown>;
-
 export const conceitos: Record<Modulo, string> = {
   visao:
     "Sede, sol e talhões vistos em conjunto, do horizonte ao primeiro plano.",

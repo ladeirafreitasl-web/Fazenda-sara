@@ -1,0 +1,193 @@
+/* Somente no arquivo de avaliação. A barra fica fora do painel. */
+.fita-085 {
+  min-height: 48px;
+  padding: 2px var(--gutter);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  color: var(--color-primary);
+  background: var(--color-muted);
+  font-size: 0.84rem;
+  font-weight: 650;
+}
+.fita-085 :is(button, a) {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 44px;
+}
+.fita-085 :is(button, a):hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+@media (min-width: 1024px) {
+  .fita-085:has(~ .layout) {
+    justify-content: flex-end;
+    gap: 24px;
+  }
+}
+@media (max-width: 535px) {
+  .fita-085:has(.somente-leitura) {
+    flex-wrap: wrap;
+    row-gap: 0;
+  }
+  .somente-leitura {
+    order: 1;
+    width: 100%;
+    text-align: center;
+    font-size: 0.77rem;
+    padding-bottom: 6px;
+  }
+}
+html:has(.comparar-085[open]) {
+  overflow: hidden;
+}
+.comparar-085 {
+  margin: auto;
+  padding: 0;
+  width: min(638px, 100% - 18px);
+  max-height: 94dvh;
+  border: 0;
+  border-radius: var(--radius-panel);
+  color: var(--color-foreground);
+  background: var(--color-card);
+  box-shadow: var(--shadow-overlay);
+  --colunas: minmax(0, 1.8fr) repeat(3, minmax(0, 1fr));
+  --margem: clamp(8px, 3vw, 26px);
+}
+.comparar-085::backdrop {
+  background: color-mix(in srgb, var(--color-navigation) 70%, transparent);
+}
+.comparar-085 > div {
+  display: flex;
+  flex-direction: column;
+  max-height: 94dvh;
+}
+.comparar-085 header {
+  padding: 6px var(--margem) 16px;
+  background: var(--action);
+  color: var(--color-primary-foreground);
+  --focus: var(--color-primary-foreground);
+}
+.titulo-085 {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.titulo-085 .eyebrow {
+  color: inherit;
+}
+.titulo-085 button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+}
+.comparar-085 h2 {
+  font: 500 clamp(1.5rem, 4vw, 2rem)/1.16 var(--font-serif);
+  text-align: center;
+  color: inherit;
+}
+.trio-085,
+.nomes-085 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  place-items: center;
+}
+.trio-085 {
+  margin: 14px 0 6px;
+}
+.trio-085 svg {
+  width: clamp(48px, 12vw, 80px);
+  height: auto;
+}
+.nomes-085 {
+  font-size: 0.86rem;
+}
+.escalas-085 {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  max-width: 345px;
+  margin: 16px auto 0;
+  border: 1px solid var(--olive);
+  border-radius: var(--radius-control);
+}
+.escalas-085 button {
+  min-height: 44px;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+.escalas-085 button[aria-pressed="true"] {
+  color: var(--forest);
+  background: var(--color-primary-foreground);
+  border-radius: var(--radius-control);
+}
+.rotulos-085,
+.linhas-085 button {
+  width: 100%;
+  display: grid;
+  grid-template-columns: var(--colunas);
+  place-items: center;
+  padding: 0 var(--margem);
+  border-bottom: 1px solid var(--color-border);
+}
+.rotulos-085 {
+  min-height: 38px;
+  font-size: 0.76rem;
+  color: var(--color-muted-foreground);
+  font-weight: 650;
+}
+.rotulos-085 span:first-child,
+.linhas-085 span {
+  justify-self: start;
+  text-align: left;
+}
+.linhas-085 {
+  overflow: auto;
+  min-height: 0;
+  overscroll-behavior: contain;
+}
+.linhas-085 button {
+  min-height: 51px;
+  font-size: 0.9rem;
+  font-weight: 550;
+}
+.linhas-085 button:focus-visible {
+  outline-offset: -3px;
+}
+.linhas-085 button:hover {
+  background: var(--color-background);
+}
+.linhas-085 button[aria-pressed="true"] {
+  background: var(--color-muted);
+  color: var(--color-primary);
+  box-shadow: inset 4px 0 var(--color-primary);
+  font-weight: 750;
+}
+@media (max-width: 460px) {
+  .linhas-085 button {
+    font-size: 0.78rem;
+  }
+  .rotulos-085 {
+    font-size: 0.7rem;
+  }
+  .comparar-085 {
+    --colunas: minmax(0, 2fr) repeat(3, minmax(0, 1fr));
+  }
+}
+@media (max-height: 570px) {
+  .comparar-085 > div {
+    max-height: none;
+  }
+  .linhas-085 {
+    overflow: visible;
+  }
+  .comparar-085 header {
+    padding-bottom: 6px;
+  }
+  .trio-085 svg {
+    width: 46px;
+  }
+}

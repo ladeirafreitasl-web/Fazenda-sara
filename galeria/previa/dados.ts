@@ -1,0 +1,152 @@
+// Amostra visual da etapa 08.4. Nunca abre o cofre nem carrega dados do aparelho.
+import {
+  snapshotSchema,
+  phases,
+  type Scope,
+  type Session,
+} from "@/domain/field";
+import type { Payload } from "@/data/local/vault";
+
+const uid = (n: number) =>
+  "00000000-0000-4000-8000-" + String(n).padStart(12, "0");
+const amostra = [
+  ["D-101", "F", "Nelore", "Matriz", 0, 1880, "487.5"],
+  ["D-102", "M", "Angus", "Reprodutor", 0, 2130, "745"],
+  ["D-103", "F", "Cruzada", "Bezerra", 0, 150, "156"],
+  ["D-104", "F", "Nelore", "Novilha", 1, 475, "310.25"],
+  ["D-105", "M", "Angus", "Garrote", 1, 491, "333"],
+  ["D-106", "M", "Nelore", "Boi", 2, 838, "524"],
+] as const;
+
+const data = (dias: number) =>
+  new Date(Date.now() - dias * 86400000).toISOString();
+const lots = phases.map((fase, i) => ({
+  id: uid(20 + i),
+  code: "D0" + (i + 1),
+  name: fase + " · teste",
+  active: true,
+}));
+const animals = amostra.map((a, i) => ({
+  id: uid(i + 1),
+  sex: a[1],
+  version: "4",
+  born_on: data(a[5]).slice(0, 10),
+}));
+const base = snapshotSchema.parse({
+  animals,
+  lots,
+  seq: "24",
+  tags: amostra.map(([value], i) => ({
+    animal_id: animals[i].id,
+    kind: "ear_tag",
+    value,
+    since: data(95),
+    until: null,
+  })),
+  records: amostra.map((a, i) => ({
+    animal_id: animals[i].id,
+    op_id: uid(30 + i),
+    at: data(95),
+    action: "register",
+    version: "1",
+    sex: a[1],
+    breed: a[2],
+    category: a[3],
+    phase: phases[a[4]],
+    origin: "Entrada demonstrativa",
+    born_on: animals[i].born_on,
+    entered_on: data(95).slice(0, 10),
+    dam: i === 2 ? uid(1) : null,
+    sire: i === 2 ? uid(2) : null,
+    exit_on: null,
+    reason: null,
+  })),
+  moves: amostra.map((a, i) => ({
+    id: uid(40 + i),
+    animal_id: animals[i].id,
+    from_lot_id: null,
+    to_lot_id: lots[a[4]].id,
+    reason: "Entrada no lote de demonstração",
+    at: data(90),
+  })),
+  weights: amostra.flatMap((a, i) =>
+    [5, 30].map((dias, j) => ({
+      id: uid(50 + i * 2 + j),
+      animal_id: animals[i].id,
+      occurred_at: data(dias),
+      weight_kg: String(Number(a[6]) - 12 * j),
+    })),
+  ),
+});
+export const dados: Payload = {
+  base,
+  outbox: [],
+  conflicts: [],
+  lastSeen: 0,
+  permit: "",
+};
+export const propriedade = "Vale das Araras · Demonstração";
+export const escopo: Scope = {
+  property_id: uid(70),
+  actor_id: uid(71),
+  device_id: uid(72),
+  access_revision: "1.1.1",
+  owner: true,
+  valid_until: 0,
+  permissions: [
+    "animals.edit",
+    "animals.exit",
+    ...["animals", "identifications", "weights", "lots", "movements"].flatMap(
+      (tipo) => ["read", "offline", "create"].map((acao) => tipo + "." + acao),
+    ),
+  ],
+};
+export const sessao: Session = {
+  actor_id: escopo.actor_id,
+  device_id: escopo.device_id,
+  csrf: "",
+  properties: [{ id: escopo.property_id, name: propriedade }],
+};
+
+// Adaptador restrito ao empacotamento desta prévia sem servidor.
+export async function request(path: string) {
+  if (path === "farm")
+    return {
+      name: propriedade,
+      owner: "Titular de demonstração",
+      version: "1",
+      detail: {
+        managers: "Equipe de teste",
+        location: "Área de demonstração",
+        area: "",
+        productive: "",
+        capacity: "",
+        production: "Ciclo completo",
+        notes: "Amostra isolada para avaliação visual.",
+        units: ["Pasto", "Piquete", "Curral"].map((kind) => ({
+          kind,
+          name: kind + " de teste",
+          area: "",
+          capacity: "",
+        })),
+        documents: ["Documento de exemplo"],
+      },
+    };
+  if (path === "team")
+    return {
+      catalog: escopo.permissions,
+      members: [
+        {
+          id: uid(80),
+          name: "Funcionário de demonstração",
+          active: true,
+          revision: "1",
+          permissions: ["animals.read", "animals.offline", "weights.read"],
+        },
+      ],
+    };
+  throw Error("A prévia permite apenas consulta.");
+}
+export function transport(): never {
+  throw Error("Não há servidor na prévia.");
+}

@@ -1,6 +1,8 @@
 # Agropecuária Vale das Araras · Iconografia de campo 08.5
 
-Galeria para decisão visual. A versão 08.4 está preservada no commit `486e810`. As propostas ainda aguardam aprovação. Nenhuma delas é importada pela aplicação em produção.
+**[Abrir a avaliação da Gravura refinada no aplicativo](previa/README.md)**
+
+Esta página registra a primeira rodada de comparação do commit `46a5aae`. A versão 08.4 está preservada em `486e810`. A proposta A foi escolhida como base. A opção geométrica permanece somente no arquivo histórico desta rodada.
 
 **[Baixar a galeria em ZIP](avaliacao/Vale-das-Araras-08.5-Iconografia.zip)**
 
