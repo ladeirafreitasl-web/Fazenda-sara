@@ -5,7 +5,10 @@ import { mkdirSync, readFileSync } from "node:fs";
 import { env } from "node:process";
 import { chromium } from "playwright-core";
 
-const html = readFileSync(".npm-cache/gravura085/previa/index.html", "utf8");
+const pasta = ".npm-cache/gravura085/previa/";
+const html = readFileSync(pasta + "index.html", "utf8");
+const galeria = readFileSync(pasta + "galeria.html", "utf8");
+assert.equal(galeria.replace("<body data-galeria>", "<body>"), html);
 assert.doesNotMatch(html, /fetch\(|indexedDB|serviceWorker|\/api\//);
 const out = "galeria/previa/avaliacao";
 const browser = await chromium.launch({
@@ -23,6 +26,11 @@ try {
   const url = "http://demonstracao.invalid/";
   const erros = [];
   await ctx.route("**/*", (r) => {
+    if (r.request().url() === url + "galeria.html")
+      return r.fulfill({
+        contentType: "text/html; charset=utf-8",
+        body: galeria,
+      });
     if (r.request().url() === url)
       return r.fulfill({ contentType: "text/html; charset=utf-8", body: html });
     erros.push(r.request().url().slice(0, 120));
@@ -79,28 +87,16 @@ try {
   async function comparar(tema, width) {
     await botao("Comparar ícones");
     await modal.waitFor();
-    const opcoes = modal.locator(".alternativas-085 button");
-    assert.equal(await opcoes.count(), 9);
-    const tamanhos = await opcoes.evaluateAll((lista) =>
-      lista.map((el) => {
-        const [grande, menu] = el.querySelectorAll("[data-amostra]");
-        const r = menu.getBoundingClientRect();
-        return (
-          grande.getBoundingClientRect().width > 44 &&
-          r.width === 28 &&
-          r.height === 28 &&
-          grande.dataset.amostra === menu.dataset.amostra
-        );
-      }),
-    );
-    assert(tamanhos.every(Boolean));
-    await dimensoes();
-    if (width === 834 || width === 390)
-      await captura("escolhas-" + width + "-" + tema, modal);
-    await botao("Família", modal);
     const linhas = modal.locator(".linhas-085 button");
     assert.equal(await linhas.count(), 13);
-    assert.equal(await linhas.locator("svg").count(), 39);
+    assert.equal(await linhas.locator("svg").count(), 26);
+    assert.equal(await linhas.locator("[data-amostra]").count(), 13);
+    if (width === 834 || width === 390) {
+      await botao("28 px", modal);
+      await botao("Rebanho", modal);
+      await modal.locator(".linhas-085").evaluate((el) => (el.scrollTop = 0));
+      await captura("galeria-" + width + "-" + tema, modal);
+    }
     for (const n of [20, 24, 28, 32]) {
       await botao(n + " px", modal);
       await dimensoes();
@@ -113,17 +109,20 @@ try {
             b.height > 0 &&
             getComputedStyle(el).visibility === "visible";
           const recorte =
-            el.hasAttribute("data-gravura") &&
+            el.hasAttribute("data-motivo") &&
             (b.x < 0 || b.y < 0 || b.x + b.width > 40 || b.y + b.height > 40);
           return legivel && !recorte && r.height === r.width ? r.width : -1;
         }),
       );
       assert.deepEqual([...new Set(sizes)], [n]);
     }
-    await botao("Financeiro", modal);
+    await botao("Sanidade", modal);
+    await modal.getByRole("heading", { name: "Sanidade" }).waitFor();
     if (width === 834) await captura("comparacao-" + tema, modal);
-    await botao("Reprodução", modal);
+    await botao("Módulo anterior", modal);
     await modal.getByRole("heading", { name: "Reprodução" }).waitFor();
+    await botao("Próximo módulo", modal);
+    await modal.getByRole("heading", { name: "Sanidade" }).waitFor();
     await botao("Fechar comparação");
   }
   const menu = p.locator(".sidebar:visible");
@@ -160,9 +159,9 @@ try {
           0.1
       )
         erros.push("marca sobreposta");
-      for (const svg of el.querySelectorAll("[data-gravura]")) {
+      for (const svg of el.querySelectorAll("[data-motivo]")) {
         const r = svg.getBoundingClientRect();
-        if (r.width !== 28 || r.height !== 28) erros.push(svg.dataset.gravura);
+        if (r.width !== 28 || r.height !== 28) erros.push(svg.dataset.motivo);
       }
       return erros;
     });
@@ -171,62 +170,32 @@ try {
       [],
       JSON.stringify(p.viewportSize()) + " · " + falhas,
     );
-    assert.equal(await menu.locator("[data-gravura]").count(), 13);
+    assert.equal(await menu.locator("[data-motivo]").count(), 13);
   }
-  async function testarEscolhas(tema) {
+  async function testarTroca() {
     await tela(834, 1112);
-    await botao("Comparar ícones");
-    const fila = ["R1", "S1", "P1"];
-    for (const seq of [
-      ["R2", "S3", "P2"],
-      ["R3", "S2", "P3"],
-      ["R1", "S1", "P1"],
-    ]) {
-      for (const [i, cod] of seq.entries()) {
-        const op = modal.locator(
-          'button:has(.real-085 [data-amostra="' + cod + '"])',
-        );
-        await op.tap();
-        fila[i] = cod;
-        assert.equal(
-          await modal.locator("output").innerText(),
-          fila.join(" · "),
-        );
-        assert.equal(
-          await modal.locator(".alternativas-085 [aria-pressed=true]").count(),
-          3,
-        );
-        assert.equal(
-          await p
-            .locator(".herd-total svg[data-amostra]")
-            .getAttribute("data-amostra"),
-          fila[0],
-        );
-        assert.equal(
-          await p
-            .locator(".agenda svg[data-amostra]")
-            .first()
-            .getAttribute("data-amostra"),
-          fila[1],
-        );
-      }
-      await botao("Ver no menu");
+    for (const anterior of [true, false]) {
+      await botao(anterior ? "Anterior" : "Nova");
+      assert.equal(
+        await p.locator(".herd-total svg[data-amostra]").count(),
+        anterior ? 1 : 0,
+      );
+      assert.equal(
+        await p.locator(".agenda [data-amostra]").count(),
+        anterior ? 4 : 0,
+      );
+      await botao("Abrir menu");
       await conferirMenu();
-      for (const cod of seq)
-        assert.equal(
-          await menu.locator('[data-amostra="' + cod + '"]').count(),
-          1,
-        );
+      assert.equal(
+        await menu.locator("[data-amostra]").count(),
+        anterior ? 13 : 0,
+      );
       await botao("Fechar menu");
-      await botao("Comparar ícones");
     }
-    if (tema === "escuro") {
-      for (const cod of ["R2", "S3", "P2"])
-        await modal
-          .locator('button:has(.real-085 [data-amostra="' + cod + '"])')
-          .tap();
-    }
-    await botao("Fechar comparação");
+    await botao("Comparar ícones");
+    await botao("Ver no menu", modal);
+    await conferirMenu();
+    await botao("Fechar menu");
   }
   async function paisagem(tema) {
     for (const [w, h] of [
@@ -249,22 +218,25 @@ try {
   const campo = p.locator(".field-nav");
   async function caderno(tema) {
     await campo.waitFor();
-    assert.equal(await campo.locator("svg[data-gravura]").count(), 6);
+    assert.equal(await campo.locator("svg[data-motivo]").count(), 6);
     assert.equal(await p.locator("button.herd-row").count(), 6);
     await dimensoes();
     if (tema === "escuro") await tela(390, 844);
     await p.locator("button.herd-row").first().tap();
     await p.locator(".sections").waitFor();
     await dimensoes();
-    for (const cod of tema === "claro"
-      ? ["R1", "P1", "S1"]
-      : ["R2", "P2", "S3"]) {
+    for (const id of ["rebanho", "reproducao", "sanidade"]) {
       assert.equal(
-        await p.locator('.sections [data-amostra="' + cod + '"]').count(),
+        await p
+          .locator('.sections [data-motivo="' + id + '"]:not([data-amostra])')
+          .count(),
         1,
       );
     }
     if (tema === "claro") await captura("ficha");
+    await botao("Anterior");
+    await p.locator('.sections [data-amostra="S1"]').waitFor();
+    await botao("Nova");
     await botao("Pesagens", p.locator(".sections"));
     await botao("Indicadores", campo);
     assert.equal(await p.locator(".chart-total strong").innerText(), "6");
@@ -294,6 +266,25 @@ try {
     await p.locator(".herd-total").waitFor();
   }
   try {
+    await p.goto(url + "galeria.html");
+    await modal.waitFor();
+    await botao("Usar tema escuro", modal);
+    await botao("Usar tema claro", modal);
+    for (const row of await modal.locator(".linhas-085 button").all()) {
+      await row.tap();
+      assert.equal(
+        await row.innerText(),
+        await modal.locator("h2").innerText(),
+      );
+      assert.equal(await modal.locator(".par-085 svg").count(), 2);
+      assert.equal(
+        await modal
+          .locator(".menu-real-085 svg")
+          .evaluate((el) => el.getBoundingClientRect().width),
+        28,
+      );
+    }
+    await botao("Fechar comparação");
     await p.goto(url);
     await p.getByText("Dados de demonstração").waitFor();
     for (const tema of ["claro", "escuro"]) {
@@ -306,8 +297,8 @@ try {
         await p.locator("html").getAttribute("data-theme"),
         tema === "claro" ? "light" : "dark",
       );
-      assert.equal(await p.locator(".agenda [data-gravura]").count(), 4);
-      await testarEscolhas(tema);
+      assert.equal(await p.locator(".agenda [data-motivo]").count(), 4);
+      await testarTroca();
       await paisagem(tema);
       for (const [w, h] of [
         [320, 640],
@@ -342,7 +333,7 @@ try {
       assert.equal(await p.locator(".chart-total strong").innerText(), "480");
       await p.getByRole("checkbox", { name: /Pesagem do lote/ }).check();
       await botao("Financeiro");
-      await p.locator('.module-masthead [data-gravura="financeiro"]').waitFor();
+      await p.locator('.module-masthead [data-motivo="financeiro"]').waitFor();
       await botao("Fechar");
       await tela(834, 1112);
       await botao("Abrir menu");
@@ -355,7 +346,7 @@ try {
       assert.deepEqual(erros, []);
       log(
         tema +
-          " · 8 dimensões · 9 alternativas · 13 trios × 4 escalas · menu, temas, painel e caderno offline OK",
+          " · 8 dimensões · 13 pares × 4 escalas · menu, temas, painel e caderno offline OK",
       );
     }
   } catch (err) {

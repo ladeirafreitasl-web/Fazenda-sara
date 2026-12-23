@@ -1,6 +1,6 @@
 # Agropecuária Vale das Araras · Iconografia de campo 08.5
 
-**[Abrir a avaliação da Gravura refinada no aplicativo](previa/README.md)**
+**[Abrir a prévia e a galeria das silhuetas geométricas](previa/README.md)**
 
 Esta página registra a primeira rodada de comparação do commit `46a5aae`. A versão 08.4 está preservada em `486e810`. A proposta A foi escolhida como base. A opção geométrica permanece somente no arquivo histórico desta rodada.
 

@@ -100,9 +100,14 @@ const html = `<!doctype html><html lang="pt-BR" data-theme="light">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#121411">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; font-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
-<title>${app ? "Gravura · Prévia 08.5" : "Iconografia de campo"} · Agropecuária Vale das Araras</title>
+<title>${app ? "Silhuetas · Prévia 08.5" : "Iconografia de campo"} · Agropecuária Vale das Araras</title>
 <link rel="icon" href="${embed("/favicon.svg")}"><style>${css}</style></head>
 <body><div id="root"></div><script>${js}</script></body></html>`;
 mkdirSync(out, { recursive: true });
 writeFileSync(out + "/index.html", html);
+if (app)
+  writeFileSync(
+    out + "/galeria.html",
+    html.replace("<body>", "<body data-galeria>"),
+  );
 log(out + "/index.html", Buffer.byteLength(html), "bytes");
