@@ -5,6 +5,7 @@ import { Workspace } from "@/features/field/Workspace";
 import type { Vault } from "@/data/local/vault";
 import { Amostras } from "@/components/FarmIcons";
 import { Galeria, anteriores } from "./Galeria";
+import { Prova } from "../reproducao/Prova";
 import { dados, escopo, sessao, propriedade } from "./dados";
 
 function Campo() {
@@ -67,11 +68,14 @@ function Previa() {
       document.removeEventListener("click", navegar);
     };
   }, []);
+  const tela = campo ? <Campo /> : <App />;
+  if (import.meta.env.VITE_PROVA_REPRODUCAO)
+    return <Prova campo={campo}>{tela}</Prova>;
   return (
     <>
       <Galeria campo={campo} anterior={anterior} trocar={trocar} />
       <Amostras.Provider value={anterior ? anteriores : {}}>
-        {campo ? <Campo /> : <App />}
+        {tela}
       </Amostras.Provider>
     </>
   );

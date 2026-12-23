@@ -1,0 +1,99 @@
+.comparar-085.prova-repro {
+  width: min(856px, 100% - 20px);
+  font-size: 0.9rem;
+  container-type: inline-size;
+}
+.prova-repro header button {
+  padding: 0 6px;
+  font-weight: 600;
+}
+.prova-corpo {
+  padding: var(--margem);
+}
+.prova-corpo h2 {
+  font: 520 clamp(1.85rem, 5vw, 2.65rem)/1.1 var(--font-serif);
+  letter-spacing: -0.035em;
+}
+.prova-corpo p {
+  color: var(--color-muted-foreground);
+  margin-top: 6px;
+}
+.prova-opcoes {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(10px, 1.6vw, 16px);
+  margin-block: var(--margem);
+}
+.prova-opcoes button {
+  display: grid;
+  gap: clamp(12px, 2.5vw, 24px);
+  padding: 12px;
+  background: var(--color-background);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-panel);
+  color: var(--color-primary);
+}
+.prova-opcoes button:hover {
+  border-color: var(--color-secondary);
+}
+.prova-opcoes button[aria-pressed="true"] {
+  border-color: var(--color-primary);
+  box-shadow: inset 0 0 0 1px var(--color-primary);
+}
+.prova-nome,
+.prova-corpo footer {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  justify-content: space-between;
+  font-weight: 650;
+}
+.prova-nome {
+  padding: 2px 4px;
+}
+.prova-opcoes button > svg {
+  place-self: center;
+}
+.prova-opcoes .nav-link {
+  justify-content: center;
+  color: var(--color-primary-foreground);
+  background: var(--color-navigation);
+}
+.prova-corpo footer span {
+  color: var(--color-muted-foreground);
+  font-size: 0.85rem;
+}
+@container (width < 685px) {
+  .prova-opcoes {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+  .prova-opcoes button {
+    grid-template-columns: minmax(0, 1fr) minmax(160px, 55%);
+    grid-template-rows: 1fr auto;
+    align-items: center;
+    gap: 6px;
+    padding: 8px;
+    font-size: 0.82rem;
+  }
+  .prova-opcoes button > svg {
+    grid-area: 1/1/3;
+    width: min(100%, 28cqi, 14dvh);
+    height: auto;
+  }
+  .prova-opcoes .nav-link {
+    padding-inline: 5px;
+    gap: 10px;
+  }
+}
+@container (width < 420px) {
+  .prova-repro header button span {
+    display: none;
+  }
+  .prova-corpo footer span {
+    font-size: 0.78rem;
+  }
+  .prova-corpo p {
+    font-size: 0.83rem;
+  }
+}

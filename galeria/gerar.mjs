@@ -6,9 +6,14 @@ import { mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { argv } from "node:process";
 import { resolve } from "node:path";
 
-const app = argv.includes("--previa");
+const reproducao = argv.includes("--reproducao");
+const app = reproducao || argv.includes("--previa");
 const base = app ? "galeria/previa" : "galeria";
-const out = app ? ".npm-cache/gravura085/previa" : ".npm-cache/085/previa";
+const out = reproducao
+  ? ".npm-cache/reproducao085/previa"
+  : app
+    ? ".npm-cache/gravura085/previa"
+    : ".npm-cache/085/previa";
 const read = (path) => readFileSync(path, "utf8");
 const mime = { svg: "image/svg+xml", woff2: "font/woff2", webp: "image/webp" };
 function embed(path) {
@@ -32,7 +37,8 @@ const css = (
   "\n" +
   (campo ? read("dist/assets/" + campo) : "") +
   "\n" +
-  read(base + "/estilo.css")
+  read(base + "/estilo.css") +
+  (reproducao ? "\n" + read("galeria/reproducao/estilo.css") : "")
 ).replace(
   /url\(["']?(\/[^)"']+)["']?\)/g,
   (_, path) => "url(" + embed(path) + ")",
@@ -48,7 +54,10 @@ const bundle = await build({
   target: "es2022",
   minify: true,
   loader: { ".css": "empty" },
-  define: { "process.env.NODE_ENV": '"production"' },
+  define: {
+    "process.env.NODE_ENV": '"production"',
+    "import.meta.env.VITE_PROVA_REPRODUCAO": JSON.stringify(reproducao),
+  },
   plugins: app
     ? [
         {
@@ -100,12 +109,12 @@ const html = `<!doctype html><html lang="pt-BR" data-theme="light">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#121411">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; font-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
-<title>${app ? "Silhuetas · Prévia 08.5" : "Iconografia de campo"} · Agropecuária Vale das Araras</title>
+<title>${reproducao ? "Reprodução · Prévia 08.5" : app ? "Silhuetas · Prévia 08.5" : "Iconografia de campo"} · Agropecuária Vale das Araras</title>
 <link rel="icon" href="${embed("/favicon.svg")}"><style>${css}</style></head>
 <body><div id="root"></div><script>${js}</script></body></html>`;
 mkdirSync(out, { recursive: true });
 writeFileSync(out + "/index.html", html);
-if (app)
+if (app && !reproducao)
   writeFileSync(
     out + "/galeria.html",
     html.replace("<body>", "<body data-galeria>"),
