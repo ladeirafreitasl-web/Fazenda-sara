@@ -72,7 +72,7 @@ try {
     sid,
     jwt: id(),
     csrf: id(),
-    assurance: "aal1",
+    assurance: "aal2",
     expires: Date.now() + 300000,
   };
   const handle = id();
@@ -113,12 +113,28 @@ try {
     session_id: sid,
     aal: t.assurance,
   });
-  const push = () =>
+  const weight = () => ({
+    ...command,
+    kind: "weights",
+    op_id: id(),
+    data: {
+      id: id(),
+      animal_id: command.data.id,
+      base_version: "1",
+      weight_kg: "310.250",
+      method: "manual",
+      source_ref: null,
+    },
+  });
+  const push = (
+    op: typeof command | ReturnType<typeof weight> = command,
+    identity = claims,
+  ) =>
     sql.begin(async (tx) => {
       await tx`set local role authenticated`;
-      await tx`select set_config('request.jwt.claims',${claims},true)`;
+      await tx`select set_config('request.jwt.claims',${identity},true)`;
       const [row] =
-        await tx`select api.push_command(${tx.json(command)}::jsonb) as receipt`;
+        await tx`select api.push_command(${tx.json(op)}::jsonb) as receipt`;
       return row.receipt;
     });
   const [one, two] = await Promise.all([push(), push()]);
@@ -126,6 +142,63 @@ try {
   assert.deepEqual(one, two);
   const [row] = await sql`select count(*)::int as n from core.animals`;
   assert.equal(row.n, 1);
+  // Dois vínculos e aparelhos distintos no mesmo rebanho. A sessão da equipe
+  // usa o contrato local de Auth, com as permissões efetivas do PostgreSQL.
+  const staff = person();
+  await sql.begin(async (tx) => {
+    await tx`insert into auth.users values(${staff.user})`;
+    await tx`insert into core.profiles(id,display_name) values(${staff.user},'Equipe de teste')`;
+    await tx`insert into core.memberships(id,property_id,user_id) values(${staff.member},${p},${staff.user})`;
+    await tx`insert into private.devices(id,user_id) values(${staff.device},${staff.user})`;
+    await tx`insert into private.device_access(property_id,member_id,user_id,device_id,valid_until)
+      values(${p},${staff.member},${staff.user},${staff.device},now()+interval '1 day')`;
+    await tx`insert into private.app_sessions(id,user_id,device_id,handle_digest,encrypted_tokens,assurance,expires_at)
+      values(${staff.session},${staff.user},${staff.device},${id()},'','aal1',now()+interval '30 minutes')`;
+  });
+  const permissions = (revision: string, grants: string[]) =>
+    sql.begin(async (tx) => {
+      await tx`set local role authenticated`;
+      await tx`select set_config('request.jwt.claims',${claims},true)`;
+      const [change] =
+        await tx`select api.set_member(${p},${staff.member},${revision},true,${tx.array(grants)}::text[]) as revision`;
+      return change.revision;
+    });
+  const staffClaims = JSON.stringify({
+    sub: staff.user,
+    session_id: staff.session,
+    aal: "aal1",
+  });
+  const access = [
+    "animals.read",
+    "animals.offline",
+    "weights.read",
+    "weights.offline",
+  ];
+  const staffWeight = (revision: string) => ({
+    ...weight(),
+    actor_id: staff.user,
+    device_id: staff.device,
+    access_revision: `1.${revision}.1`,
+  });
+  const limited = await permissions("1", access);
+  await assert.rejects(push(staffWeight(limited), staffClaims), {
+    code: "42501",
+  });
+  const allowed = await permissions(limited, [...access, "weights.create"]);
+  const stale = staffWeight(allowed);
+  stale.data.weight_kg = "311.000";
+  assert.equal((await push(weight())).status, "applied");
+  const conflict = await push(stale, staffClaims);
+  assert.equal(conflict.status, "conflict");
+  assert.equal(conflict.reason, "version");
+  assert.equal((await push(stale, staffClaims)).status, "conflict");
+  await permissions(allowed, access);
+  await assert.rejects(push(stale, staffClaims), { code: "42501" });
+  const [result] =
+    await sql`select count(*)::int as n, min(weight_kg)::float as kg,
+    (select count(*)::int from private.sync_conflicts where operation_id = ${stale.op_id}) as conflicts
+    from core.weights where animal_id = ${command.data.id}`;
+  assert.deepEqual({ ...result }, { n: 1, kg: 310.25, conflicts: 1 });
   await sql.begin(async (tx) => {
     await tx`set local role vda_gateway`;
     const store = new SessionStore(
@@ -138,7 +211,7 @@ try {
   });
   await assert.rejects(push(), { code: "42501" });
   console.log(
-    "PostgreSQL nativo passou em migrações, diretório, limites, sessão, reenvios simultâneos e revogação.",
+    "PostgreSQL nativo passou em migrações, diretório, limites, sessão, reenvios simultâneos, permissões da equipe, conflito de versão e revogação.",
   );
 } finally {
   await sql.end();

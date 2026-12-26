@@ -20,6 +20,16 @@
 .herd-distribution [data-phase="Engorda"] {
   --phase: var(--plot-engorda);
 }
+.herd-distribution [data-phase="Sem informação"] {
+  --phase: var(--color-foreground);
+}
+.chart-key [data-phase="Sem informação"] :is(.phase-name, .phase-track span) {
+  --hachura: repeating-linear-gradient(
+    135deg,
+    var(--color-card) 0 1.5px,
+    transparent 1.5px 5px
+  );
+}
 .phase-chart {
   position: relative;
   flex: none;
@@ -95,7 +105,7 @@
   width: 10px;
   height: 10px;
   flex: none;
-  background: var(--phase);
+  background: var(--phase) var(--hachura, none);
   border-radius: 4px 4px 4px 0;
 }
 .phase-values {
@@ -129,7 +139,7 @@
 .phase-track span {
   display: block;
   height: 100%;
-  background: var(--phase);
+  background: var(--phase) var(--hachura, none);
   border-radius: inherit;
 }
 @container distribution (width >= 400px) {

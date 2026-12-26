@@ -22,4 +22,6 @@ node galeria/previa/verificar.mjs --final
 
 - ESLint, TypeScript, 39 testes automatizados, build de produção e `npm run test:visual` passaram. O Chromium instalou e abriu a PWA, recarregou o painel offline e preservou a escolha do tema após reiniciar.
 - O HTML foi testado com rede desligada em oito dimensões, nos temas claro e escuro. O verificador conferiu o mesmo SVG no menu, na janela do módulo e na ficha, além da navegação, do simulador, da agenda e do bloqueio de gravação. O ZIP contém o mesmo HTML servido na porta 5173.
-- `npm run test:pwa` usou uma API simulada. O cadastro e a pesagem sobreviveram à recarga offline e à troca de tema. O envio de ambos foi verificado na reconexão. O teste interrompeu na verificação de contraste do gráfico operacional entre Recria e Sem informação, em `tests/pwa.ts:229`. A [pendência anterior](../previa/README.md) permanece. A paleta e os critérios do teste foram preservados.
+- `npm run test:pwa` com API simulada passou, inclusive na verificação de contraste. O backend local com Auth, PostgREST e PostgreSQL reais também passou no ensaio de fechamento e reabertura offline, perda de resposta e reenvio. Veja os [resultados e limites do encerramento](../../docs/etapa-08.5-encerramento.md).
+
+Para conferir a hachura de **Sem informação**, abra **Caderno de campo → Indicadores**. Uma das seis fichas sintéticas do HTML está sem fase. O painel inicial mantém o exemplo com 480 animais. [Ver tema claro](fases-claro.png) · [Ver tema escuro](fases-escuro.png)

@@ -255,6 +255,15 @@ try {
     await botao("Pesagens", p.locator(".sections"));
     await botao("Indicadores", campo);
     assert.equal(await p.locator(".chart-total strong").innerText(), "6");
+    if (final) {
+      const grafico = p.locator(".herd-distribution");
+      const semFase = grafico.locator('li[data-phase="Sem informação"]');
+      assert.equal(await semFase.locator("strong").innerText(), "1");
+      assert.equal(await grafico.locator("circle[data-phase]").count(), 4);
+      assert.equal(await grafico.locator("pattern").count(), 1);
+      await dimensoes();
+      await captura("fases-" + tema, grafico);
+    }
     for (const area of ["Pesagens", "Lotes", "Propriedade", "Equipe"]) {
       await botao(area, campo);
       await p.getByRole("heading", { name: area, level: 1 }).waitFor();

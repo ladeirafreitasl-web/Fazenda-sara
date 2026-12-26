@@ -51,7 +51,21 @@ it("reage aos totais recebidos sem controles ou exemplos na distribuição opera
   screen.getByText("75%");
   screen.getByText("25%");
   expect(container.querySelector(".chart-total strong")?.textContent).toBe("4");
+  const slice = () =>
+    container.querySelector('circle[data-phase="Sem informação"]');
+  const hatch = container.querySelector("pattern")!;
+  expect(slice()?.getAttribute("stroke")).toBe(`url(#${hatch.id})`);
+  expect(slice()?.getAttribute("stroke-dasharray")).toBe("25 100");
+  expect(slice()?.getAttribute("stroke-dashoffset")).toBe("-75");
   expect(container.querySelector("button, input, select")).toBeNull();
+  rerender(
+    <HerdDistribution data={herdDistribution([["Sem informação", 4]])} />,
+  );
+  expect(slice()?.getAttribute("stroke-dasharray")).toBe("100 100");
+  screen.getByText("100%");
+  rerender(<HerdDistribution data={herdDistribution([["Recria", 4]])} />);
+  expect(slice()).toBeNull();
+  expect(container.querySelector("pattern")).toBeNull();
   expect(screen.queryByText("480")).toBeNull();
 });
 

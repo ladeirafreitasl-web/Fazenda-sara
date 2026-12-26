@@ -1,6 +1,8 @@
 import { chromium } from "playwright-core";
 import { build, preview } from "vite";
 import { checkScreen } from "./appearance";
+import { mkdtempSync, rmSync } from "node:fs";
+import { resolve } from "node:path";
 import { randomUUID } from "node:crypto";
 import assert from "node:assert/strict";
 import { setTimeout as wait } from "node:timers/promises";
@@ -27,23 +29,26 @@ export async function fieldBrowser(
       preview: { port: 4396, host: "127.0.0.1", strictPort: true },
     });
   let site = await serve(upgrade ? await buildPrevious(define) : outDir);
-  const browser = await chromium.launch({
-    executablePath: process.env.CHROMIUM_BIN ?? "/usr/bin/chromium",
-    headless: true,
-  });
-  try {
-    const context = await browser.newContext({
+  const profile = mkdtempSync(resolve(".npm-cache/turno-"));
+  const errors: string[] = [];
+  async function launch() {
+    const context = await chromium.launchPersistentContext(profile, {
+      executablePath: process.env.CHROMIUM_BIN ?? "/usr/bin/chromium",
+      headless: true,
       viewport: { width: 1024, height: 1080 },
       locale: "pt-BR",
     });
-    let page = await context.newPage();
     context.setDefaultTimeout(12000);
     context.on("response", (r) => {
       if (r.url().includes("/api/") && r.status() >= 400)
         console.error(new URL(r.url()).pathname, r.status());
     });
-    const errors: string[] = [];
     context.on("weberror", (e) => errors.push(e.error().name));
+    return context;
+  }
+  let context = await launch();
+  try {
+    let page = context.pages()[0];
     await page.addInitScript(
       (device) => localStorage.setItem("vda-field-device", device),
       login.device_id,
@@ -57,7 +62,7 @@ export async function fieldBrowser(
       page.locator("select[name=" + name + "]").selectOption(value);
     const shown = (text: string | RegExp) =>
       page.getByText(text, { exact: true }).first().waitFor();
-    async function enter() {
+    async function enter(loseReceipt = false) {
       // O provedor rejeita a reutilização do mesmo TOTP. Respeitar o próximo intervalo real.
       while (
         Math.floor(Date.now() / 30000) <= Math.floor(lastUse / 30000) ||
@@ -70,8 +75,34 @@ export async function fieldBrowser(
       await fill("otp", factor.generate());
       await click("Entrar");
       await shown("Preparar para o campo");
-      await fill("phrase", phrase);
-      await click("Abrir e sincronizar");
+      if (loseReceipt) {
+        // O servidor local grava o comando, mas a primeira resposta não chega ao aparelho.
+        const push = "**/api/sync/push";
+        let receipt: { op_id: string; status: string } | undefined;
+        await page.route(
+          push,
+          async (route) => {
+            const response = await route.fetch();
+            receipt = await response.json();
+            await route.abort("connectionreset");
+          },
+          { times: 1 },
+        );
+        await fill("phrase", phrase);
+        await click("Abrir e sincronizar");
+        await shown(/Não foi possível abrir o cofre/);
+        assert.equal(receipt?.status, "applied");
+        const repeated = page.waitForResponse(push);
+        await fill("phrase", phrase);
+        await click("Abrir e sincronizar");
+        assert.deepEqual(await (await repeated).json(), receipt);
+        console.log(
+          "API real · resposta perdida após gravação e recibo idêntico no reenvio.",
+        );
+      } else {
+        await fill("phrase", phrase);
+        await click("Abrir e sincronizar");
+      }
       try {
         await shown("Novo animal");
       } catch (error) {
@@ -189,10 +220,29 @@ export async function fieldBrowser(
       console.log(
         "Atualização 50da48b → versão atual na mesma origem · nova marca, cofre e 7 pendências verificados sem conexão.",
       );
+    } else {
+      await shown("7 pendências");
+      await context.close();
+      context = await launch();
+      await context.setOffline(true);
+      page = context.pages()[0];
+      await page.goto("http://127.0.0.1:4396/campo");
+      await fill("phrase", phrase);
+      await click("Desbloquear cópia local");
+      await shown("7 pendências");
+      await shown("T-110");
+      await click("Pesagens");
+      await page
+        .getByText(/310,250 kg/)
+        .first()
+        .waitFor();
+      console.log(
+        "Chromium encerrado e reaberto offline · 7 pendências, edição e peso preservados.",
+      );
     }
     await context.setOffline(false);
     await page.reload();
-    await enter();
+    await enter(!upgrade);
     await shown("T-110");
     await shown("Fila em dia");
     await capture("rebanho-tablet", 900);
@@ -230,7 +280,8 @@ export async function fieldBrowser(
       "Chromium · reconexão, reenvio, leituras, busca e telas de 360 a 1440 px passaram.",
     );
   } finally {
-    await browser.close();
+    await context.close();
+    rmSync(profile, { recursive: true, force: true });
     await site.close();
   }
 }

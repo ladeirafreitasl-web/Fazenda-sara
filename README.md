@@ -6,6 +6,8 @@ Gestão de pecuária de corte em ciclo completo. O painel da Agropecuária Vale 
 
 A opção C, **Fertilidade e fecundação**, é o ícone de Reprodução no menu, no módulo e na ficha individual. Consulte a [prévia interativa para tablet e as validações](galeria/final/README.md).
 
+O [encerramento técnico da Etapa 08.5](docs/etapa-08.5-encerramento.md) detalha a hachura de **Sem informação**, os testes offline com API simulada e serviços locais reais, as limitações do piloto e a proposta para a próxima etapa.
+
 ## Etapa 08.3 · Distribuição do rebanho
 
 No painel, use **Rebanho por fase → Simular distribuição** para digitar quantidades ou ajustá-las com os botões de mais e menos. **Restaurar** recupera os valores iniciais. O caderno de campo usa a mesma visualização somente para leitura dos animais ativos confirmados. Consulte a [galeria e as regras de cálculo](docs/etapa-08.3-painel.md).

@@ -52,7 +52,11 @@ const base = snapshotSchema.parse({
     sex: a[1],
     breed: a[2],
     category: a[3],
-    phase: phases[a[4]],
+    // Apenas o HTML de encerramento exemplifica uma ficha sem fase informada.
+    phase:
+      import.meta.env.VITE_PREVIA_FINAL && a[0] === "D-105"
+        ? null
+        : phases[a[4]],
     origin: "Entrada demonstrativa",
     born_on: animals[i].born_on,
     entered_on: data(95).slice(0, 10),

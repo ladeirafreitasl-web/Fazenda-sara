@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { useId, type ReactNode } from "react";
 import { heads, type HerdDistributionData } from "@/lib/herdDistribution";
 import "./herd-distribution.css";
 
@@ -10,6 +10,7 @@ interface Props {
 
 // A mesma distribuição alimenta a rosca, a legenda acessível e as barras.
 export function HerdDistribution({ data, byHead = true, renderCount }: Props) {
+  const hatch = useId();
   const { total, segments } = data;
   const slices = segments.filter((item) => item.count > 0);
   return (
@@ -20,6 +21,20 @@ export function HerdDistribution({ data, byHead = true, renderCount }: Props) {
     >
       <div className="phase-chart">
         <svg viewBox="0 0 160 160" fill="none" aria-hidden="true">
+          {slices.some(({ name }) => name === "Sem informação") && (
+            <defs>
+              <pattern
+                id={hatch}
+                patternUnits="userSpaceOnUse"
+                width="6"
+                height="6"
+                patternTransform="rotate(-45)"
+              >
+                <rect width="6" height="6" fill="var(--color-foreground)" />
+                <rect width="1.8" height="6" fill="var(--color-card)" />
+              </pattern>
+            </defs>
+          )}
           <g transform="rotate(-90 80 80)" strokeWidth="24">
             <circle cx="80" cy="80" r="66" stroke="var(--color-border)" />
             {slices.map(({ name, share, start }) => (
@@ -30,7 +45,9 @@ export function HerdDistribution({ data, byHead = true, renderCount }: Props) {
                 cy="80"
                 r="66"
                 pathLength="100"
-                stroke="var(--phase)"
+                stroke={
+                  name === "Sem informação" ? `url(#${hatch})` : "var(--phase)"
+                }
                 strokeDasharray={`${share} 100`}
                 strokeDashoffset={-start}
               />

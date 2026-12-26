@@ -120,19 +120,56 @@ export async function checkScreen(page: Page, name: string, fullPage = true) {
           issues.push("contraste da fase " + color + " " + ratio.toFixed(2));
       }
     }
-    // Evitar que duas fases voltem a parecer iguais, mesmo nos tons intermediários.
+    // Mantém a separação de 1,65:1 entre os verdes e entre Recria e o neutro.
+    // O quarto preenchimento precisa ter textura contrastante nas três marcas.
     for (const key of document.querySelectorAll(".chart-key")) {
       const fills = Array.from(
         key.querySelectorAll(".phase-track span"),
-        (bar) => getComputedStyle(bar).backgroundColor,
+        (bar) => ({
+          name: bar.closest("li")!.dataset.phase,
+          color: getComputedStyle(bar).backgroundColor,
+        }),
       );
-      for (let i = 0; i < fills.length; i++) {
-        for (const other of fills.slice(i + 1)) {
-          if (colors.contrast(fills[i], other) < 1.65)
+      const greens = fills.filter(({ name }) => name !== "Sem informação");
+      for (const [i, fill] of greens.entries()) {
+        for (const other of greens.slice(i + 1)) {
+          if (colors.contrast(fill.color, other.color) < 1.65)
             issues.push(
-              "tons de fases muito próximos " + fills[i] + " e " + other,
+              "tons de fases muito próximos " + fill.name + " e " + other.name,
             );
         }
+      }
+      const missing = key.querySelector('[data-phase="Sem informação"]');
+      if (!missing) continue;
+      const chart = key.closest(".herd-distribution")!;
+      const bar = getComputedStyle(missing.querySelector(".phase-track span")!);
+      const dot = getComputedStyle(
+        missing.querySelector(".phase-name")!,
+        "::before",
+      );
+      const arc = chart.querySelector('circle[data-phase="Sem informação"]');
+      const pattern = chart.querySelector("pattern");
+      const ink = bar.backgroundColor;
+      const recria = greens.find(({ name }) => name === "Recria");
+      if (recria && colors.contrast(ink, recria.color) < 1.65)
+        issues.push("contraste entre Recria e Sem informação");
+      if (
+        !bar.backgroundImage.includes("repeating-linear-gradient") ||
+        dot.backgroundImage !== bar.backgroundImage ||
+        dot.backgroundColor !== ink
+      )
+        issues.push("hachura ausente na legenda ou na barra");
+      if (arc) {
+        const rects = pattern?.querySelectorAll("rect");
+        if (
+          !pattern ||
+          arc.getAttribute("stroke") !== `url(#${pattern.id})` ||
+          rects?.length !== 2 ||
+          getComputedStyle(rects[0]).fill !== ink ||
+          colors.contrast(ink, getComputedStyle(rects[1]).fill) < 3 ||
+          !bar.backgroundImage.includes(getComputedStyle(rects[1]).fill)
+        )
+          issues.push("hachura ausente ou sem contraste na rosca");
       }
     }
     for (const chart of document.querySelectorAll(".phase-chart svg")) {
