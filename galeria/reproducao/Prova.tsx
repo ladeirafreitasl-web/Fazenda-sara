@@ -89,7 +89,7 @@ export function Prova({
         </header>
         <div className="prova-corpo">
           <h2 id="titulo-prova">Reprodução</h2>
-          <p>Escolha uma silhueta para testar no menu a {tamanhoMenu} px.</p>
+          <p>Escolha um ícone para ver no menu a {tamanhoMenu}&nbsp;px.</p>
           <div className="prova-opcoes">
             {variantes.map((v) => (
               <button

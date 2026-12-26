@@ -1,5 +1,5 @@
 .comparar-085.prova-repro {
-  width: min(856px, 100% - 20px);
+  width: min(1060px, 100% - 20px);
   font-size: 0.9rem;
   container-type: inline-size;
 }
@@ -20,7 +20,7 @@
 }
 .prova-opcoes {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: clamp(10px, 1.6vw, 16px);
   margin-block: var(--margem);
 }
@@ -63,13 +63,25 @@
   color: var(--color-muted-foreground);
   font-size: 0.85rem;
 }
-@container (width < 685px) {
+@container (width < 960px) {
+  .prova-opcoes {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .prova-opcoes button {
+    gap: 12px;
+  }
+  .prova-opcoes button > svg {
+    width: clamp(86px, 18dvh, 144px);
+    height: auto;
+  }
+}
+@container (width < 540px) {
   .prova-opcoes {
     grid-template-columns: 1fr;
     gap: 8px;
   }
   .prova-opcoes button {
-    grid-template-columns: minmax(0, 1fr) minmax(160px, 55%);
+    grid-template-columns: minmax(0, 1fr) minmax(176px, 55%);
     grid-template-rows: 1fr auto;
     align-items: center;
     gap: 6px;
@@ -78,7 +90,7 @@
   }
   .prova-opcoes button > svg {
     grid-area: 1/1/3;
-    width: min(100%, 28cqi, 14dvh);
+    width: min(100%, 28cqi, 12dvh);
     height: auto;
   }
   .prova-opcoes .nav-link {
@@ -92,6 +104,10 @@
   }
   .prova-corpo footer span {
     font-size: 0.78rem;
+  }
+  .prova-nome {
+    padding-inline: 0;
+    font-size: 0.79rem;
   }
   .prova-corpo p {
     font-size: 0.83rem;

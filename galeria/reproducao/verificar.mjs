@@ -45,12 +45,13 @@ try {
   // A ordem dos atributos do SVG pode mudar quando o React reutiliza um path.
   const lerDesenho = (svg) =>
     svg
-      .locator("path")
-      .evaluateAll((paths) =>
+      .locator("path, g")
+      .evaluateAll((elementos) =>
         JSON.stringify(
-          paths.map((path) => [
-            path.getAttribute("d"),
-            path.getAttribute("fill"),
+          elementos.map((el) => [
+            el.getAttribute("d"),
+            el.getAttribute("fill"),
+            el.getAttribute("transform"),
           ]),
         ),
       );
@@ -80,16 +81,19 @@ try {
             document.documentElement.scrollWidth <= innerWidth,
         ),
       );
-      if (width === 834)
+      if (width === 1366)
         await modal.screenshot({ path: pasta + "comparacao-" + tema + ".png" });
+      if (width === 834 && tema === "escuro")
+        await modal.screenshot({ path: pasta + "tablet.png" });
       if (width === 390 && tema === "claro")
         await modal.screenshot({ path: pasta + "celular.png" });
       let demais;
       const silhuetas = new Set();
-      for (const letra of "ABC") {
+      for (const letra of "ABCD") {
         const opcao = modal.getByRole("button", {
           name: new RegExp("^Alternativa " + letra),
         });
+        assert(await opcao.evaluate((el) => el.scrollWidth <= el.clientWidth));
         await opcao.tap();
         assert.equal(await opcao.getAttribute("aria-pressed"), "true");
         const ampliado = opcao.locator(":scope > svg");
@@ -123,17 +127,17 @@ try {
         await tocar("Comparar opções");
         await modal.waitFor();
       }
-      assert.equal(silhuetas.size, 3);
+      assert.equal(silhuetas.size, 4);
       assert.deepEqual(erros, []);
       log(
         tema,
         width,
         height,
-        "A B C · menu 28 px e demais ícones preservados",
+        "A B C D · menu 28 px e demais ícones preservados",
       );
     }
     await tocar("Fechar comparação");
-    for (const letra of "ABC") {
+    for (const letra of "ABCD") {
       await tocar(letra, p.locator(".troca-085"));
       assert.equal(await menu.locator(id).getAttribute("data-amostra"), letra);
     }
