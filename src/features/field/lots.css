@@ -3,12 +3,32 @@
   grid-template-columns: minmax(0, 1fr);
   gap: var(--spacing-section);
 }
+.field-ui main:has(.lot-hero) {
+  padding-top: clamp(8px, 1.2vw, 18px);
+  gap: 12px;
+}
+.field-ui .field-hero.lot-hero {
+  padding: 0;
+  gap: 0;
+}
+.field-ui .lot-hero h1 {
+  margin: 0;
+}
+.field-ui .lot-hero ~ .notice {
+  padding: 8px 12px;
+  font-size: 14px;
+}
 .lot-board {
+  --spacing-section: 12px;
+  --card-padding: clamp(14px, 1.6vw, 20px);
   font-variant-numeric: tabular-nums;
 }
-.lot-revision {
-  flex-shrink: 0;
-  max-width: 100%;
+.field-ui .lot-revision {
+  text-align: right;
+  font-size: 12px;
+}
+.field-ui .lot-board .sheet > h2:first-child {
+  padding-bottom: 10px;
 }
 .lot-code {
   display: inline-block;
@@ -36,7 +56,7 @@
 .lot-meta {
   gap: 10px 20px;
   color: var(--color-muted-foreground);
-  margin-top: calc(-0.6 * var(--spacing-section));
+  margin-top: -4px;
   font-size: 14px;
 }
 .lot-meta > span:not(.pill) {
@@ -50,16 +70,48 @@
 .field-ui .lot-caption small {
   font-size: 14px;
 }
-.field-ui .lot-directory .actions select {
-  width: auto;
-  margin: 0;
-  flex: 0 1 auto;
+.field-ui .lot-board .field-search {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: stretch;
+  gap: 8px;
 }
-.field-ui .lot-directory .finder {
-  min-width: min(230px, 100%);
+.field-ui .lot-board .finder {
+  min-width: 0;
+}
+.field-ui .lot-board .field-search button[aria-expanded="true"] {
+  background: var(--mist);
+  border-color: var(--color-primary);
+}
+.field-ui .lot-board .filters {
+  padding: 10px;
+  gap: 10px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr));
+}
+.field-ui .lot-directory .filters select {
+  margin-top: 0;
+  font-size: 15px;
+}
+.field-ui .lot-board .sheet .lot-caption {
+  margin-top: 8px;
+  gap: 4px 8px;
+}
+.field-ui .lot-caption button {
+  padding-inline: 4px;
+  color: var(--color-primary);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.lot-size {
+  color: var(--color-primary);
+  font-weight: 600;
+}
+.lot-size b {
+  font-size: 1.3rem;
+  font-weight: 700;
 }
 .field-ui .lot-row,
-.field-ui .lot-history button:not(.outline) {
+.field-ui .lot-history .lot-move {
   display: grid;
   gap: 10px 16px;
   align-items: center;
@@ -68,15 +120,15 @@
   width: 100%;
   border-top: 1px solid var(--line);
   border-radius: 0;
-  padding: 16px 12px;
+  padding: 11px 10px;
   font-size: 15px;
   font-weight: 540;
 }
 .field-ui .lot-row {
-  grid-template-columns: 1.6fr 1fr 1.08fr 1fr 1.15fr 20px;
+  grid-template-columns: 1.6fr minmax(101px, 1fr) 1.08fr 1fr 1.15fr 20px;
 }
 .field-ui .lot-row:is(:hover, :focus-visible),
-.field-ui .lot-history button:not(.outline):is(:hover, :focus-visible) {
+.field-ui .lot-history .lot-move:is(:hover, :focus-visible) {
   background: var(--color-background);
   box-shadow: inset 3px 0 var(--color-secondary);
 }
@@ -84,7 +136,7 @@
   font-size: 11px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  padding-block: 12px;
+  padding-block: 9px;
   background: var(--mist);
   color: var(--color-primary);
   font-weight: 700;
@@ -140,7 +192,7 @@
 }
 .lot-totals > div {
   background: var(--paper);
-  padding: clamp(14px, 2vw, 26px);
+  padding: clamp(12px, 1.7vw, 20px);
   min-width: 0;
 }
 .lot-totals > div:first-child {
@@ -190,11 +242,15 @@
   color: var(--color-primary);
 }
 .lot-line {
-  height: 7px;
+  height: 8px;
   display: block;
   background: var(--plot-track);
   border-radius: 2px;
   overflow: hidden;
+}
+[data-theme="dark"] .lot-board .lot-line {
+  background: var(--color-navigation);
+  outline: 1px solid var(--line);
 }
 .lot-line i {
   display: block;
@@ -236,7 +292,7 @@
 }
 .lot-facts div {
   border-bottom: 1px solid var(--line);
-  padding: 12px 0;
+  padding: 9px 0;
   font-size: 14px;
 }
 .lot-facts dt {
@@ -255,14 +311,69 @@
 .lot-notes li {
   margin: 9px 0;
 }
-.field-ui .lot-history button:not(.outline) {
-  grid-template-columns: 1fr 1fr 1.6fr 20px;
+.field-ui .lot-history .lot-move {
+  grid-template-columns: 0.8fr 2fr 1.5fr 20px;
+}
+.field-ui .move-group h3 {
+  font-size: 14px;
+  background: var(--mist);
+  padding: 7px 10px;
+}
+.lot-move strong {
+  display: flex;
+  gap: 5px;
+  align-items: center;
+}
+.lot-move .incoming {
+  color: var(--color-primary);
+}
+.lot-move .outgoing {
+  color: var(--color-muted-foreground);
+}
+.field-ui .lot-history .lot-move > span {
+  min-width: 0;
+}
+.field-ui .ledger.lot-members .herd-row {
+  grid-template-columns: 1.2fr 1.2fr 1fr 1fr 0.65fr;
+  min-height: 0;
+  padding: 8px 10px;
+  gap: 8px;
+}
+.field-ui .lot-members .row-id b {
+  font-size: 16px;
+}
+.field-ui .lot-members .member-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  color: var(--color-primary);
+  font-weight: 700;
+}
+.field-ui .ledger.lot-members .row-state {
+  justify-self: end;
+  text-align: right;
+}
+.field-ui .member-pages {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  text-align: center;
+}
+.field-ui .member-pages button {
+  padding-inline: 8px;
+}
+.field-ui .lot-members .lot-caption h2 {
+  font-size: 1.4rem;
 }
 .lot-history b {
   font-size: 17px;
   color: var(--color-primary);
 }
 .lot-route {
+  display: grid;
+  grid-template-columns: auto auto auto;
+  justify-content: start;
   margin-top: 4px;
   color: var(--color-muted-foreground);
   gap: 5px;
@@ -279,13 +390,6 @@
   .lot-breakdown > div {
     grid-template-columns: 1.6fr 1fr 2.5em 3.7em;
     gap: 5px;
-  }
-  .field-ui .lot-directory .actions select {
-    flex: 1 0 155px;
-  }
-  .field-ui .field-hero:has(.lot-revision) {
-    flex-wrap: wrap;
-    gap: 8px;
   }
   .field-ui .lot-totals dt + dd {
     font-size: clamp(1.6rem, 3.65vw, 2.1rem);
@@ -348,39 +452,97 @@
     font-size: 13px;
     color: var(--color-muted-foreground);
   }
-  .field-ui .lot-history button:not(.outline) {
-    grid-template-columns: 1.3fr 1fr 18px;
+  .field-ui .lot-history .lot-move {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2.4fr) 18px;
     gap: 8px;
     padding-inline: 0;
   }
-  .lot-history button:not(.outline) > span:nth-child(3) {
+  .lot-history .lot-move > span:nth-child(3) {
     grid-column: 1/-2;
     font-size: 14px;
   }
-  .lot-history button > svg {
+  .lot-history .lot-move > svg {
     grid-area: 1/3/3/4;
   }
   .field-ui .lot-create form label {
     width: 100%;
   }
-  .field-ui .lot-directory .actions select {
-    flex: 1 0 145px;
+  .field-ui .ledger.lot-members button.herd-row {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+    gap: 4px 8px;
+    padding: 9px 0;
   }
-  .field-ui .field-hero:has(.lot-revision) {
-    display: flex;
+  .lot-members .member-category {
+    grid-area: 2/1;
   }
-  .field-ui .field-hero:has(.lot-revision) > div {
-    display: block;
+  .lot-members .member-sex {
+    grid-area: 2/2;
+  }
+  .field-ui .lot-members .member-weight {
+    grid-area: 1/2;
+  }
+  .field-ui .ledger.lot-members .row-state {
+    grid-area: 1/3/3/4;
+    max-width: 85px;
+  }
+  .field-ui .lot-members .row-state small {
+    flex-wrap: wrap;
+    padding: 2px;
+  }
+  .lot-members .member-category,
+  .lot-members .member-sex {
+    font-size: 13px;
+    color: var(--color-muted-foreground);
+  }
+  .lot-members :is(.member-category, .member-sex) small {
+    display: inline;
+  }
+  .lot-members :is(.member-category, .member-sex) small::before {
+    content: " · ";
+  }
+  .field-ui .lot-board .field-search button {
+    gap: 5px;
+    padding-inline: 8px;
+  }
+  .field-ui .lot-history .filters {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .lot-history .filters label:last-child {
+    grid-column: 1/-1;
   }
 }
-@media (max-width: 520px) {
-  .field-ui .lot-board .finder {
-    flex-basis: 100%;
+@media (max-width: 440px) {
+  .field-ui .lot-board .sheet:not(.lot-create) {
+    padding: 12px;
   }
-  .field-ui .lot-board .filters {
+  .field-ui .lot-history .filters {
     grid-template-columns: minmax(0, 1fr);
   }
-  .field-ui .lot-directory .actions select {
-    flex-basis: 100%;
+  .field-ui .lot-board .field-search {
+    gap: 5px;
+  }
+  .field-ui .lot-members .herd-row small {
+    font-size: 12.5px;
+  }
+  .lot-route {
+    gap: 3px;
+    font-size: 13px;
+  }
+  .field-ui .lot-route svg {
+    width: 15px;
+    height: 15px;
+  }
+}
+@media (max-width: 375px) {
+  .field-ui .lot-board .field-search button svg {
+    display: none;
+  }
+  .field-ui .lot-board .finder input[type="search"] {
+    padding-right: 4px;
+    padding-left: 28px;
+  }
+  .field-ui .lot-board .finder svg {
+    left: 6px;
+    width: 16px;
   }
 }

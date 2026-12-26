@@ -10,6 +10,7 @@ async function start() {
   const env = z
     .object({
       APP_ORIGIN: loopback,
+      VDA_PROPERTY_TIMEZONES: z.string().optional(),
       SUPABASE_URL: loopback,
       SUPABASE_PUBLISHABLE_KEY: z.string().startsWith("sb_publishable_"),
       DATABASE_URL: z.string().refine((value) => {
@@ -58,7 +59,25 @@ async function start() {
     await sql.end();
     throw Error();
   }
+  const propertyTimeZones = z
+    .record(
+      z.uuid(),
+      z
+        .string()
+        .min(1)
+        .max(100)
+        .refine((zone) => {
+          try {
+            new Intl.DateTimeFormat("pt-BR", { timeZone: zone });
+            return true;
+          } catch {
+            return false;
+          }
+        }),
+    )
+    .parse(JSON.parse(env.VDA_PROPERTY_TIMEZONES || "{}"));
   const app = createApp({
+    propertyTimeZones,
     origin: env.APP_ORIGIN,
     cookieSecret: env.SESSION_COOKIE_KEY,
     signingKey,

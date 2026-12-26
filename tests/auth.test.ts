@@ -55,6 +55,7 @@ const { privateKey, publicKey } = await crypto.subtle.generateKey(
   ["sign", "verify"],
 );
 const server = createApp({
+  propertyTimeZones: { [p]: "America/Cuiaba", [id()]: "America/Manaus" },
   origin,
   cookieSecret: randomBytes(32).toString("hex"),
   codeKey,
@@ -146,6 +147,10 @@ it("limita o retorno, protege o cookie, exige CSRF, segundo fator e invalida a s
   expect((await verifyPermit(permit, publicKey)).scope.actor_id).toBe(
     ticket.user,
   );
+  expect((await verifyPermit(permit, publicKey)).timeZone).toBe(
+    "America/Cuiaba",
+  );
+  expect((await post("sync/handshake", { p: id() }, headers)).status).toBe(403);
   expect((await post("logout", {}, headers)).ok).toBe(true);
   expect(provider.end).toHaveBeenCalled();
   expect((await post("sync/handshake", { p }, headers)).status).toBe(401);

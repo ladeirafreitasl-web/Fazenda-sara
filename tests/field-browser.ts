@@ -191,7 +191,7 @@ export async function fieldBrowser(
     await click("Movimentações");
     await fill("reason", "Movimentação de teste");
     await click("Registrar movimentação");
-    await shown(/.*Sem lote → Lote de teste.*/);
+    await shown(/Sem lote → T01 · Lote de teste · Movimentação de teste/);
     await capture("movimentacoes", 834);
     await page
       .locator(".sections")
@@ -214,7 +214,7 @@ export async function fieldBrowser(
       await shown("T-110");
       await click("Pesagens");
       await page
-        .getByText(/310,250 kg/)
+        .getByText(/310,3 kg/)
         .first()
         .waitFor();
       console.log(
@@ -233,7 +233,7 @@ export async function fieldBrowser(
       await shown("T-110");
       await click("Pesagens");
       await page
-        .getByText(/310,250 kg/)
+        .getByText(/310,3 kg/)
         .first()
         .waitFor();
       await click("Lotes");
@@ -243,6 +243,7 @@ export async function fieldBrowser(
       await shown("T-110");
       await click("Movimentações");
       await shown("Entrada · Pendente");
+      await shown(/Fuso da propriedade · America\/Sao_Paulo/);
       await shown("7 pendências");
       console.log(
         "Chromium encerrado e reaberto offline · 7 pendências, edição e peso preservados.",
@@ -256,7 +257,7 @@ export async function fieldBrowser(
     await click("Lotes");
     await page.locator("button.lot-row").first().click();
     const totals = page.locator(".lot-totals");
-    await totals.getByText("310,25 kg", { exact: true }).first().waitFor();
+    await totals.getByText("310,3 kg", { exact: true }).first().waitFor();
     assert.equal(await totals.getByText("—", { exact: true }).count(), 1);
     await context.setOffline(true);
     await page.reload();
@@ -266,7 +267,11 @@ export async function fieldBrowser(
     await page.locator("button.lot-row").first().click();
     await shown("100%");
     await capture("lote-confirmado-offline", 834);
+    await click("Movimentações");
+    await shown(/Fuso da propriedade · America\/Sao_Paulo/);
+    await shown("Entrada");
     await click("Animais");
+    await page.locator(".lot-members").getByText("310,3 kg").waitFor();
     await page.getByRole("searchbox", { name: "Buscar animal" }).fill("T-101");
     await page.locator("button.herd-row").click();
     await shown("Brinco T-110");

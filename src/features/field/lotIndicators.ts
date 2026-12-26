@@ -35,6 +35,14 @@ export function weightIndex(weights: Weight[], now = Date.now()) {
   return index;
 }
 
+export function validReadings(days?: Map<number, Reading>) {
+  return days
+    ? [...days]
+        .filter(([, value]) => value.grams !== null)
+        .sort(([a], [b]) => b - a)
+    : [];
+}
+
 export function weightSummary(
   members: Animal[],
   index: ReturnType<typeof weightIndex>,
@@ -46,11 +54,7 @@ export function weightSummary(
   let first = Infinity,
     last = -Infinity;
   for (const a of members) {
-    const days = index.get(a.id);
-    if (!days) continue;
-    const [latest, previous] = [...days]
-      .filter(([, value]) => value.grams !== null)
-      .sort(([a], [b]) => b - a);
+    const [latest, previous] = validReadings(index.get(a.id));
     if (!latest) continue;
     const [day, value] = latest;
     weighed++;

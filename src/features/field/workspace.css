@@ -124,8 +124,9 @@
 }
 .field-ui .topline {
   justify-content: space-between;
-  min-height: 94px;
-  padding-block: 18px;
+  min-height: 72px;
+  padding-block: 9px;
+  row-gap: 5px;
   flex-wrap: wrap;
 }
 .field-ui small {
@@ -236,7 +237,7 @@
 }
 .field-ui .field-nav {
   border-top: 1px solid var(--color-nav-rule);
-  padding-block: 10px;
+  padding-block: 5px;
 }
 .field-ui .field-nav button {
   padding-inline: clamp(10px, 1.6vw, 24px);
@@ -640,8 +641,8 @@
     width: 92%;
   }
   .field-ui .topline {
-    padding: 13px 0 8px;
-    gap: 4px;
+    padding: 8px 0 5px;
+    gap: 3px;
   }
   .field-ui .topline > .appearance-trigger {
     order: 0;
@@ -652,7 +653,7 @@
   .field-ui .current-farm {
     flex: 0 0 100%;
     border: 0;
-    margin: 3px 0;
+    margin: 0;
     padding: 0;
     font-size: 13px;
   }
@@ -663,7 +664,7 @@
     width: 100%;
     justify-content: space-between;
     gap: 4px;
-    margin-block: 5px;
+    margin-block: 1px;
   }
   .field-ui .tools button {
     min-width: var(--spacing-touch);
@@ -679,8 +680,8 @@
   .field-ui .field-nav {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 4px;
-    padding-block: 8px;
+    gap: 2px;
+    padding-block: 4px;
   }
   .field-ui .field-nav:has(> button:nth-child(4):last-child) {
     grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -688,8 +689,8 @@
   .field-ui .field-nav button {
     font-size: 12.5px;
     flex-direction: column;
-    padding: 6px 2px;
-    gap: 3px;
+    padding: 3px 2px;
+    gap: 2px;
   }
   .field-ui .field-hero {
     padding: 7px 0;
@@ -785,6 +786,30 @@
   }
   .field-ui .ledger .actions button {
     padding-inline: 10px;
+  }
+}
+@media (390px <= width <= 700px) {
+  .field-ui .field-nav:not(:has(> button:nth-child(4):last-child)) button {
+    flex-direction: row;
+    gap: 5px;
+  }
+}
+@media (540px <= width <= 700px) {
+  .field-ui .topline {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .field-ui .current-farm {
+    grid-area: 2/1;
+    order: 1;
+  }
+  .field-ui .tools {
+    width: auto;
+    order: 2;
+    justify-self: end;
+  }
+  .field-ui .topline > .appearance-trigger {
+    justify-self: end;
   }
 }
 @media (max-width: 350px) {

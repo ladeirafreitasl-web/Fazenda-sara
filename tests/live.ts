@@ -229,6 +229,7 @@ try {
     ["sign", "verify"],
   );
   const api = createApp({
+    propertyTimeZones: { [p]: "America/Sao_Paulo" },
     origin,
     cookieSecret: secret(),
     signingKey: keys.privateKey,

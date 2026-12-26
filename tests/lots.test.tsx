@@ -15,6 +15,7 @@ import {
   weightSummary,
 } from "../src/features/field/lotIndicators";
 import { herd } from "../src/features/field/herd";
+import { movementClock } from "../src/features/field/fieldFormat";
 import { Lots } from "../src/features/field/Lots";
 
 afterEach(cleanup);
@@ -187,9 +188,9 @@ it.each([
     }),
   ).toBeNull();
 });
-function show(denied: string[]) {
+function show(denied: string[], snapshot = base, timeZone?: string) {
   const data: Payload = {
-    base,
+    base: snapshot,
     outbox: [],
     conflicts: [],
     permit: "",
@@ -203,8 +204,9 @@ function show(denied: string[]) {
         permissions: permissions.filter((p) => !denied.includes(p)),
       }}
       data={data}
-      view={base}
-      animals={herd(base)}
+      timeZone={timeZone}
+      view={snapshot}
+      animals={herd(snapshot)}
       current={lot}
       open={vi.fn()}
       select={vi.fn()}
@@ -222,15 +224,118 @@ it("sem acesso aos movimentos não revela integrantes, totais ou histórico", ()
 });
 it("consulta restrita não mostra nem permite buscar brinco, peso ou cobertura nem gravar", () => {
   const save = show(["identifications.read", "weights.offline"]);
-  expect(screen.queryByText("355,375")).toBeNull();
+  expect(screen.queryByText("355,4")).toBeNull();
   expect(screen.queryByText("Cobertura")).toBeNull();
   expect(screen.queryByText("Novo lote")).toBeNull();
   fireEvent.click(screen.getByRole("button", { name: "Animais" }));
   const list = within(document.querySelector(".ledger")! as HTMLElement);
   expect(list.queryByText("BR-18")).toBeNull();
+  expect(list.queryByText(/310,8|11\/08\/2023/)).toBeNull();
   fireEvent.change(list.getByRole("searchbox"), { target: { value: "BR-18" } });
   list.getByText("Nenhum animal corresponde à busca.");
   fireEvent.click(screen.getByRole("button", { name: "Movimentações" }));
   expect(screen.queryByText("BR-18")).toBeNull();
+  const m = screen.getByRole("searchbox", {
+    name: "Buscar animal nas movimentações",
+  });
+  fireEvent.change(m, { target: { value: "BR-18" } });
+  screen.getByText("Nenhuma movimentação corresponde aos filtros.");
   expect(save).not.toHaveBeenCalled();
+});
+
+const tab = (name: string) =>
+  fireEvent.click(screen.getByRole("button", { name }));
+it("exibe medidas em pt-BR sem arredondar os dados usados no cálculo", () => {
+  show([]);
+  const totals = within(document.querySelector(".lot-totals") as HTMLElement);
+  for (const value of ["355,4", "710,8", "-0,475"]) totals.getByText(value);
+  tab("Animais");
+  const list = within(document.querySelector(".lot-members") as HTMLElement);
+  list.getByText("310,8 kg");
+  list.getByText("11/08/2023");
+  list.getByText("400 kg");
+  expect(list.queryByText("Lote A")).toBeNull();
+  expect(list.getAllByText("Ficha")).toHaveLength(2);
+  expect(base.weights[0].weight_kg).toBe("310.750");
+});
+it("limita o DOM a 50 animais e pesquisa o lote inteiro com 2.000 integrantes", () => {
+  const animals = Array.from({ length: 2000 }, (_, i) => ({
+    ...a,
+    id: "id-" + (i + 1),
+  }));
+  const moves = animals.map(({ id }) => ({
+    ...entry,
+    id: "m" + id,
+    animal_id: id,
+  }));
+  const tags = animals.map(({ id }, i) => ({
+    ...base.tags[0],
+    animal_id: id,
+    value: "BR-" + (i + 1),
+  }));
+  show([], { ...base, animals, moves, tags, weights: [] });
+  tab("Animais");
+  const list = within(document.querySelector(".lot-members") as HTMLElement);
+  const visible = () => document.querySelectorAll("button.herd-row").length;
+  list.getByText("2.000 animais");
+  expect(visible()).toBe(50);
+  list.getByText("BR-50");
+  fireEvent.click(list.getAllByRole("button", { name: "Próxima" })[0]);
+  list.getByText("BR-51");
+  expect(visible()).toBe(50);
+  fireEvent.change(list.getByRole("searchbox"), {
+    target: { value: "BR-2000" },
+  });
+  expect(visible()).toBe(1);
+  list.getByText("BR-2000");
+  list.getByText("Sem peso");
+  fireEvent.click(list.getByText("Limpar busca e filtros"));
+  list.getByText("BR-1");
+});
+it("agrupa e filtra pelo dia da propriedade mesmo após meia-noite UTC, mantendo os instantes e antigos integrantes", () => {
+  const at = "2023-08-11T02:59:00Z";
+  const moves = [
+    entry,
+    {
+      ...entry,
+      id: "m2",
+      from_lot_id: "L1",
+      to_lot_id: "L2",
+      at,
+      reason: "Troca de lote",
+    },
+    { ...entry, id: "m3", animal_id: "b", at: "2023-08-11T03:00:00Z" },
+  ];
+  show([], { ...base, moves }, "America/Sao_Paulo");
+  tab("Movimentações");
+  const history = within(
+    screen.getByRole("region", { name: "Histórico de movimentações" }),
+  );
+  expect(history.getAllByRole("heading")).toHaveLength(2);
+  expect(history.getByText("23:59").getAttribute("datetime")).toBe(at);
+  history.getByText("00:00");
+  fireEvent.click(history.getByText("Filtros"));
+  const fill = (el: HTMLElement, value: string) =>
+    fireEvent.change(el, { target: { value } });
+  fill(history.getByLabelText("De"), "2023-08-10");
+  fill(history.getByLabelText("Até"), "2023-08-10");
+  expect(history.getAllByRole("heading")).toHaveLength(1);
+  fill(history.getByLabelText("Tipo de movimentação"), "Saída");
+  fill(history.getByRole("searchbox"), "br-18");
+  history.getByText("L1 · Lote A");
+  history.getByText("L2 · Lote B");
+  history.getByText("Troca de lote");
+  expect(document.querySelectorAll(".lot-move")).toHaveLength(1);
+  fill(history.getByLabelText("Até"), "2023-08-09");
+  history.getByRole("alert");
+  fireEvent.click(history.getByText("Limpar filtros"));
+  expect(document.querySelectorAll(".lot-move")).toHaveLength(3);
+  expect(moves[1].at).toBe(at);
+});
+it("mantém UTC sinalizado para cópias sem fuso ou com zoneamento não reconhecido", () => {
+  for (const zone of [undefined, "Fuso/Inválido"]) {
+    const clock = movementClock(zone);
+    expect(clock.label).toContain("UTC");
+    expect(clock.time(entry.at)).toBe("12:00");
+  }
 });

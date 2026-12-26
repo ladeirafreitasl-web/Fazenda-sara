@@ -1,21 +1,18 @@
 import { useMemo, useState } from "react";
-import { ArrowRight, ChevronRight, Plus, Search } from "lucide-react";
+import { ChevronRight, Plus } from "lucide-react";
 import { Cattle, LandMap, Weighing } from "@/components/FarmIcons";
 import type { Payload } from "../../data/local/vault";
-import {
-  canStore,
-  phases,
-  type Scope,
-  type Snapshot,
-} from "../../domain/field";
+import { phases, type Scope, type Snapshot } from "../../domain/field";
 import { canWrite } from "../../sync/field";
 import type { Save } from "./AnimalForm";
 import { date, type Animal } from "./herd";
 import { HerdList } from "./HerdList";
 import { lotReport, type Lot, type LotSummary } from "./lotIndicators";
+import { SearchFilters } from "./SearchFilters";
+import { MovementList } from "./MovementList";
+import { integer, kg, heads } from "./fieldFormat";
 import "./lots.css";
 
-const number = new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 3 });
 const gain = new Intl.NumberFormat("pt-BR", {
   minimumFractionDigits: 3,
   maximumFractionDigits: 3,
@@ -24,10 +21,6 @@ const percent = new Intl.NumberFormat("pt-BR", {
   style: "percent",
   maximumFractionDigits: 1,
 });
-const heads = (n: number) =>
-  n === 1 ? "1 animal" : number.format(n) + " animais";
-const kg = (value: number | null) =>
-  value === null ? "—" : number.format(value);
 const tabs = ["Visão geral", "Animais", "Movimentações"] as const;
 
 function LotStatus({ lot }: { lot: Lot }) {
@@ -59,7 +52,7 @@ function Breakdown({
           <span className="lot-line" aria-hidden="true">
             <i style={{ width: (n / total) * 100 + "%" }} />
           </span>
-          <strong>{n}</strong>
+          <strong>{integer(n)}</strong>
           <small>{percent.format(n / total)}</small>
         </div>
       ))}
@@ -84,7 +77,7 @@ function Overview({ summary }: { summary: LotSummary }) {
           <dt>
             <Cattle /> Animais
           </dt>
-          <dd>{number.format(size)}</dd>
+          <dd>{integer(size)}</dd>
           <dd>
             <small>{summary.phase}</small>
           </dd>
@@ -98,7 +91,7 @@ function Overview({ summary }: { summary: LotSummary }) {
               </dd>
               <dd>
                 <small>
-                  {w.weighed} de {heads(size)}
+                  {integer(w.weighed)} de {heads(size)}
                 </small>
               </dd>
             </div>
@@ -123,7 +116,7 @@ function Overview({ summary }: { summary: LotSummary }) {
               </dd>
               <dd>
                 <small>
-                  {w.pairs} de {heads(size)}
+                  {integer(w.pairs)} de {heads(size)}
                 </small>
               </dd>
             </div>
@@ -226,86 +219,11 @@ interface Props {
   animals: Animal[];
   scope: Scope;
   current?: Lot;
+  timeZone?: string;
   open: (id: string) => void;
   select: (id: string, tab?: number) => void;
   save: Save;
   busy: boolean;
-}
-
-function MovementList({
-  current,
-  view,
-  animals,
-  scope,
-  data,
-  select,
-}: Props & { current: Lot }) {
-  const [limit, setLimit] = useState(40);
-  const labels = new Map(
-    animals.map((a) => [
-      a.id,
-      canStore(scope, "identifications")
-        ? a.label
-        : a.id.slice(0, 8).toUpperCase(),
-    ]),
-  );
-  const codes = new Map(view.lots.map((l) => [l.id, l.code]));
-  const lotLabel = (id: string | null) =>
-    id ? (codes.get(id) ?? "Lote indisponível") : "Sem lote";
-  const pending = new Set(
-    data.outbox.filter((op) => op.kind === "movements").map((op) => op.data.id),
-  );
-  const moves = view.moves
-    .filter((m) => m.from_lot_id === current.id || m.to_lot_id === current.id)
-    .sort((a, b) => Date.parse(b.at) - Date.parse(a.at));
-  return (
-    <section className="sheet lot-history">
-      <h2>Histórico de movimentações</h2>
-      {moves.length ? (
-        <div>
-          {moves.slice(0, limit).map((m) => (
-            <button
-              key={m.id}
-              disabled={!labels.has(m.animal_id)}
-              onClick={() => select(m.animal_id, 7)}
-            >
-              <span>
-                <b>{labels.get(m.animal_id) ?? "Ficha indisponível"}</b>
-                <small>
-                  {new Date(m.at).toLocaleString("pt-BR", {
-                    dateStyle: "short",
-                    timeStyle: "short",
-                    timeZone: "UTC",
-                  })}{" "}
-                  UTC
-                </small>
-              </span>
-              <span>
-                <strong>
-                  {m.to_lot_id === current.id ? "Entrada" : "Saída"}
-                  {pending.has(m.id) ? " · Pendente" : ""}
-                </strong>
-                <span className="lot-route">
-                  {lotLabel(m.from_lot_id)}
-                  <ArrowRight aria-label="para" />
-                  {lotLabel(m.to_lot_id)}
-                </span>
-              </span>
-              <span>{m.reason}</span>
-              <ChevronRight aria-hidden="true" />
-            </button>
-          ))}
-        </div>
-      ) : (
-        <p>Nenhuma movimentação registrada.</p>
-      )}
-      {moves.length > limit && (
-        <button className="outline" onClick={() => setLimit(limit + 40)}>
-          Ver mais movimentações
-        </button>
-      )}
-    </section>
-  );
 }
 
 function Directory({
@@ -321,13 +239,12 @@ function Directory({
   const [status, setStatus] = useState("");
   const [phase, setPhase] = useState("");
   const [limit, setLimit] = useState(40);
+  const term = search.trim().toLocaleLowerCase("pt-BR");
   const filtered = view.lots.filter((l) => {
     const stats = report?.lots.get(l.id);
     return (
       (!status || l.active === (status === "Ativos")) &&
-      (l.code + " " + l.name)
-        .toLocaleLowerCase("pt-BR")
-        .includes(search.trim().toLocaleLowerCase("pt-BR")) &&
+      (l.code + " " + l.name).toLocaleLowerCase("pt-BR").includes(term) &&
       (!phase || stats?.byPhase.some(([name]) => name === phase))
     );
   });
@@ -335,17 +252,13 @@ function Directory({
   return (
     <>
       <section className="sheet lot-directory">
-        <div className="actions">
-          <label className="finder">
-            <Search />
-            <input
-              type="search"
-              aria-label="Buscar lote"
-              placeholder="Nome ou código"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-            />
-          </label>
+        <SearchFilters
+          label="Buscar lote"
+          placeholder="Nome ou código"
+          search={search}
+          onSearch={setSearch}
+          count={[status, phase].filter(Boolean).length}
+        >
           <select
             aria-label="Situação do lote"
             value={status}
@@ -367,10 +280,12 @@ function Directory({
               ))}
             </select>
           )}
-        </div>
+        </SearchFilters>
         <div className="lot-caption">
           <small aria-live="polite">
-            {filtered.length === 1 ? "1 lote" : filtered.length + " lotes"}
+            {filtered.length === 1
+              ? "1 lote"
+              : integer(filtered.length) + " lotes"}
             {report
               ? " · " + heads(report.unassigned) + " sem lote"
               : " · Sem acesso à composição"}
@@ -421,7 +336,14 @@ function Directory({
                   <LotStatus lot={l} />
                   <span className="lot-phase">{stats?.phase ?? "—"}</span>
                   <span className="lot-size">
-                    {stats ? heads(stats.size) : "—"}
+                    {stats ? (
+                      <>
+                        <b>{integer(stats.size)}</b>{" "}
+                        {stats.size === 1 ? "animal" : "animais"}
+                      </>
+                    ) : (
+                      "—"
+                    )}
                   </span>
                   <span className="lot-avg">
                     {w?.averageKg != null
@@ -431,7 +353,7 @@ function Directory({
                         : "—"}
                     {w && !!stats?.size && (
                       <small>
-                        {w.weighed} de {stats.size} com peso
+                        {integer(w.weighed)} de {integer(stats.size)} com peso
                       </small>
                     )}
                   </span>
@@ -555,7 +477,7 @@ export function Lots(props: Props) {
                   )}
                   <HerdList
                     animals={members}
-                    inLot
+                    lotWeights={props.view.weights}
                     scope={scope}
                     data={data}
                     select={select}

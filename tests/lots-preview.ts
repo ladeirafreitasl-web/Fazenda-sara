@@ -49,6 +49,41 @@ try {
       });
     }
   };
+  // Verifica a área interna, inclusive quando o elemento pai esconderia o excesso.
+  async function checkWidths(section: string) {
+    const original = p.viewportSize()!;
+    for (const width of [320, 360, 390, 540, 700, 704, 768, 834, 1024, 1440]) {
+      await p.setViewportSize({ width, height: 900 });
+      const issues = await p.evaluate(() => {
+        const errors: string[] = [];
+        if (document.documentElement.scrollWidth > innerWidth)
+          errors.push("página");
+        for (const el of document.querySelectorAll<HTMLElement>(
+          ".topline,.field-nav,.lot-board,.lot-board *",
+        )) {
+          if (!el.clientWidth || el.matches("input[type=search]")) continue;
+          const { left, right } = el.getBoundingClientRect();
+          if (
+            left < -1 ||
+            right > innerWidth + 1 ||
+            el.scrollWidth > el.clientWidth + 1
+          )
+            errors.push(
+              [el.tagName, el.className, el.scrollWidth, el.clientWidth].join(
+                " ",
+              ),
+            );
+        }
+        return errors;
+      });
+      assert.deepEqual(
+        issues,
+        [],
+        section + " " + width + " " + issues.join(", "),
+      );
+    }
+    await p.setViewportSize(original);
+  }
   const totals = p.locator(".lot-totals");
   for (const theme of ["claro", "escuro"] as const) {
     await chooseTheme(p, theme === "claro" ? "Tema claro" : "Tema escuro");
@@ -58,15 +93,31 @@ try {
     await p.getByRole("button", { name: "Fila em dia" }).waitFor();
     await shot("lotes-tablet-" + theme);
     await p.getByRole("searchbox", { name: "Buscar lote" }).fill("D0");
+    await tap("Filtros");
     await p.getByLabel("Situação do lote").selectOption("Ativos");
     await p.getByLabel("Lotes com a fase").selectOption("Engorda");
     assert.equal(await p.locator("button.lot-row").count(), 1);
+    await checkWidths("diretório com filtros");
     await open("Cedro");
-    assert.match(await totals.innerText(), /516,688/);
-    assert.match(await totals.innerText(), /2\.066,75/);
+    assert.match(await totals.innerText(), /516,7/);
+    assert.match(await totals.innerText(), /2\.066,8/);
     assert.match(await totals.innerText(), /0,707/);
     assert.match(await totals.innerText(), /3 de 4 animais/);
     await shot("resumo-tablet-" + theme);
+    await checkWidths("visão geral");
+    for (const phase of ["Cria", "Recria", "Engorda"]) {
+      const match = await p
+        .locator('[data-group="' + phase + '"] .lot-line i')
+        .evaluate((el, phase) => {
+          const token = getComputedStyle(el)
+            .getPropertyValue("--plot-" + phase.toLowerCase())
+            .trim();
+          const ctx = document.createElement("canvas").getContext("2d")!;
+          ctx.fillStyle = getComputedStyle(el).backgroundColor;
+          return ctx.fillStyle === token;
+        }, phase);
+      assert(match, "Cor do painel em " + phase);
+    }
     await context.setOffline(true);
     await p.getByRole("button", { name: "Acesso local" }).waitFor();
     for (const [width, height] of [
@@ -85,11 +136,20 @@ try {
     await p.locator(".lot-notes summary").tap();
     await p.locator(".lot-notes li").last().waitFor();
     await tap("Animais");
+    const members = p.locator("button.herd-row");
+    assert.equal(await members.count(), 4);
+    assert.doesNotMatch((await members.allInnerTexts()).join(" "), /Cedro/);
+    assert.match((await members.allInnerTexts()).join(" "), /310,3 kg/);
+    await shot("animais-celular-" + theme);
+    await p.setViewportSize({ width: 834, height: 1112 });
+    await shot("animais-tablet-" + theme);
+    await p.setViewportSize({ width: 390, height: 844 });
     await tap("Filtros");
     await p.getByRole("searchbox", { name: "Buscar animal" }).fill("d-10");
     await p.getByLabel("Fase produtiva", { exact: true }).selectOption("Cria");
     await p.getByLabel("Sexo", { exact: true }).selectOption("Fêmea");
     assert.equal(await p.locator("button.herd-row").count(), 1);
+    await checkWidths("integrantes com filtros");
     await shot("filtros-" + theme);
     await p.locator("button.herd-row").tap();
     await p
@@ -100,7 +160,7 @@ try {
     await tap("Limpar busca e filtros");
     assert.equal(await p.locator("button.herd-row").count(), 4);
     await tap("Movimentações");
-    assert.equal(await p.locator(".lot-history button").count(), 4);
+    assert.equal(await p.locator(".lot-history .lot-move").count(), 4);
     const selected = p.locator('.lot-tabs button[aria-pressed="true"]');
     await selected.hover();
     assert.equal(
@@ -108,7 +168,32 @@ try {
       "rgba(0, 0, 0, 0)",
     );
     await shot("movimentos-celular-" + theme);
-    await p.locator(".lot-history button").first().tap();
+    const rows = p.locator(".lot-move");
+    assert.equal(await p.locator(".move-group").count(), 2);
+    assert.match(await rows.first().innerText(), /D03 · Porteira/);
+    assert.match(await rows.first().innerText(), /D01 · Cedro/);
+    const day = await p
+      .locator(".move-group h3 time")
+      .first()
+      .getAttribute("datetime");
+    assert(day);
+    await tap("Filtros");
+    await p.getByLabel("De", { exact: true }).fill(day);
+    await p.getByLabel("Até", { exact: true }).fill(day);
+    await p.getByLabel("Tipo de movimentação").selectOption("Entrada");
+    await p
+      .getByRole("searchbox", { name: "Buscar animal nas movimentações" })
+      .fill("D-106");
+    assert.equal(await rows.count(), 1);
+    await p.setViewportSize({ width: 834, height: 1112 });
+    await checkWidths("movimentações com filtros");
+    await shot("movimentos-tablet-" + theme);
+    await p.getByLabel("Tipo de movimentação").selectOption("Saída");
+    assert.equal(await rows.count(), 0);
+    await tap("Limpar filtros");
+    assert.equal(await rows.count(), 4);
+    await p.setViewportSize({ width: 390, height: 844 });
+    await rows.first().tap();
     await p
       .locator('.sections button[aria-pressed="true"]')
       .filter({ hasText: "Movimentações" })
@@ -117,6 +202,7 @@ try {
     await tap("Todos os lotes");
     assert.equal(await p.locator("button.lot-row").count(), 1);
     await tap("Limpar filtros");
+    await tap("Filtros");
     await shot("lotes-celular-" + theme);
     await open("Ipê");
     assert.match(await totals.innerText(), /156/);
@@ -153,7 +239,7 @@ try {
   assert.deepEqual(await p.evaluate(() => indexedDB.databases()), []);
   assert.deepEqual(errors, []);
   console.log(
-    "HTML isolado · navegação, filtros, ficha, temas, indicadores, movimentos, 7 larguras e zero rede OK.",
+    "HTML isolado · navegação, filtros, ficha, temas, indicadores, movimentos, 10 larguras e zero rede OK.",
   );
 } finally {
   await browser.close();

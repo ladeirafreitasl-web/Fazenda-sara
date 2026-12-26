@@ -23,6 +23,7 @@ interface Settings {
   signingKey: CryptoKey;
   store: session.Store;
   provider: Gateway;
+  propertyTimeZones?: Readonly<Record<string, string>>;
 }
 
 function changeSession(
@@ -40,6 +41,7 @@ export function createApp({
   signingKey,
   store,
   provider,
+  propertyTimeZones,
 }: Settings) {
   const app = express();
   const secure = origin.startsWith("https://");
@@ -134,7 +136,13 @@ export function createApp({
           !canStore(scope, "animals")
         )
           throw new Failure(403);
-        res.json({ permit: await signPermit(scope, signingKey) });
+        res.json({
+          permit: await signPermit(
+            scope,
+            signingKey,
+            propertyTimeZones?.[scope.property_id],
+          ),
+        });
         break;
       }
       case "/farm":

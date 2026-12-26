@@ -41,6 +41,7 @@ import {
 } from "../../sync/field";
 import { transport } from "./api";
 import { herd, indicators, sexName, type Animal } from "./herd";
+import { integer, kg } from "./fieldFormat";
 import { Lots } from "./Lots";
 import { HerdList } from "./HerdList";
 import { AnimalForm, type Save } from "./AnimalForm";
@@ -101,7 +102,7 @@ function Overview({ base, showLots }: { base: Snapshot; showLots: boolean }) {
           <div key={label}>
             <div className="flex justify-between gap-2">
               <span>{label}</span>
-              <strong>{n}</strong>
+              <strong>{integer(n)}</strong>
             </div>
             <div className="bar">
               <div style={{ width: (100 * n) / m.active + "%" }} />
@@ -125,7 +126,7 @@ function Overview({ base, showLots }: { base: Snapshot; showLots: boolean }) {
               <Icon aria-hidden="true" />
               {label}
             </span>
-            <strong>{n}</strong>
+            <strong>{integer(n)}</strong>
           </div>
         ))}
       </div>
@@ -202,7 +203,7 @@ function WeightLog({
         <p key={w.id}>
           {new Date(w.occurred_at).toLocaleString("pt-BR")} ·{" "}
           {labels.get(w.animal_id)} ·{" "}
-          <strong>{w.weight_kg.replace(".", ",")} kg</strong>
+          <strong>{kg(Number(w.weight_kg))} kg</strong>
         </p>
       ))}
     </section>
@@ -318,7 +319,7 @@ export function Workspace({
   const state = conflicts
     ? conflicts + " em conflito"
     : pending
-      ? pending + (pending === 1 ? " pendência" : " pendências")
+      ? integer(pending) + (pending === 1 ? " pendência" : " pendências")
       : connected
         ? "Fila em dia"
         : "Acesso local";
@@ -392,7 +393,9 @@ export function Workspace({
         </nav>
       </header>
       <main>
-        <div className="field-hero">
+        <div
+          className={page === "Lotes" ? "field-hero lot-hero" : "field-hero"}
+        >
           <div>
             {page === "Lotes" && lot ? (
               <button onClick={() => returnToLots(true)}>
@@ -431,13 +434,10 @@ export function Workspace({
                 page
               )}
             </h1>
-            {page === "Lotes" && !lot && (
-              <p>Composição e desempenho do rebanho</p>
-            )}
             {page === "Rebanho" && (
               <p>
-                {animals.filter((a) => a.status === "active").length} ativos ·{" "}
-                {animals.length} fichas locais
+                {integer(animals.filter((a) => a.status === "active").length)}{" "}
+                ativos · {integer(animals.length)} fichas locais
               </p>
             )}
             {page === "Ficha" && animal && (
@@ -454,12 +454,6 @@ export function Workspace({
               </p>
             )}
           </div>
-          {page === "Lotes" && (
-            <small className="lot-revision">
-              Base confirmada · revisão {data.base.seq}
-              {!!pending && " · Sem incluir pendências"}
-            </small>
-          )}
           {page === "Rebanho" && canWrite(scope, "register") && (
             <button className="primary" onClick={() => go("Novo animal")}>
               <Plus />
@@ -528,6 +522,7 @@ export function Workspace({
         )}
         {page === "Ficha" && animal && (
           <AnimalProfile
+            timeZone={vault.timeZone}
             key={animal.id}
             animal={animal}
             animals={animals}
@@ -543,6 +538,7 @@ export function Workspace({
           (page === "Lotes" || (lot && memberPage)) && (
             <div hidden={page !== "Lotes"} className="lot-board">
               <Lots
+                timeZone={vault.timeZone}
                 scope={scope}
                 view={view}
                 animals={animals}
@@ -558,12 +554,16 @@ export function Workspace({
                 save={save}
                 busy={busy}
               />
+              <small className="lot-revision">
+                Base confirmada · revisão {data.base.seq}
+                {!!pending && " · Pendências fora dos cálculos"}
+              </small>
             </div>
           )}
         {page === "Sincronização" && (
           <section className="sheet">
             <h2>
-              {pending} pendentes · {conflicts} conflitos
+              {integer(pending)} pendentes · {integer(conflicts)} conflitos
             </h2>
             <p>
               Cofre {vault.id.slice(0, 12)} · Acesso até{" "}

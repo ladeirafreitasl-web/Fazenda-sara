@@ -16,6 +16,7 @@ import {
 } from "@/components/FarmIcons";
 import { canStore, type Snapshot, type Scope } from "../../domain/field";
 import { canWrite } from "../../sync/field";
+import { lotLabels, kg, movementClock } from "./fieldFormat";
 import { type Animal, recordOf, date, sexName, day } from "./herd";
 import type { Save } from "./AnimalForm";
 
@@ -68,6 +69,7 @@ export function AnimalProfile({
   busy,
   select,
   initial,
+  timeZone,
 }: {
   animal: Animal;
   animals: Animal[];
@@ -77,6 +79,7 @@ export function AnimalProfile({
   busy: boolean;
   select: (id: string) => void;
   initial: number;
+  timeZone?: string;
 }) {
   const [page, setPage] = useState(initial);
   const [exit, setExit] = useState(false);
@@ -85,8 +88,9 @@ export function AnimalProfile({
   const weights = view.weights.filter((w) => w.animal_id === a.id);
   const tags = view.tags.filter((t) => t.animal_id === a.id).reverse();
   const moves = view.moves.filter((m) => m.animal_id === a.id).reverse();
-  const lot = (id: string | null) =>
-    view.lots.find((l) => l.id === id)?.name ?? "Sem lote";
+  const lot = lotLabels(view.lots);
+  const clock = movementClock(timeZone);
+  const moveWhen = (at: string) => date(clock.day(at)) + " · " + clock.time(at);
   const history = [
     ...view.records
       .filter((x) => x.animal_id === a.id)
@@ -108,7 +112,7 @@ export function AnimalProfile({
     ...weights.map((w) => ({
       at: w.occurred_at,
       label: "Pesagem",
-      info: w.weight_kg.replace(".", ",") + " kg",
+      info: kg(Number(w.weight_kg)) + " kg",
     })),
   ].sort((x, y) => Date.parse(y.at) - Date.parse(x.at));
   function submit(callback: (data: FormData) => void) {
@@ -309,7 +313,7 @@ export function AnimalProfile({
               {weights.map((w) => (
                 <p key={w.id}>
                   {date(w.occurred_at)} ·{" "}
-                  <strong>{w.weight_kg.replace(".", ",")} kg</strong>
+                  <strong>{kg(Number(w.weight_kg))} kg</strong>
                 </p>
               ))}
             </>
@@ -361,10 +365,11 @@ export function AnimalProfile({
                 </form>
               )}
               {!moves.length && <p>Nenhuma movimentação registrada.</p>}
+              {moves.length > 0 && <small>{clock.label}</small>}
               {moves.map((m) => (
                 <p key={m.id}>
-                  {date(m.at)} · {lot(m.from_lot_id)} → {lot(m.to_lot_id)} ·{" "}
-                  {m.reason}
+                  <time dateTime={m.at}>{moveWhen(m.at)}</time> ·{" "}
+                  {lot(m.from_lot_id)} → {lot(m.to_lot_id)} · {m.reason}
                 </p>
               ))}
             </>
@@ -379,7 +384,8 @@ export function AnimalProfile({
             </small>
             {history.map((e, i) => (
               <p key={i}>
-                {date(e.at)} · <strong>{e.label}</strong> {e.info}
+                {e.label === "Movimentação" ? moveWhen(e.at) : date(e.at)} ·{" "}
+                <strong>{e.label}</strong> {e.info}
               </p>
             ))}
           </>

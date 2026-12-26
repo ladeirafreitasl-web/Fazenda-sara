@@ -89,7 +89,12 @@ export async function verifyPermit(permit: string, publicKey: CryptoKey) {
     !canStore(scope, "animals")
   )
     throw Error("Autorização inválida");
-  return { scope, expires: payload.exp * 1000 };
+  return {
+    scope,
+    expires: payload.exp * 1000,
+    timeZone:
+      typeof payload.timeZone === "string" ? payload.timeZone : undefined,
+  };
 }
 async function wrappingKey(phrase: string, salt: Uint8Array<ArrayBuffer>) {
   if (phrase.trim().length < 16) throw Error("Frase curta");
@@ -130,6 +135,7 @@ export class Vault {
     private data: Payload,
     readonly scope: Scope,
     readonly expires: number,
+    readonly timeZone?: string,
   ) {}
   static async unlock(
     id: string,
@@ -179,7 +185,7 @@ export class Vault {
       : undefined;
     const permit = renewal ?? saved?.permit;
     if (!permit) throw Error("Sem autorização");
-    const { scope, expires } = await verifyPermit(permit, publicKey);
+    const { scope, expires, timeZone } = await verifyPermit(permit, publicKey);
     if ((await vaultId(scope)) !== id) throw Error("Cofre de outro acesso");
     if (saved && !renewal && Date.now() < saved.lastSeen - 60000)
       throw Error("Confira o relógio");
@@ -204,6 +210,7 @@ export class Vault {
       data,
       scope,
       expires,
+      timeZone,
     );
     vault.renewal = !!renewal;
     if (

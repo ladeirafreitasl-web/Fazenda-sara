@@ -66,9 +66,13 @@ export async function login(
     ? ticket
     : null;
 }
-export async function signPermit(scope: Scope, key: CryptoKey) {
+export async function signPermit(
+  scope: Scope,
+  key: CryptoKey,
+  timeZone?: string,
+) {
   const now = Math.floor(Date.now() / 1000);
-  return new SignJWT({ scope })
+  return new SignJWT({ scope, timeZone })
     .setIssuer(permitIssuer)
     .setAudience(permitAudience)
     .setProtectedHeader({ alg: "ES256", kid: permitKeyId, typ: "JWT" })

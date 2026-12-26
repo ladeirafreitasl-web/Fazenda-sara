@@ -31,6 +31,7 @@ function Campo() {
         vault={
           {
             scope: escopo,
+            timeZone: "America/Sao_Paulo",
             id: "DEMONSTRAÇÃO",
             expires: Date.now() + 86400000,
           } as Vault
