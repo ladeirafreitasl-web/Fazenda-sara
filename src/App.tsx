@@ -5,6 +5,7 @@ import * as Dialog from "@radix-ui/react-dialog";
 import {
   ArrowUpRight,
   Bell,
+  CloudOff,
   Menu,
   PanelLeftClose,
   PanelLeftOpen,
@@ -37,6 +38,9 @@ export function App({
   Field: ComponentType<FieldProps>;
   preview?: boolean;
 }) {
+  const [menu, setMenu] = useState(false);
+  const [collapsed, setCollapsed] = useState(false);
+  const [selected, select] = useState<Module>();
   const [area, setArea] = useState<Area>(fromLocation);
   const [visited, setVisited] = useState(area !== "Visão geral" || preview);
   const [controls, setControls] = useState<HTMLElement | null>(null);
@@ -63,9 +67,6 @@ export function App({
     onHome: () => navigate("Visão geral"),
     onField: () => navigate("Caderno de campo"),
   };
-  const [menu, setMenu] = useState(false);
-  const [collapsed, setCollapsed] = useState(false);
-  const [selected, select] = useState<Module>();
   function open(item: Module) {
     setMenu(false);
     if (item.name === "Rebanho") navigate("Rebanho");
@@ -121,6 +122,17 @@ export function App({
               <span className="grow" />
             )}
             <div ref={setControls} className="field-controls" />
+            {home && !preview && (
+              <button
+                type="button"
+                className="icon-button access-sync"
+                aria-label="Entrar para sincronizar"
+                title="Entrar para sincronizar"
+                onClick={() => navigate("Rebanho")}
+              >
+                <CloudOff size={20} />
+              </button>
+            )}
             <span className="header-divider" />
             <AppearanceSettings />
             <button

@@ -2,6 +2,10 @@ import {
   canStore,
   commandSchema,
   receiptSchema,
+  reviewSchema,
+  keepSchema,
+  type KeepRequest,
+  type Review,
   snapshotSchema,
   type Command,
   type Snapshot,
@@ -11,9 +15,14 @@ import {
 import type { Payload, Vault } from "../data/local/vault";
 
 export interface Transport {
+  report?: (cmd: Command, blocker: string | null) => Promise<unknown>;
+  reviews?: (p: string, revision: string) => Promise<unknown>;
+  keep?: (args: KeepRequest) => Promise<unknown>;
   push: (cmd: Command) => Promise<unknown>;
   pull: (property: string, revision: string) => Promise<unknown>;
 }
+export class ConnectionFailure extends Error {}
+export class StaleReview extends Error {}
 export class AccessDenied extends Error {}
 export class InvalidEntry extends Error {}
 export function target(cmd: Command) {
@@ -301,10 +310,26 @@ function validatePull(snapshot: Snapshot, applied: Command[], minimum: bigint) {
       )
         throw Error("Pesagem sem confirmação");
     } else if (op.kind === "lots") {
-      if (!snapshot.lots.some((l) => l.id === op.data.id))
+      if (
+        !snapshot.lots.some(
+          (l) =>
+            l.id === op.data.id &&
+            l.code === op.data.code &&
+            l.name === op.data.name,
+        )
+      )
         throw Error("Lote sem confirmação");
     } else if (op.kind === "movements") {
-      if (!snapshot.moves.some((m) => m.id === op.data.id))
+      if (
+        !snapshot.moves.some(
+          (m) =>
+            m.id === op.data.id &&
+            m.animal_id === op.data.animal_id &&
+            m.from_lot_id === op.data.from_lot_id &&
+            m.to_lot_id === op.data.to_lot_id &&
+            m.reason === op.data.reason,
+        )
+      )
         throw Error("Movimento sem confirmação");
     } else if (
       !animals.has(op.data.id) ||
@@ -320,14 +345,22 @@ function validatePull(snapshot: Snapshot, applied: Command[], minimum: bigint) {
 
 // O lote local só sai da fila após receber todos os recibos e conferir a cópia confirmada.
 // Se a conexão cair, repetir o mesmo op_id é seguro mesmo depois do commit remoto.
-export async function synchronize(vault: Vault, transport: Transport) {
+export async function synchronize(
+  vault: Vault,
+  transport: Transport,
+  progress?: (done: number, total: number) => void,
+) {
   const state = vault.read();
   const { scope, revision } = vault;
   const applied: Command[] = [];
   const blocked = new Set(state.conflicts.map((c) => c.command.op_id));
+  const failedCreations = new Map<string, string>();
+  const receipts: NonNullable<Payload["recent"]> = [];
   let minimum = BigInt(state.base.seq);
+  let done = 0;
   try {
     for (const op of state.outbox) {
+      progress?.(done++, state.outbox.length);
       if (
         op.actor_id !== scope.actor_id ||
         op.property_id !== scope.property_id ||
@@ -337,9 +370,21 @@ export async function synchronize(vault: Vault, transport: Transport) {
         ("tag" in op.data && op.data.tag && !canIdentify(scope))
       )
         throw new AccessDenied();
-      if (op.depends_on && blocked.has(op.depends_on)) {
-        state.conflicts.push({ command: op, reason: "dependency" });
+      // A criação do lote ou dos pais também pode bloquear um comando da ficha.
+      const refs =
+        op.kind === "movements"
+          ? [op.data.to_lot_id]
+          : "sire" in op.data
+            ? [op.data.sire, op.data.dam]
+            : [];
+      const blocker =
+        op.depends_on && blocked.has(op.depends_on)
+          ? op.depends_on
+          : refs.map((ref) => ref && failedCreations.get(ref)).find(Boolean);
+      if (blocker) {
+        state.conflicts.push({ command: op, reason: "dependency", blocker });
         blocked.add(op.op_id);
+        if (op.kind === "register") failedCreations.set(op.data.id, op.op_id);
         continue;
       }
       const receipt = receiptSchema.parse(await transport.push(op));
@@ -354,11 +399,26 @@ export async function synchronize(vault: Vault, transport: Transport) {
           reason: receipt.reason ?? "conflict",
         });
         blocked.add(op.op_id);
+        if (
+          op.kind === "lots" ||
+          op.kind === "register" ||
+          op.kind === "animals"
+        )
+          failedCreations.set(op.data.id, op.op_id);
       } else {
         applied.push(op);
+        receipts.push({
+          op: op.op_id,
+          kind: op.kind,
+          seq: receipt.seq,
+          at: op.occurred_at,
+        });
         if (BigInt(receipt.seq) > minimum) minimum = BigInt(receipt.seq);
       }
     }
+    progress?.(done, state.outbox.length);
+    if (transport.report && transport.reviews)
+      await updateReviews(state, scope, transport.report, transport.reviews);
     const snapshot = snapshotSchema.parse(
       await transport.pull(scope.property_id, scope.access_revision),
     );
@@ -371,7 +431,15 @@ export async function synchronize(vault: Vault, transport: Transport) {
     )
       throw new AccessDenied();
     await vault.commit(
-      { ...state, base: snapshot, outbox: [] },
+      {
+        ...state,
+        base: snapshot,
+        outbox: [],
+        lastSync: Date.now(),
+        receiptRevision: scope.access_revision,
+        confirmed: (state.confirmed ?? 0) + applied.length,
+        recent: [...receipts.reverse(), ...(state.recent ?? [])].slice(0, 50),
+      },
       false,
       revision,
     );
@@ -379,4 +447,88 @@ export async function synchronize(vault: Vault, transport: Transport) {
     if (error instanceof AccessDenied) await vault.quarantine();
     throw error;
   }
+}
+
+async function updateReviews(
+  state: Payload,
+  scope: Scope,
+  report: NonNullable<Transport["report"]>,
+  reviews: NonNullable<Transport["reviews"]>,
+) {
+  const filed = new Set(state.reviews?.map((item) => item.command.op_id));
+  const unsafe = new Set<string>();
+  for (const { command, reason, blocker } of state.conflicts) {
+    if (filed.has(command.op_id)) continue;
+    const dependency =
+      blocker ?? (reason === "dependency" ? command.depends_on : null);
+    if (reason === "reused_id" || (dependency && unsafe.has(dependency))) {
+      unsafe.add(command.op_id);
+      continue;
+    }
+    if ((await report(command, dependency)) !== command.op_id)
+      throw new Error("Proposta sem recibo");
+  }
+  const feed = reviewSchema
+    .array()
+    .parse(await reviews(scope.property_id, scope.access_revision));
+  const reviewed = new Set<string>();
+  for (const { command: c, decision } of feed) {
+    if (
+      c.property_id !== scope.property_id ||
+      (!scope.owner &&
+        (c.actor_id !== scope.actor_id ||
+          c.device_id !== scope.device_id ||
+          c.access_revision !== scope.access_revision ||
+          !canWrite(scope, c.kind)))
+    )
+      throw new AccessDenied();
+    if (decision) reviewed.add(c.op_id);
+  }
+  state.reviews = feed;
+  state.conflicts = state.conflicts.filter(
+    (c) => c.reason === "reused_id" || !reviewed.has(c.command.op_id),
+  );
+}
+
+// O banco compara a revisão exibida sob o mesmo bloqueio das gravações.
+export async function keepConfirmed(
+  vault: Vault,
+  channel: Transport,
+  item: Review,
+  note: string,
+  reviewedSeq: string,
+) {
+  const state = vault.read();
+  const { scope } = vault;
+  if (
+    !scope.owner ||
+    !channel.keep ||
+    !channel.reviews ||
+    !channel.report ||
+    item.command.property_id !== scope.property_id
+  )
+    throw new AccessDenied();
+  const op = item.command.op_id;
+  if (
+    reviewedSeq !== state.base.seq ||
+    state.outbox.length ||
+    !state.reviews?.some((r) => r.command.op_id === op && !r.decision)
+  )
+    throw new StaleReview();
+  const args = keepSchema.parse({
+    p: scope.property_id,
+    revision: scope.access_revision,
+    op,
+    expected_seq: reviewedSeq,
+    explanation: note,
+  });
+  try {
+    if ((await channel.keep(args)) !== op) throw new StaleReview();
+  } catch (error) {
+    if (error instanceof AccessDenied) await vault.quarantine();
+    throw error;
+  }
+  await synchronize(vault, channel);
+  if (!vault.read().reviews?.some((r) => r.command.op_id === op && r.decision))
+    throw new StaleReview();
 }

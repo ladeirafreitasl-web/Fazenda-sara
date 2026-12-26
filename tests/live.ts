@@ -1,3 +1,4 @@
+import { testPair } from "./two-users";
 import { TOTP } from "otpauth";
 import { fieldBrowser } from "./field-browser";
 // Integração descartável com os binários oficiais. Nunca lê credenciais de uma instância existente.
@@ -268,7 +269,48 @@ try {
   console.log(
     "Auth e PostgREST reais em loopback: cadastro público bloqueado, senha, JWT direto negado, sessão, isolamento e saída passaram.",
   );
-  if (process.env.VDA_BROWSER === "1") {
+  if (process.env.VDA_PAIR === "1") {
+    const staffAlias = id() + "@example.invalid";
+    const staffLogin = {
+      device_id: id(),
+      code: secret().slice(0, 12),
+      password: secret(),
+    };
+    const employee = await admin.auth.admin.createUser({
+      email: staffAlias,
+      password: staffLogin.password,
+      email_confirm: true,
+    });
+    assert.ifError(employee.error);
+    const colleague = employee.data.user!.id,
+      access = id();
+    await sql.begin(async (tx) => {
+      await tx`insert into core.profiles(id,display_name) values(${colleague},'Funcionário de teste')`;
+      await tx`insert into core.memberships(id,property_id,user_id) values(${access},${p},${colleague})`;
+      await tx`insert into private.devices(id,user_id) values(${staffLogin.device_id},${colleague})`;
+      await tx`insert into private.device_access(property_id,member_id,user_id,device_id,valid_until)
+        values(${p},${access},${colleague},${staffLogin.device_id},now()+interval '1 day')`;
+      await tx`insert into private.login_directory(user_id,code_digest,alias) values(${colleague},${codeDigest(staffLogin.code, codeKey)},${staffAlias})`;
+      await tx`insert into core.member_grants(property_id,member_id,permission_id,granted_by)
+        select ${p},${access},id,${user} from core.permissions where resource in ('animals','weights') and (action in ('read','offline') or resource='weights' and action='create')`;
+    });
+    await testPair(keys.publicKey, login, staffLogin, async () => {
+      await sql`update private.device_access set revoked_at=now(),scope_revision=scope_revision+1
+        where property_id=${p} and device_id=${staffLogin.device_id}`;
+    });
+    const [result] = await sql`select
+       (select count(*)::int from core.weights) as weights,
+       (select count(*)::int from private.review_items) as proposed,
+       (select count(*)::int from private.review_decisions where decided_by=${user}) as decisions,
+       (select count(*)::int from private.audit_log where action='keep_confirmed' and actor_id=${user}) as audited`;
+    assert.deepEqual(
+      { ...result },
+      { weights: 1, proposed: 1, decisions: 1, audited: 1 },
+    );
+    console.log(
+      "PostgreSQL · uma pesagem, uma proposta original, uma decisão da titular e uma auditoria.",
+    );
+  } else if (process.env.VDA_BROWSER === "1") {
     const enrollment = await auth.auth.mfa.enroll({ factorType: "totp" });
     if (enrollment.error)
       throw Error("Falha ao cadastrar TOTP " + enrollment.error.code);

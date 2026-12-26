@@ -1,5 +1,10 @@
 import { sessionSchema, type Session } from "../../domain/field";
-import { AccessDenied, type Transport } from "../../sync/field";
+import {
+  AccessDenied,
+  StaleReview,
+  ConnectionFailure,
+  type Transport,
+} from "../../sync/field";
 
 export class SessionExpired extends Error {}
 export const configured = !!(
@@ -38,7 +43,11 @@ export async function request(path: string, body: unknown, session?: Session) {
       ...(session ? { "x-csrf-token": session.csrf } : {}),
     },
     body: JSON.stringify(body),
+  }).catch(() => {
+    throw new ConnectionFailure();
   });
+  if (response.status === 409) throw new StaleReview();
+  if (response.status >= 500) throw new ConnectionFailure();
   if (response.status === 401) throw new SessionExpired();
   if (response.status === 403) throw new AccessDenied();
   if (!response.ok) throw Error();
@@ -55,6 +64,9 @@ export async function signIn(form: FormData, device_id: string) {
 }
 export function transport(session: Session): Transport {
   return {
+    reviews: (p, revision) => request("sync/reviews", { p, revision }, session),
+    report: (cmd, blocker) => request("sync/report", { cmd, blocker }, session),
+    keep: (args) => request("sync/keep", args, session),
     push: (op) => request("sync/push", op, session),
     pull: (p, revision) => request("sync/herd", { p, revision }, session),
   };

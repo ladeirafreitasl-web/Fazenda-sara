@@ -80,6 +80,7 @@ try {
           keys.privateKey,
         ),
       });
+    if (path === "/api/sync/reviews") return send([]);
     if (path === "/api/sync/push") {
       if (d.kind === "register") {
         const {

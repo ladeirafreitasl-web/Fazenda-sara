@@ -192,6 +192,39 @@ try {
   assert.equal(conflict.status, "conflict");
   assert.equal(conflict.reason, "version");
   assert.equal((await push(stale, staffClaims)).status, "conflict");
+  await sql.begin(async (tx) => {
+    await tx`set local role authenticated`;
+    await tx`select set_config('request.jwt.claims',${staffClaims},true)`;
+    const [reported] =
+      await tx`select api.file_conflict(${tx.json(stale)}::jsonb,null) as op`;
+    assert.equal(reported.op, stale.op_id);
+  });
+  const [head] =
+    await sql`select committed_seq::text as seq from private.sync_heads where property_id=${p}`;
+  const decide = (note: string) =>
+    sql.begin(async (tx) => {
+      await tx`set local role authenticated`;
+      await tx`select set_config('request.jwt.claims',${claims},true)`;
+      const [result] =
+        await tx`select api.keep_confirmed(${p},'1.1.1',${stale.op_id},${head.seq},${note}) as op`;
+      return result.op;
+    });
+  const answers = await Promise.allSettled([
+    decide("Conferência no curral"),
+    decide("Conferência da equipe"),
+  ]);
+  assert.equal(answers.filter((a) => a.status === "fulfilled").length, 1);
+  assert.equal(
+    answers.find((a) => a.status === "rejected")?.reason.code,
+    "40001",
+  );
+  const [saved] =
+    await sql`select note,(select count(*)::int from private.audit_log where operation_id=${stale.op_id} and action='keep_confirmed') as audit from private.review_decisions where operation_id=${stale.op_id}`;
+  assert.equal(await decide(saved.note), stale.op_id);
+  assert.equal(saved.audit, 1);
+  console.log(
+    "Duas decisões concorrentes · uma confirmação, uma revisão recusada e reenvio idempotente.",
+  );
   await permissions(allowed, access);
   await assert.rejects(push(stale, staffClaims), { code: "42501" });
   const [result] =

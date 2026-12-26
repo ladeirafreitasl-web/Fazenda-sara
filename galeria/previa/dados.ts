@@ -1,6 +1,7 @@
 // Amostra visual da etapa 08.4. Nunca abre o cofre nem carrega dados do aparelho.
 import {
   snapshotSchema,
+  reviewSchema,
   phases,
   type Scope,
   type Session,
@@ -179,4 +180,94 @@ export async function request(path: string) {
 }
 export function transport(): never {
   throw Error("Não há servidor na prévia.");
+}
+
+// Cenários sintéticos do HTML integrado. Não fazem parte do bundle operacional.
+export function demoReviews(): Payload {
+  const issues = [
+    {
+      kind: "weights",
+      reason: "version",
+      data: {
+        id: uid(301),
+        animal_id: uid(4),
+        base_version: "3",
+        method: "manual",
+        source_ref: null,
+        weight_kg: "306.125",
+      },
+    },
+    {
+      kind: "movements",
+      reason: "version",
+      data: {
+        id: uid(302),
+        animal_id: uid(6),
+        base_version: "3",
+        from_lot_id: uid(22),
+        to_lot_id: uid(21),
+        reason: "Mudança de piquete · exemplo",
+      },
+    },
+    ...[0, 1].map((i) => {
+      const {
+        sex,
+        born_on,
+        entered_on,
+        exit_on,
+        reason,
+        breed,
+        origin,
+        phase,
+        category,
+        sire,
+        dam,
+      } = base.records[i];
+      return {
+        kind: "edit",
+        reason: i ? "integrity" : "version",
+        data: {
+          id: uid(i + 1),
+          base_version: i ? "4" : "3",
+          sex,
+          born_on,
+          entered_on,
+          exit_on,
+          reason,
+          breed,
+          origin,
+          phase,
+          category: i ? category : "Vaca",
+          sire,
+          dam,
+          tag: i ? "D-104" : null,
+        },
+      };
+    }),
+  ];
+  return {
+    ...dados,
+    lastSync: Date.now() - 360000,
+    reviews: issues.map(({ kind, data: detail, reason }, i) =>
+      reviewSchema.parse({
+        command: {
+          kind,
+          data: detail,
+          schema_version: 1,
+          op_id: uid(201 + i),
+          property_id: escopo.property_id,
+          actor_id:
+            i % 2 ? escopo.actor_id : "a0d40021-0000-4000-8000-000000000073",
+          device_id: i % 2 ? escopo.device_id : uid(74),
+          access_revision: "1.1.1",
+          occurred_at: data(8 + i),
+          depends_on: null,
+        },
+        reason,
+        blocker: null,
+        submitted: data(1),
+        decision: null,
+      }),
+    ),
+  };
 }

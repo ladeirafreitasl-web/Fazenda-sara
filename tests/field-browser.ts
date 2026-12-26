@@ -90,7 +90,7 @@ export async function fieldBrowser(
         );
         await fill("phrase", phrase);
         await click("Abrir e sincronizar");
-        await shown(/Não foi possível abrir o cofre/);
+        await shown(/Falha temporária de conexão/);
         assert.equal(receipt?.status, "applied");
         const repeated = page.waitForResponse(push);
         await fill("phrase", phrase);

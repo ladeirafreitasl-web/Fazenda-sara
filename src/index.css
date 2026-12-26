@@ -879,3 +879,7 @@
     display: none;
   }
 }
+
+.field-controls:not(:empty) + .access-sync {
+  display: none;
+}

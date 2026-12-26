@@ -1,0 +1,171 @@
+.field-ui.sync-center {
+  position: fixed;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  z-index: 90;
+  width: min(100%, 640px);
+  max-height: 100dvh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: var(--shadow-overlay);
+  font-size: 14px;
+}
+.sync-title,
+.sync-connection,
+.sync-connection b,
+.sync-center .issue-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.sync-title {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding: 15px clamp(14px, 4vw, 26px);
+  background: var(--color-navigation);
+  color: var(--color-primary-foreground);
+}
+.field-ui.sync-center .sync-title :is(h2, button) {
+  color: inherit;
+}
+.field-ui.sync-center .sync-title small {
+  color: var(--color-nav-muted);
+}
+.field-ui.sync-center .sync-title button:hover {
+  background: var(--color-nav-hover);
+}
+.sync-content {
+  padding: clamp(14px, 4vw, 26px);
+  padding-bottom: calc(32px + env(safe-area-inset-bottom));
+}
+.sync-content > * + * {
+  margin-top: 16px;
+}
+.sync-connection {
+  flex-wrap: wrap;
+}
+.sync-connection b {
+  justify-content: start;
+  color: var(--color-primary);
+  margin-bottom: 3px;
+  font-size: 16px;
+}
+.sync-center .sync-demo {
+  padding: 12px 14px;
+  display: grid;
+  gap: 5px;
+  background: var(--mist);
+  border-radius: var(--radius-control);
+}
+.sync-center .sync-demo button {
+  padding-inline: 9px;
+  font-size: 13px;
+}
+.sync-content [role="status"]:not(:empty) {
+  border-left: 3px solid var(--color-primary);
+  padding: 8px 12px;
+  background: var(--mist);
+}
+.sync-center .sync-stats {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr 1fr;
+  border-block: 1px solid var(--line);
+  padding: 13px 0;
+}
+.sync-stats div + div {
+  border-left: 1px solid var(--line);
+  padding-left: 12px;
+}
+.sync-stats dt {
+  font-size: 13px;
+  font-weight: 550;
+  color: var(--color-muted-foreground);
+}
+.sync-stats dd {
+  font: 540 2.1rem/1.12 var(--font-serif);
+  font-variant-numeric: lining-nums;
+}
+.sync-center section h3 {
+  margin: 0 0 8px;
+}
+.sync-issue,
+.sync-content > details,
+.decision {
+  border-top: 1px solid var(--line);
+}
+.sync-center .issue-toggle {
+  width: 100%;
+  text-align: left;
+  padding: 12px 6px;
+  border-radius: 0;
+}
+.sync-center .issue-toggle[aria-expanded="true"] {
+  color: var(--color-primary);
+  background: var(--mist);
+}
+.issue-toggle[aria-expanded="true"] svg {
+  transform: rotate(180deg);
+}
+.sync-center summary {
+  cursor: pointer;
+  min-height: 44px;
+  padding: 12px 2px;
+  font-weight: 650;
+  color: var(--color-primary);
+}
+.sync-center details p,
+.decision {
+  padding: 7px 0;
+}
+.sync-center pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: 13px;
+}
+.sync-comparison {
+  padding-block: 10px 18px;
+}
+.sync-comparison .notice {
+  padding: 10px 12px;
+}
+.comparison-head,
+.compare-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 16px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line);
+}
+.comparison-head {
+  margin-top: 5px;
+  color: var(--color-primary);
+}
+.compare-row small {
+  grid-column: 1/-1;
+}
+.compare-row span {
+  font-weight: 570;
+}
+.sync-comparison form {
+  display: grid;
+  gap: 12px;
+  background: var(--color-background);
+  padding: 14px;
+  border-radius: var(--radius-control);
+}
+@media (max-width: 400px) {
+  .sync-stats dt {
+    font-size: 12px;
+  }
+  .sync-stats div + div {
+    padding-left: 6px;
+  }
+  .sync-title h2 {
+    font-size: 1.3rem;
+  }
+}

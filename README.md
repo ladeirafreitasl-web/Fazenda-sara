@@ -2,6 +2,12 @@
 
 Gestão de pecuária de corte em ciclo completo. O painel da Agropecuária Vale das Araras roda em modo de demonstração local, sem autenticação. Todos os números e tarefas são exemplos sintéticos. A lista de atividades recentes mostra as tarefas concluídas na sessão, da mais recente à mais antiga. Desmarcar uma tarefa também a remove dessa lista. As alterações ficam em memória. Atualizar a página reinicia a demonstração. Os menus Rebanho, Manejo e Administração oferecem acesso à área operacional. Os demais descrevem recursos planejados.
 
+## Etapa 09.1-B · Rebanho e sincronização
+
+O menu **Rebanho** abre o módulo operacional na aplicação principal. O **Caderno de campo** reúne atalhos. Com a cópia desbloqueada, o botão de nuvem abre a central de sincronização. A conferência de conflitos exige o backend local com a migração aditiva de revisão. O módulo mantém a separação entre o painel demonstrativo e a base autorizada da propriedade.
+
+[Relatório técnico e roteiro de avaliação](docs/etapa-09.1-b.md) · [Baixar prévia HTML em ZIP](galeria/rebanho/Vale-das-Araras-09.1-B.zip) · [Consulta de lotes da 09.1-A](docs/etapa-09.1-a.md)
+
 ## Etapa 08.5 · Iconografia consolidada
 
 A opção C, **Fertilidade e fecundação**, é o ícone de Reprodução no menu, no módulo e na ficha individual. Consulte a [prévia interativa para tablet e as validações](galeria/final/README.md).

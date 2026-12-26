@@ -8,11 +8,17 @@ import { type Session } from "../../domain/field";
 import {
   Vault,
   blockLocal,
+  PreviousAccess,
   localIds,
   vaultId,
   type Payload,
 } from "../../data/local/vault";
-import { AccessDenied, InvalidEntry, synchronize } from "../../sync/field";
+import {
+  ConnectionFailure,
+  AccessDenied,
+  InvalidEntry,
+  synchronize,
+} from "../../sync/field";
 import {
   configured,
   deviceId,
@@ -106,16 +112,30 @@ export default function Field({ shell }: FieldProps) {
     try {
       await action();
     } catch (error) {
-      if (error instanceof AccessDenied || error instanceof SessionExpired) {
+      if (
+        error instanceof AccessDenied ||
+        error instanceof PreviousAccess ||
+        error instanceof SessionExpired
+      ) {
         vault?.lock();
         setSession(undefined);
         setData(undefined);
         setVault(undefined);
+        // A central também pode ter sido aberta pelo painel. Mostre o bloqueio na tela de acesso.
+        if (shell?.area === "Visão geral") shell.navigate("Rebanho");
         setMessage(
-          "Acesso indisponível. Confira a identificação e a autorização do aparelho.",
+          error instanceof SessionExpired
+            ? "Sessão expirada. Entre novamente. A fila local foi preservada."
+            : "Acesso bloqueado por segurança. O envio foi interrompido. As pendências permanecem protegidas até a revisão das permissões.",
         );
       } else {
-        setMessage(error instanceof InvalidEntry ? error.message : failure);
+        setMessage(
+          error instanceof InvalidEntry
+            ? error.message
+            : error instanceof ConnectionFailure
+              ? "Falha temporária de conexão. As pendências foram preservadas. Tente novamente."
+              : failure,
+        );
         setRetry(true);
         setTimeout(() => setRetry(false), 3000);
       }
@@ -264,7 +284,11 @@ export default function Field({ shell }: FieldProps) {
         className="notice empty:hidden"
         data-tone={busy ? undefined : "warning"}
       >
-        {busy ? "Aguarde…" : message}
+        {busy
+          ? session
+            ? "Conferindo acesso e sincronizando pendências…"
+            : "Aguarde…"
+          : message}
       </p>
       {!session && !vault && (
         <>

@@ -4,6 +4,7 @@ import { z } from "zod";
 import {
   canStore,
   commandSchema,
+  reviewSchema,
   permitAudience,
   permitIssuer,
   permitKeyId,
@@ -17,10 +18,30 @@ const payload = z.strictObject({
   base: snapshotSchema,
   outbox: z.array(commandSchema),
   conflicts: z.array(
-    z.strictObject({ command: commandSchema, reason: z.string() }),
+    z.strictObject({
+      command: commandSchema,
+      reason: z.string(),
+      blocker: z.uuid().optional(),
+    }),
   ),
   lastSeen: z.number(),
+  lastSync: z.number().optional(),
+  confirmed: z.number().int().nonnegative().optional(),
+  receiptRevision: z.string().optional(),
+  recent: z
+    .array(
+      z.strictObject({
+        op: z.uuid(),
+        kind: z.string(),
+        seq: z.string(),
+        at: z.string(),
+      }),
+    )
+    .max(50)
+    .optional(),
+  reviews: z.array(reviewSchema).optional(),
 });
+export class PreviousAccess extends Error {}
 export type Payload = z.infer<typeof payload>;
 interface Row {
   revision: number;
@@ -200,6 +221,13 @@ export class Vault {
     // Renovação exige novo pull antes de exibir a base anterior. Nunca reatribuir pendências.
     if (renewal) {
       data.permit = permit;
+      data.reviews = [];
+      if (data.receiptRevision !== scope.access_revision) {
+        data.confirmed = 0;
+        data.recent = [];
+        data.lastSync = undefined;
+      }
+
       data.base = { ...clean.base, seq: data.base.seq };
       data.lastSeen = Date.now();
     }
@@ -220,7 +248,7 @@ export class Vault {
       )
     ) {
       await vault.quarantine();
-      throw Error("Pendências de acesso anterior");
+      throw new PreviousAccess("Pendências de acesso anterior");
     }
     return vault;
   }
@@ -277,6 +305,8 @@ export class Vault {
       await this.commit(
         {
           ...this.data,
+          reviews: [],
+          recent: [],
           base: snapshotSchema.parse({ seq: "0", animals: [], weights: [] }),
         },
         true,

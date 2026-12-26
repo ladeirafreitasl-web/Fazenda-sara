@@ -41,8 +41,12 @@ import {
   enqueueMany,
   projection,
   synchronize,
-  target,
+  keepConfirmed,
+  ConnectionFailure,
+  StaleReview,
 } from "../../sync/field";
+import { SyncCenter, openReviews, type Activity } from "./SyncCenter";
+import type { Review } from "../../domain/field";
 import { transport } from "./api";
 import { herd, indicators, sexName, type Animal } from "./herd";
 import { integer, kg } from "./fieldFormat";
@@ -64,9 +68,15 @@ type Page =
   | "Pesagens"
   | "Ficha"
   | "Novo animal"
-  | "Editar ficha"
-  | "Sincronização";
+  | "Editar ficha";
 interface Props extends FieldProps {
+  simulation?: {
+    online: boolean;
+    toggle: () => void;
+    reset: () => void;
+    decide: (item: Review, note: string) => void;
+    sync: () => void;
+  };
   initialArea?: "Rebanho" | "Lotes";
   vault: Vault;
   data: Payload;
@@ -79,13 +89,6 @@ interface Props extends FieldProps {
   notify: (value: string) => void;
   run: (action: () => Promise<void>, failure: string) => Promise<void>;
 }
-const reason: Record<string, string> = {
-  version: "Versão divergente",
-  integrity: "Dados incompatíveis",
-  dependency: "Depende de outro registro",
-  reused_id: "Identificador já utilizado",
-  before_birth: "Data anterior ao nascimento",
-};
 function Overview({ base, showLots }: { base: Snapshot; showLots: boolean }) {
   const m = indicators(base);
   // Mostrar fases vazias sem reclassificar os animais sem informação.
@@ -216,6 +219,7 @@ function WeightLog({
 }
 export function Workspace({
   shell,
+  simulation,
   initialArea = "Rebanho",
   vault,
   data,
@@ -235,7 +239,11 @@ export function Workspace({
   const quick = shell?.area === "Caderno de campo";
   const [selected, setSelected] = useState("");
   const [tab, setTab] = useState(0);
-  const [online, setOnline] = useState(navigator.onLine);
+  const [network, setOnline] = useState(navigator.onLine);
+  const [center, setCenter] = useState(false);
+  const [activity, setActivity] = useState<Activity>();
+  const [failure, fail] = useState("");
+  const online = simulation?.online ?? network;
   useEffect(() => {
     const update = () => setOnline(navigator.onLine);
     window.addEventListener("online", update);
@@ -318,43 +326,78 @@ export function Workspace({
       );
     }, "Confira os campos e o espaço disponível no aparelho.");
   };
-  function sync() {
-    if (session)
-      void run(async () => {
-        await synchronize(vault, transport(session));
+  function exchange(item?: Review, note = "") {
+    if (simulation) {
+      if (item) simulation.decide(item, note);
+      else simulation.sync();
+      return;
+    }
+    if (!session || !connected || editing || busy) return;
+    void run(async () => {
+      fail("");
+      setActivity({ done: 0, total: data.outbox.length });
+      try {
+        const channel = transport(session);
+        if (item)
+          await keepConfirmed(vault, channel, item, note, data.base.seq);
+        else
+          await synchronize(vault, channel, (done, total) => {
+            if (done === total || done % 10 === 0) setActivity({ done, total });
+          });
         const next = vault.read();
         refresh(next);
         if (memberPage && !next.base.animals.some((a) => a.id === selected))
           go("Rebanho");
         notify(
-          next.conflicts.length
-            ? "Sincronização com conflitos. Abra a fila para conferir."
-            : "Sincronização confirmada.",
+          item
+            ? "Decisão registrada. A proposta original foi preservada."
+            : openReviews(next).length
+              ? "Sincronização com conflitos. Confira as propostas na central."
+              : "Sincronização confirmada.",
         );
-      }, "Não foi possível conferir a sincronização. As pendências foram preservadas.");
+      } catch (error) {
+        fail(
+          error instanceof StaleReview
+            ? "A base mudou. Sincronize e confira novamente antes de decidir."
+            : error instanceof ConnectionFailure
+              ? "Falha temporária de conexão. A fila está preservada. Tente sincronizar novamente."
+              : "Confirmação indisponível. Confira os registros antes de tentar novamente.",
+        );
+        throw error;
+      } finally {
+        setActivity(undefined);
+      }
+    }, "Não foi possível conferir a sincronização. As pendências foram preservadas.");
   }
+  const sync = () => exchange();
   const pending = data.outbox.length,
-    conflicts = data.conflicts.length;
-  const state = conflicts
-    ? conflicts + " em conflito"
-    : pending
-      ? integer(pending) + (pending === 1 ? " pendência" : " pendências")
-      : connected
-        ? "Fila em dia"
-        : "Acesso local";
+    conflicts = openReviews(data).length;
+  const state = activity
+    ? "Sincronizando…"
+    : failure
+      ? "Revisar envio"
+      : conflicts
+        ? conflicts + " em conflito"
+        : pending
+          ? integer(pending) + (pending === 1 ? " pendência" : " pendências")
+          : connected
+            ? "Fila em dia"
+            : "Acesso local";
   const editing = page === "Editar ficha" || page === "Novo animal";
   const tools = (
     <div className="tools">
       <button
         className="sync-state"
         data-tone={
-          conflicts ? "danger" : pending || !connected ? "warning" : "success"
+          conflicts || failure
+            ? "danger"
+            : pending || !connected
+              ? "warning"
+              : "success"
         }
         aria-label={shell ? "Central de sincronização · " + state : undefined}
-        onClick={() => {
-          if (shell?.area === "Visão geral") shell.navigate("Rebanho");
-          go("Sincronização");
-        }}
+        aria-haspopup="dialog"
+        onClick={() => setCenter(true)}
       >
         {!connected ? (
           <CloudOff />
@@ -400,7 +443,7 @@ export function Workspace({
               <LandMap />
               {title}
             </span>
-            {shell.preview && <small>Demonstração · somente leitura</small>}
+            {shell.preview && <small>Ambiente de avaliação</small>}
           </div>
           {quick ? (
             <main className="quick-field">
@@ -495,6 +538,24 @@ export function Workspace({
           </nav>
         </header>
       )}
+      <SyncCenter
+        active={center}
+        close={() => setCenter(false)}
+        data={data}
+        scope={scope}
+        timeZone={vault.timeZone}
+        title={title}
+        busy={busy}
+        editing={editing}
+        online={online}
+        connected={connected}
+        sync={sync}
+        keep={exchange}
+        demo={simulation}
+        activity={activity}
+        failure={failure}
+        message={message}
+      />
       <main hidden={quick}>
         <div
           className={page === "Lotes" ? "field-hero lot-hero" : "field-hero"}
@@ -603,7 +664,7 @@ export function Workspace({
         >
           {busy ? "Aguarde…" : message}
         </p>
-        {!connected && (
+        {!connected && !simulation && (
           <p className="notice" data-tone="warning">
             {session
               ? "Sem conexão. Sincronize quando a rede voltar."
@@ -642,14 +703,16 @@ export function Workspace({
             />
           </div>
         )}
-        <div hidden={page !== "Rebanho"}>
-          <HerdList
-            animals={animals}
-            scope={scope}
-            data={data}
-            select={select}
-          />
-        </div>
+        {(shell || page === "Rebanho") && (
+          <div hidden={page !== "Rebanho"}>
+            <HerdList
+              animals={animals}
+              scope={scope}
+              data={data}
+              select={select}
+            />
+          </div>
+        )}
         {page === "Indicadores" && (
           <Overview base={data.base} showLots={canStore(scope, "lots")} />
         )}
@@ -718,44 +781,6 @@ export function Workspace({
               </small>
             </div>
           )}
-        {page === "Sincronização" && (
-          <section className="sheet">
-            <h2>
-              {integer(pending)} pendentes · {integer(conflicts)} conflitos
-            </h2>
-            <p>
-              Cofre {vault.id.slice(0, 12)} · Acesso até{" "}
-              {new Date(vault.expires).toLocaleString("pt-BR")} · Revisão
-              confirmada {data.base.seq}
-            </p>
-            <p>
-              Sincronize antes de encerrar o turno. Guarde as pendências neste
-              aparelho até a confirmação do servidor.
-            </p>
-            {data.outbox.map((op) => (
-              <p key={op.op_id} className="text-warning font-semibold">
-                Pendente ·{" "}
-                {animals.find((a) => a.id === target(op))?.label ?? target(op)}{" "}
-                · {new Date(op.occurred_at).toLocaleString("pt-BR")}
-              </p>
-            ))}
-            {conflicts > 0 && (
-              <p className="notice" data-tone="danger">
-                As operações em conflito continuam isoladas para conferência.
-                Não limpe o cofre. A resolução assistida ainda está pendente.
-              </p>
-            )}
-            {data.conflicts.map(({ command, reason: why }) => (
-              <p key={command.op_id} className="text-danger">
-                <b>{reason[why] ?? "Revisar registro"}</b> ·{" "}
-                {command.kind === "weights"
-                  ? command.data.weight_kg + " kg · "
-                  : ""}
-                {target(command)} · Operação {command.op_id}
-              </p>
-            ))}
-          </section>
-        )}
       </main>
     </div>
   );

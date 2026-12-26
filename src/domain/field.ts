@@ -170,6 +170,28 @@ export const receiptSchema = z.discriminatedUnion("status", [
     reason: z.string().optional(),
   }),
 ]);
+export const fileSchema = z.strictObject({
+  cmd: commandSchema,
+  blocker: id.nullable(),
+});
+export const keepSchema = z.strictObject({
+  p: z.uuid(),
+  revision,
+  op: id,
+  expected_seq: seq,
+  explanation: z.string().trim().min(5).max(300),
+});
+export type KeepRequest = z.infer<typeof keepSchema>;
+export const reviewSchema = z.strictObject({
+  command: commandSchema,
+  reason: z.string(),
+  blocker: id.nullable(),
+  submitted: instant,
+  decision: z
+    .strictObject({ by: z.uuid(), at: instant, seq, note: z.string().max(300) })
+    .nullable(),
+});
+export type Review = z.infer<typeof reviewSchema>;
 export const loginSchema = z.strictObject({
   code: z
     .string()

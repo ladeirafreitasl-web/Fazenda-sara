@@ -6,10 +6,15 @@ import type { Vault } from "@/data/local/vault";
 import { Amostras } from "@/components/FarmIcons";
 import { Galeria, anteriores } from "./Galeria";
 import { Prova } from "../reproducao/Prova";
-import { dados, escopo, sessao, propriedade } from "./dados";
+import { dados, demoReviews, escopo, sessao, propriedade } from "./dados";
 
 import type { FieldProps } from "@/features/field/shell";
 function Campo({ shell }: FieldProps) {
+  const interactive = !!import.meta.env.VITE_PREVIA_INTEGRADA;
+  const [sample, update] = useState(() =>
+    interactive ? demoReviews() : dados,
+  );
+  const [online, connect] = useState(true);
   const [aviso, avisar] = useState("");
   const somenteLeitura = () =>
     avisar("Amostra visual. Nenhuma alteração foi salva ou enviada.");
@@ -18,6 +23,8 @@ function Campo({ shell }: FieldProps) {
   return (
     <div
       onSubmitCapture={(e) => {
+        if (interactive && (e.target as Element).closest(".sync-center"))
+          return;
         e.preventDefault();
         e.stopPropagation();
         somenteLeitura();
@@ -38,7 +45,51 @@ function Campo({ shell }: FieldProps) {
             expires: Date.now() + 86400000,
           } as Vault
         }
-        data={dados}
+        data={sample}
+        simulation={
+          !interactive
+            ? undefined
+            : {
+                online,
+                reset() {
+                  update(demoReviews());
+                  connect(true);
+                  avisar("");
+                },
+                toggle() {
+                  connect(!online);
+                  avisar("");
+                },
+                sync() {
+                  update({ ...sample, lastSync: Date.now() });
+                  avisar(
+                    "Conferência simulada. Nenhum dado saiu deste arquivo.",
+                  );
+                },
+                decide(item, note) {
+                  if (!online) return;
+                  update({
+                    ...sample,
+                    reviews: sample.reviews?.map((r) =>
+                      r === item
+                        ? {
+                            ...r,
+                            decision: {
+                              by: escopo.actor_id,
+                              at: new Date().toISOString(),
+                              seq: sample.base.seq,
+                              note,
+                            },
+                          }
+                        : r,
+                    ),
+                  });
+                  avisar(
+                    "Decisão simulada. A proposta original está em Decisões registradas.",
+                  );
+                },
+              }
+        }
         name={propriedade}
         session={sessao}
         busy={false}

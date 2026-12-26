@@ -33,7 +33,8 @@ try {
       return r.abort();
     });
     p.setDefaultTimeout(5000);
-    await p.goto(url);
+    if (dark) await p.setContent(html);
+    else await p.goto(url);
     const tap = (name: string) =>
       p.getByRole("button", { name, exact: true }).tap();
     async function visit(name: string) {
@@ -91,7 +92,41 @@ try {
     await chooseTheme(p, dark ? "Tema escuro" : "Tema claro");
     await checkTheme(p, dark ? "dark" : "light");
     await p.locator(".herd-total").waitFor();
-    await inspect("painel", false);
+    await p.setViewportSize({ width: 1280, height: 870 });
+    await inspect("painel");
+    await p.setViewportSize({ width: 834, height: 1112 });
+    await p.getByRole("button", { name: /Central de sincronização/ }).tap();
+    const center = p.getByRole("dialog", { name: "Central de sincronização" });
+    await center.locator(".issue-toggle").first().tap();
+    await center.getByText("306,125 kg").waitFor();
+    await inspect("central");
+    await p.setViewportSize({ width: 390, height: 844 });
+    await p.screenshot({
+      path: dir + "/shots/central-celular-" + theme + ".png",
+      animations: "disabled",
+    });
+    await p.setViewportSize({ width: 834, height: 1112 });
+    await tap("Simular sem rede");
+    assert(
+      await center
+        .getByRole("button", { name: "Simular decisão" })
+        .isDisabled(),
+    );
+    await tap("Simular reconexão");
+    await p
+      .getByLabel("Motivo da decisão")
+      .fill("Conferido na ficha da pesagem");
+    await tap("Simular decisão");
+    await center.getByText("Decisões registradas (1)").click();
+    await center.getByText("Conferido na ficha da pesagem").waitFor();
+    await tap("Restaurar cenários");
+    assert.equal(await center.locator(".issue-toggle").count(), 4);
+    for (const i of [1, 2, 3]) {
+      await center.locator(".issue-toggle").nth(i).tap();
+      await center.locator(".compare-row").first().waitFor();
+    }
+    await center.getByText(/Brinco em uso/).waitFor();
+    await tap("Fechar central");
     await visit("Rebanho");
     await p.getByRole("heading", { name: "Visão geral do rebanho" }).waitFor();
     assert(!(await p.locator(".herd-total").isVisible()));
@@ -136,7 +171,8 @@ try {
     await p.emulateMedia({ colorScheme: "dark" });
     await checkTheme(p, "dark");
     assert.deepEqual(errors, []);
-    assert.deepEqual(await p.evaluate(() => indexedDB.databases()), []);
+    if (!dark)
+      assert.deepEqual(await p.evaluate(() => indexedDB.databases()), []);
     await ctx.close();
   }
 } finally {

@@ -1,0 +1,158 @@
+import { chromium, type Page } from "playwright-core";
+import { build, preview } from "vite";
+import { randomUUID } from "node:crypto";
+import assert from "node:assert/strict";
+
+type Login = { device_id: string; code: string; password: string };
+const click = (p: Page, name: string) =>
+  p.getByRole("button", { name, exact: true }).click();
+const fill = (p: Page, name: string, value: string) =>
+  p.locator("input:visible[name=" + name + "]").fill(value);
+const tab = (p: Page, name: string) =>
+  p.locator(".field-nav button").filter({ hasText: name }).click();
+
+async function sync(p: Page) {
+  await p.getByRole("button", { name: /Central de sincronização/ }).click();
+  const panel = p.getByRole("dialog", { name: "Central de sincronização" });
+  const end = p.waitForResponse("**/api/sync/herd");
+  await click(p, "Sincronizar");
+  assert.equal((await end).status(), 200);
+  await panel.getByText(/Sincronização (confirmada|com conflitos)/).waitFor();
+  return panel;
+}
+
+export async function testPair(
+  publicKey: CryptoKey,
+  owner: Login,
+  employee: Login,
+  revoke: () => Promise<void>,
+) {
+  const key = await crypto.subtle.exportKey("jwk", publicKey);
+  const outDir = ".npm-cache/pair-pwa";
+  await build({
+    logLevel: "error",
+    build: { outDir },
+    define: {
+      "import.meta.env.VITE_OFFLINE_PUBLIC_X": JSON.stringify(key.x),
+      "import.meta.env.VITE_OFFLINE_PUBLIC_Y": JSON.stringify(key.y),
+    },
+  });
+  const site = await preview({
+    build: { outDir },
+    preview: { port: 4396, host: "127.0.0.1", strictPort: true },
+  });
+  const browser = await chromium.launch({
+    executablePath: process.env.CHROMIUM_BIN ?? "/usr/bin/chromium",
+  });
+  const errors: string[] = [];
+  async function enter(login: Login) {
+    const ctx = await browser.newContext({
+      viewport: { width: 1280, height: 930 },
+      locale: "pt-BR",
+    });
+    ctx.setDefaultTimeout(8000);
+    const p = await ctx.newPage();
+    p.on("pageerror", (e) => errors.push(e.name));
+    p.on("response", (res) => {
+      if (res.url().includes("/api/") && res.status() >= 400)
+        console.error(new URL(res.url()).pathname, res.status());
+    });
+    await p.addInitScript(
+      (device) => localStorage.setItem("vda-field-device", device),
+      login.device_id,
+    );
+    await p.goto("http://127.0.0.1:4396/");
+    await click(p, "Rebanho");
+    await fill(p, "code", login.code);
+    await fill(p, "password", login.password);
+    await click(p, "Entrar");
+    await fill(p, "phrase", randomUUID());
+    await click(p, "Abrir e sincronizar");
+    await p.getByRole("heading", { name: "Visão geral do rebanho" }).waitFor();
+    return p;
+  }
+  try {
+    const a = await enter(owner);
+    await tab(a, "Animais");
+    await click(a, "Novo animal");
+    await fill(a, "tag", "T-101");
+    await a.selectOption("select[name=sex]:visible", "F");
+    await fill(a, "breed", "Nelore");
+    await fill(a, "category", "Novilha");
+    await a.selectOption("select[name=phase]:visible", "Recria");
+    await fill(a, "origin", "Entrada de teste");
+    await click(a, "Cadastrar no aparelho");
+    await a.getByText("Animal salvo no aparelho.").first().waitFor();
+    await sync(a);
+    await click(a, "Fechar central");
+    const b = await enter(employee);
+    await Promise.all(
+      [a, b].map(async (p, i) => {
+        await p.context().setOffline(true);
+        await tab(p, "Pesagens");
+        await p.selectOption("select[name=animal]:visible", { index: 1 });
+        await fill(p, "kg", i ? "311,50" : "306,125");
+        await click(p, "Registrar no aparelho");
+        await p.getByText("Pesagem salva no aparelho.").first().waitFor();
+      }),
+    );
+    await Promise.all([a, b].map((p) => p.context().setOffline(false)));
+    const results = [a, b].map(
+      async (p) =>
+        (await (await p.waitForResponse("**/api/sync/push")).json()).status,
+    );
+    const pair = await Promise.all([sync(a), sync(b)]);
+    assert.deepEqual((await Promise.all(results)).sort(), [
+      "applied",
+      "conflict",
+    ]);
+    if (await pair[1].locator(".issue-toggle").count()) {
+      await pair[1].locator(".issue-toggle").first().click();
+      assert.equal(await b.locator("input[name=note]").count(), 0);
+    }
+    await click(a, "Fechar central");
+    const panel = await sync(a);
+    await panel.locator(".issue-toggle").first().click();
+    await fill(a, "note", "Conferido com a equipe");
+    await click(a, "Manter versão do servidor");
+    await panel.getByText(/Decisão registrada/).waitFor();
+    await click(b, "Fechar central");
+    const after = await sync(b);
+    assert.equal(await after.locator(".issue-toggle").count(), 0);
+    await click(b, "Fechar central");
+    await b.context().setOffline(true);
+    await b.selectOption("select[name=animal]:visible", { index: 1 });
+    await fill(b, "kg", "321");
+    await click(b, "Registrar no aparelho");
+    await b.getByText("Pesagem salva no aparelho.").first().waitFor();
+    await b.getByRole("link", { name: "Visão geral", exact: true }).click();
+    await b.locator(".herd-total").waitFor();
+    assert.equal(await b.locator(".field-nav:visible").count(), 0);
+    await revoke();
+    await b.context().setOffline(false);
+    await b.getByRole("button", { name: /Central de sincronização/ }).click();
+    const refused = b.waitForResponse("**/api/sync/push");
+    await click(b, "Sincronizar");
+    assert.equal((await refused).status(), 403);
+    await b.getByText(/Acesso bloqueado por segurança/).waitFor();
+    assert.equal(await b.locator(".field-nav:visible").count(), 0);
+    console.log(
+      "Acesso revogado com pesagem pendente · HTTP 403, cofre bloqueado.",
+    );
+    assert.deepEqual(errors, []);
+    console.log(
+      "Dois contextos Chromium · acessos independentes, pesagens concorrentes, decisão online e nova consulta.",
+    );
+  } catch (e) {
+    for (const ctx of browser.contexts())
+      for (const p of ctx.pages())
+        console.log(
+          "Situação",
+          await p.locator("[role=status]:visible").allTextContents(),
+        );
+    throw e;
+  } finally {
+    await browser.close();
+    await site.close();
+  }
+}

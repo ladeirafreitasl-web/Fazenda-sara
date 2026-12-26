@@ -5,6 +5,9 @@ import { setTimeout as pause } from "node:timers/promises";
 import { Failure, login, signPermit, type Gateway } from "./auth";
 import {
   commandSchema,
+  fileSchema,
+  keepSchema,
+  reviewSchema,
   scopeSchema,
   teamSchema,
   sessionSchema,
@@ -156,6 +159,44 @@ export function createApp({
           await rpc("save_farm", args);
         }
         res.json(farmSchema.parse(await rpc("farm", { p: args.p })));
+        break;
+      }
+      case "/sync/report": {
+        const { cmd, blocker } = fileSchema.parse(req.body);
+        if (cmd.actor_id !== t.user || cmd.device_id !== t.device)
+          throw new Failure(403);
+        const ref = await rpc("file_conflict", { cmd, blocker });
+        if (ref !== cmd.op_id) throw new Failure(409);
+        res.json(ref);
+        break;
+      }
+      case "/sync/reviews": {
+        const args = pullSchema.parse(req.body);
+        const rows = reviewSchema
+          .array()
+          .parse(await rpc("field_reviews", args));
+        if (rows.some((r) => r.command.property_id !== args.p))
+          throw new Failure(403);
+        res.json(rows);
+        break;
+      }
+      case "/sync/keep": {
+        const args = keepSchema.parse(req.body);
+        const current = scopeSchema.safeParse(
+          await rpc("access_scope", { p: args.p }),
+        );
+        if (
+          !current.success ||
+          !current.data.owner ||
+          current.data.actor_id !== t.user ||
+          current.data.device_id !== t.device ||
+          current.data.property_id !== args.p ||
+          current.data.access_revision !== args.revision
+        )
+          throw new Failure(403);
+        const ref = await rpc("keep_confirmed", args);
+        if (ref !== args.op) throw new Failure(409);
+        res.json(ref);
         break;
       }
       case "/sync/push": {
