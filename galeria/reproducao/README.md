@@ -15,7 +15,7 @@ Toque em uma opção e em **Ver no menu** para avaliá-la a 28 px. Em telas meno
 
 ## Verificação da prévia
 
-Os SVGs em `variantes.tsx` usam o provedor `Amostras` exclusivamente para `reproducao`. A seleção é temporária e as opções aguardam aprovação. Para gerar e verificar a prévia, execute os comandos na raiz do repositório.
+Os SVGs em `variantes.tsx` usam o provedor `Amostras` exclusivamente para `reproducao`. A seleção nesta galeria é temporária. A opção C foi aprovada e incorporada à [versão consolidada](../final/README.md). Para gerar e verificar a prévia, execute os comandos na raiz do repositório.
 
 ```sh
 npm run build

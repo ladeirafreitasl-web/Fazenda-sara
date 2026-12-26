@@ -2,15 +2,19 @@
 import assert from "node:assert/strict";
 import { log } from "node:console";
 import { mkdirSync, readFileSync } from "node:fs";
-import { env } from "node:process";
+import { argv, env } from "node:process";
 import { chromium } from "playwright-core";
 
-const pasta = ".npm-cache/gravura085/previa/";
+const final = argv.includes("--final");
+const pasta = final
+  ? ".npm-cache/final085/previa/"
+  : ".npm-cache/gravura085/previa/";
 const html = readFileSync(pasta + "index.html", "utf8");
-const galeria = readFileSync(pasta + "galeria.html", "utf8");
-assert.equal(galeria.replace("<body data-galeria>", "<body>"), html);
+const galeria = final ? null : readFileSync(pasta + "galeria.html", "utf8");
+if (final) assert.doesNotMatch(html, /Comparar ícones|Comparar opções/);
+else assert.equal(galeria.replace("<body data-galeria>", "<body>"), html);
 assert.doesNotMatch(html, /fetch\(|indexedDB|serviceWorker|\/api\//);
-const out = "galeria/previa/avaliacao";
+const out = final ? ".npm-cache/final085/capturas" : "galeria/previa/avaliacao";
 const browser = await chromium.launch({
   executablePath: env.CHROMIUM_BIN ?? "/usr/bin/chromium",
 });
@@ -26,7 +30,7 @@ try {
   const url = "http://demonstracao.invalid/";
   const erros = [];
   await ctx.route("**/*", (r) => {
-    if (r.request().url() === url + "galeria.html")
+    if (galeria && r.request().url() === url + "galeria.html")
       return r.fulfill({
         contentType: "text/html; charset=utf-8",
         body: galeria,
@@ -215,8 +219,9 @@ try {
       if (w < 1024) await botao("Fechar menu");
     }
   }
+  const reproducao = 'svg[data-motivo="reproducao"]:not([data-amostra])';
   const campo = p.locator(".field-nav");
-  async function caderno(tema) {
+  async function caderno(tema, desenho) {
     await campo.waitFor();
     assert.equal(await campo.locator("svg[data-motivo]").count(), 6);
     assert.equal(await p.locator("button.herd-row").count(), 6);
@@ -233,10 +238,20 @@ try {
         1,
       );
     }
-    if (tema === "claro") await captura("ficha");
-    await botao("Anterior");
-    await p.locator('.sections [data-amostra="S1"]').waitFor();
-    await botao("Nova");
+    if (final) {
+      const abas = p.locator(".sections");
+      assert.equal(await abas.locator(reproducao).innerHTML(), desenho);
+      await botao("Reprodução", abas);
+      await p
+        .getByRole("heading", { name: "Reprodução", exact: true })
+        .waitFor();
+      await captura("ficha-" + tema);
+    } else {
+      if (tema === "claro") await captura("ficha");
+      await botao("Anterior");
+      await p.locator('.sections [data-amostra="S1"]').waitFor();
+      await botao("Nova");
+    }
     await botao("Pesagens", p.locator(".sections"));
     await botao("Indicadores", campo);
     assert.equal(await p.locator(".chart-total strong").innerText(), "6");
@@ -262,10 +277,10 @@ try {
     await botao("Rebanho", campo);
     await botao("Novo animal");
     await p.locator(".field-ui form").first().waitFor();
-    await link("Painel");
+    await link(final ? "Voltar ao painel" : "Painel");
     await p.locator(".herd-total").waitFor();
   }
-  try {
+  async function conferirGaleria() {
     await p.goto(url + "galeria.html");
     await modal.waitFor();
     await botao("Usar tema escuro", modal);
@@ -285,6 +300,9 @@ try {
       );
     }
     await botao("Fechar comparação");
+  }
+  try {
+    if (!final) await conferirGaleria();
     await p.goto(url);
     await p.getByText("Dados de demonstração").waitFor();
     for (const tema of ["claro", "escuro"]) {
@@ -298,7 +316,7 @@ try {
         tema === "claro" ? "light" : "dark",
       );
       assert.equal(await p.locator(".agenda [data-motivo]").count(), 4);
-      await testarTroca();
+      if (!final) await testarTroca();
       await paisagem(tema);
       for (const [w, h] of [
         [320, 640],
@@ -310,7 +328,7 @@ try {
         if (w === 834) await captura("painel-" + tema);
         if (w === 1440) await captura("painel-desktop-" + tema);
         if (w === 390) await captura("painel-celular-" + tema);
-        await comparar(tema, w);
+        if (!final) await comparar(tema, w);
         if (w < 1024) {
           await botao("Abrir menu");
           await p.getByLabel("Fechar menu").waitFor();
@@ -337,16 +355,29 @@ try {
       await botao("Fechar");
       await tela(834, 1112);
       await botao("Abrir menu");
+      const desenho = await menu.locator(reproducao).innerHTML();
+      if (final) {
+        await botao("Reprodução", menu);
+        assert.equal(
+          await p.locator(".module-masthead").locator(reproducao).innerHTML(),
+          desenho,
+        );
+        await captura("modulo-" + tema);
+        await botao("Fechar");
+        await botao("Abrir menu");
+      }
       if (tema === "claro") {
         await botao("Rebanho", p.locator(".sidebar-mobile"));
         await link("Abrir caderno de campo");
       } else await link("Caderno de campo");
-      await caderno(tema);
+      await caderno(tema, desenho);
       assert.deepEqual(await p.evaluate(() => indexedDB.databases()), []);
       assert.deepEqual(erros, []);
       log(
         tema +
-          " · 8 dimensões · 13 pares × 4 escalas · menu, temas, painel e caderno offline OK",
+          " · 8 dimensões · " +
+          (final ? "Reprodução na ficha e no módulo" : "13 pares × 4 escalas") +
+          " · menu, temas, painel e caderno offline OK",
       );
     }
   } catch (err) {

@@ -69,6 +69,18 @@ function Previa() {
     };
   }, []);
   const tela = campo ? <Campo /> : <App />;
+  if (import.meta.env.VITE_PREVIA_FINAL) {
+    if (!campo) return tela;
+    return (
+      <>
+        <div className="fita-085">
+          <a href="#painel">Voltar ao painel</a>
+          <span>Demonstração · somente leitura</span>
+        </div>
+        {tela}
+      </>
+    );
+  }
   if (import.meta.env.VITE_PROVA_REPRODUCAO)
     return <Prova campo={campo}>{tela}</Prova>;
   return (
