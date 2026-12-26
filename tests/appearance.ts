@@ -75,7 +75,18 @@ export async function checkScreen(page: Page, name: string, fullPage = true) {
     )) {
       if (!mark.offsetWidth) continue;
       const style = getComputedStyle(mark);
+      // No HTML autocontido, o SVG da marca vem incorporado, sem nome de arquivo.
+      const embedded =
+        mark.src.startsWith("data:image/svg+xml;base64,") &&
+        atob(mark.src.split(",")[1])
+          .toLowerCase()
+          .includes(
+            'fill="' +
+              style.getPropertyValue("--brand-on-dark").trim().toLowerCase() +
+              '"',
+          );
       const inverse =
+        embedded ||
         mark.src.endsWith("/marca-escura.svg") ||
         style.content.includes("marca-escura.svg");
       const ring = style

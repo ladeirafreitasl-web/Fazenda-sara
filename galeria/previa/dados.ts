@@ -82,6 +82,32 @@ const base = snapshotSchema.parse({
     })),
   ),
 });
+// Apenas no arquivo de avaliação 09.1-A. Mantém o painel sintético separado.
+if (import.meta.env.VITE_PREVIA_LOTES) {
+  base.lots.forEach((lot, i) => {
+    lot.name = ["Cedro", "Ipê", "Porteira"][i];
+  });
+  base.lots.push({ id: uid(23), name: "Baixada", code: "D04", active: false });
+  // D01 tem fases mistas, D02 tem pesos incompletos e D03 ficou vazio.
+  base.moves[2].to_lot_id = lots[1].id;
+  base.moves[3].to_lot_id = lots[0].id;
+  base.moves.push({
+    id: uid(49),
+    animal_id: uid(6),
+    at: data(12),
+    from_lot_id: lots[2].id,
+    to_lot_id: lots[0].id,
+    reason: "Transferência de demonstração",
+  });
+  base.weights = base.weights.filter(
+    (w) => w.animal_id !== uid(5) && w.id !== uid(55) && w.id !== uid(57),
+  );
+  base.weights.find((w) => w.id === uid(51))!.weight_kg = "477.5";
+  base.weights.find((w) => w.id === uid(53))!.weight_kg = "725";
+  base.weights.find((w) => w.id === uid(61))!.weight_kg = "501";
+  base.weights.find((w) => w.id === uid(56))!.occurred_at = data(10);
+  snapshotSchema.parse(base);
+}
 export const dados: Payload = {
   base,
   outbox: [],

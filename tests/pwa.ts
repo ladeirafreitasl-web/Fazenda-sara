@@ -202,6 +202,11 @@ try {
   await fill("phrase", phrase);
   await click("Desbloquear cópia local");
   await pending.waitFor();
+  // O perfil da API simulada não tem acesso aos lotes, mesmo com o cofre aberto.
+  assert.equal(
+    await page.getByRole("button", { name: "Lotes", exact: true }).count(),
+    0,
+  );
   await click("Pesagens");
   for (const width of [360, 768, 1440]) {
     await page.setViewportSize({ width, height: 900 });

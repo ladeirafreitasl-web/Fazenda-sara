@@ -1,5 +1,5 @@
 import { AppearanceSettings } from "@/components/AppearanceSettings";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import {
   ArrowLeft,
   ArrowDownLeft,
@@ -41,6 +41,7 @@ import {
 } from "../../sync/field";
 import { transport } from "./api";
 import { herd, indicators, sexName, type Animal } from "./herd";
+import { Lots } from "./Lots";
 import { HerdList } from "./HerdList";
 import { AnimalForm, type Save } from "./AnimalForm";
 import { AnimalProfile } from "./AnimalProfile";
@@ -60,6 +61,7 @@ type Page =
   | "Editar ficha"
   | "Sincronização";
 interface Props {
+  initialArea?: "Rebanho" | "Lotes";
   vault: Vault;
   data: Payload;
   session?: Session;
@@ -207,6 +209,7 @@ function WeightLog({
   );
 }
 export function Workspace({
+  initialArea = "Rebanho",
   vault,
   data,
   session,
@@ -220,7 +223,7 @@ export function Workspace({
 }: Props) {
   const { scope } = vault;
   const [title, setTitle] = useState(name ?? "Cópia de campo");
-  const [page, setPage] = useState<Page>("Rebanho");
+  const [page, setPage] = useState<Page>(initialArea);
   const [selected, setSelected] = useState("");
   const [tab, setTab] = useState(0);
   const [online, setOnline] = useState(navigator.onLine);
@@ -236,6 +239,18 @@ export function Workspace({
   const view = projection(data);
   const animals = herd(view);
   const animal = animals.find((a) => a.id === selected);
+  const [lotId, setLotId] = useState("");
+  const lot = canStore(scope, "lots")
+    ? view.lots.find((l) => l.id === lotId)
+    : undefined;
+  const scroll = useRef({ directory: 0, detail: 0 });
+  function returnToLots(directory: boolean) {
+    if (directory) setLotId("");
+    setPage("Lotes");
+    notify("");
+    const top = directory ? scroll.current.directory : scroll.current.detail;
+    requestAnimationFrame(() => window.scrollTo({ top }));
+  }
   const connected = online && !!session;
   const nav = [
     ["Rebanho", Cattle, true],
@@ -246,13 +261,20 @@ export function Workspace({
     ["Equipe", Administration, session && scope.owner],
   ] as const;
   const memberPage = page === "Ficha" || page === "Editar ficha";
-  const activeNav = memberPage || page === "Novo animal" ? "Rebanho" : page;
+  const activeNav =
+    memberPage && lot
+      ? "Lotes"
+      : memberPage || page === "Novo animal"
+        ? "Rebanho"
+        : page;
   function go(next: Page) {
+    if (next !== "Ficha" && next !== "Editar ficha") setLotId("");
     setPage(next);
     notify("");
     window.scrollTo({ top: 0 });
   }
   function select(id: string, section = 0) {
+    if (page === "Lotes") scroll.current.detail = window.scrollY;
     setSelected(id);
     setTab(section);
     go("Ficha");
@@ -372,7 +394,17 @@ export function Workspace({
       <main>
         <div className="field-hero">
           <div>
-            {editing || memberPage ? (
+            {page === "Lotes" && lot ? (
+              <button onClick={() => returnToLots(true)}>
+                <ArrowLeft />
+                Todos os lotes
+              </button>
+            ) : memberPage && lot ? (
+              <button onClick={() => returnToLots(false)}>
+                <ArrowLeft />
+                Voltar ao lote
+              </button>
+            ) : editing || memberPage ? (
               <button onClick={() => go("Rebanho")}>
                 <ArrowLeft />
                 Rebanho
@@ -384,12 +416,24 @@ export function Workspace({
               </div>
             )}
             <h1>
-              {page === "Ficha" && animal
-                ? animal.tag
-                  ? "Brinco " + animal.tag
-                  : "Animal " + animal.label
-                : page}
+              {page === "Lotes" && lot ? (
+                <>
+                  <span className="lot-code">{lot.code}</span>
+                  {lot.name}
+                </>
+              ) : page === "Ficha" && animal ? (
+                animal.tag ? (
+                  "Brinco " + animal.tag
+                ) : (
+                  "Animal " + animal.label
+                )
+              ) : (
+                page
+              )}
             </h1>
+            {page === "Lotes" && !lot && (
+              <p>Composição e desempenho do rebanho</p>
+            )}
             {page === "Rebanho" && (
               <p>
                 {animals.filter((a) => a.status === "active").length} ativos ·{" "}
@@ -410,6 +454,12 @@ export function Workspace({
               </p>
             )}
           </div>
+          {page === "Lotes" && (
+            <small className="lot-revision">
+              Base confirmada · revisão {data.base.seq}
+              {!!pending && " · Sem incluir pendências"}
+            </small>
+          )}
           {page === "Rebanho" && canWrite(scope, "register") && (
             <button className="primary" onClick={() => go("Novo animal")}>
               <Plus />
@@ -489,68 +539,27 @@ export function Workspace({
             initial={tab}
           />
         )}
-        {page === "Lotes" && (
-          <section className="sheet">
-            {canWrite(scope, "lots") && (
-              <form
-                className="actions"
-                key={view.lots.length}
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  const f = new FormData(e.currentTarget);
-                  save([
-                    {
-                      kind: "lots",
-                      code: String(f.get("code")).trim().toUpperCase(),
-                      name: String(f.get("name")).trim(),
-                    },
-                  ]);
+        {canStore(scope, "lots") &&
+          (page === "Lotes" || (lot && memberPage)) && (
+            <div hidden={page !== "Lotes"} className="lot-board">
+              <Lots
+                scope={scope}
+                view={view}
+                animals={animals}
+                data={data}
+                current={lot}
+                open={(id) => {
+                  scroll.current.directory = window.scrollY;
+                  setLotId(id);
+                  notify("");
+                  window.scrollTo(0, 0);
                 }}
-              >
-                <label>
-                  Código
-                  <input name="code" maxLength={32} required />
-                </label>
-                <label className="grow">
-                  Nome do lote
-                  <input name="name" maxLength={100} required />
-                </label>
-                <button className="primary" disabled={busy}>
-                  <Plus />
-                  Criar lote
-                </button>
-              </form>
-            )}
-            {!view.lots.length && <p>Nenhum lote registrado.</p>}
-            {view.lots.map((l) => (
-              <div key={l.id}>
-                <h2>
-                  {l.code} · {l.name}
-                </h2>
-                <small>{l.active ? "Ativo" : "Encerrado"}</small>
-                {canStore(scope, "movements") && (
-                  <div className="actions">
-                    {animals
-                      .filter((a) => a.lot?.id === l.id)
-                      .map((a) => (
-                        <button
-                          className="outline"
-                          key={a.id}
-                          onClick={() => select(a.id, 7)}
-                        >
-                          {a.label}
-                          <ArrowUpRight />
-                        </button>
-                      ))}
-                  </div>
-                )}
-              </div>
-            ))}
-            <p>
-              Use a aba Movimentações da ficha para mudar um animal de lote.
-            </p>
-          </section>
-        )}
+                select={select}
+                save={save}
+                busy={busy}
+              />
+            </div>
+          )}
         {page === "Sincronização" && (
           <section className="sheet">
             <h2>

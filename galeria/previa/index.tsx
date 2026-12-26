@@ -23,6 +23,11 @@ function Campo() {
       }}
     >
       <Workspace
+        initialArea={
+          import.meta.env.VITE_PREVIA_LOTES && location.hash !== "#campo"
+            ? "Lotes"
+            : "Rebanho"
+        }
         vault={
           {
             scope: escopo,
@@ -47,10 +52,16 @@ function Campo() {
 }
 function Previa() {
   const [anterior, trocar] = useState(false);
-  const [campo, setCampo] = useState(location.hash === "#campo");
+  const [campo, setCampo] = useState(
+    location.hash === "#campo" ||
+      (!!import.meta.env.VITE_PREVIA_LOTES && location.hash !== "#painel"),
+  );
   useEffect(() => {
     const route = () => {
-      setCampo(location.hash === "#campo");
+      setCampo(
+        location.hash === "#campo" ||
+          (!!import.meta.env.VITE_PREVIA_LOTES && location.hash !== "#painel"),
+      );
       window.scrollTo(0, 0);
     };
     function navegar(event: MouseEvent) {

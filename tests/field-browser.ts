@@ -236,6 +236,14 @@ export async function fieldBrowser(
         .getByText(/310,250 kg/)
         .first()
         .waitFor();
+      await click("Lotes");
+      await page.locator("button.lot-row").first().click();
+      await shown(/Nenhum animal confirmado/);
+      await click("Animais");
+      await shown("T-110");
+      await click("Movimentações");
+      await shown("Entrada · Pendente");
+      await shown("7 pendências");
       console.log(
         "Chromium encerrado e reaberto offline · 7 pendências, edição e peso preservados.",
       );
@@ -244,6 +252,35 @@ export async function fieldBrowser(
     await page.reload();
     await enter(!upgrade);
     await shown("T-110");
+    await shown("Fila em dia");
+    await click("Lotes");
+    await page.locator("button.lot-row").first().click();
+    const totals = page.locator(".lot-totals");
+    await totals.getByText("310,25 kg", { exact: true }).first().waitFor();
+    assert.equal(await totals.getByText("—", { exact: true }).count(), 1);
+    await context.setOffline(true);
+    await page.reload();
+    await fill("phrase", phrase);
+    await click("Desbloquear cópia local");
+    await click("Lotes");
+    await page.locator("button.lot-row").first().click();
+    await shown("100%");
+    await capture("lote-confirmado-offline", 834);
+    await click("Animais");
+    await page.getByRole("searchbox", { name: "Buscar animal" }).fill("T-101");
+    await page.locator("button.herd-row").click();
+    await shown("Brinco T-110");
+    await click("Voltar ao lote");
+    assert.equal(
+      await page.getByRole("searchbox", { name: "Buscar animal" }).inputValue(),
+      "T-101",
+    );
+    console.log(
+      "Lotes · PWA reaberta sem rede, composição, pesos, brinco anterior e retorno à lista passaram.",
+    );
+    await context.setOffline(false);
+    await page.reload();
+    await enter();
     await shown("Fila em dia");
     await capture("rebanho-tablet", 900);
     await capture("rebanho-celular", 390);

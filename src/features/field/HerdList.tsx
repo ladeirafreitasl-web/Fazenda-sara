@@ -10,6 +10,7 @@ const blank = {
   sex: "",
   breed: "",
   category: "",
+  phase: "",
   age: "",
   lot: "",
   status: "",
@@ -31,11 +32,13 @@ export function HerdList({
   scope,
   data,
   select,
+  inLot = false,
 }: {
   animals: Animal[];
   scope: Scope;
   data: Payload;
   select: (id: string) => void;
+  inLot?: boolean;
 }) {
   const [search, setSearch] = useState("");
   const [show, setShow] = useState(false);
@@ -44,20 +47,30 @@ export function HerdList({
   const pending = new Set(data.outbox.map(target));
   const conflicts = new Set(data.conflicts.map((c) => target(c.command)));
   const lots = canStore(scope, "lots") && canStore(scope, "movements");
+  const identifiers = canStore(scope, "identifications");
   const count = Object.values(filter).filter(Boolean).length;
   const filtered = animals
     .filter(
       (a) =>
-        a.search.includes(search.toLowerCase().trim()) &&
+        (identifiers ? a.search : a.id).includes(search.toLowerCase().trim()) &&
         (!filter.sex || sexName(a.sex) === filter.sex) &&
         (!filter.breed || a.record?.breed === filter.breed) &&
-        (!filter.category || a.record?.category === filter.category) &&
+        (!filter.category ||
+          (a.record?.category ?? "Sem categoria") === filter.category) &&
+        (!filter.phase ||
+          (a.record?.phase ?? "Sem informação") === filter.phase) &&
         (!filter.age || age(a.months) === filter.age) &&
         (!filter.lot || (a.lot?.code ?? "Sem lote") === filter.lot) &&
         (!filter.status ||
           (a.status === "active" ? "Ativo" : "Encerrado") === filter.status),
     )
-    .sort((a, b) => a.label.localeCompare(b.label, "pt-BR", { numeric: true }));
+    .sort((a, b) =>
+      (identifiers ? a.label : a.id).localeCompare(
+        identifiers ? b.label : b.id,
+        "pt-BR",
+        { numeric: true },
+      ),
+    );
   function field(key: keyof typeof blank, label: string, choices: string[]) {
     return (
       <label>
@@ -86,9 +99,7 @@ export function HerdList({
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder={
-              canStore(scope, "identifications")
-                ? "Brinco, chip ou código"
-                : "Código permanente"
+              identifiers ? "Brinco, chip ou código" : "Código permanente"
             }
           />
         </label>
@@ -108,16 +119,22 @@ export function HerdList({
           {field(
             "category",
             "Categoria",
-            options(animals.map((a) => a.record?.category)),
+            options(animals.map((a) => a.record?.category ?? "Sem categoria")),
+          )}
+          {field(
+            "phase",
+            "Fase produtiva",
+            options(animals.map((a) => a.record?.phase ?? "Sem informação")),
           )}
           {field("age", "Idade", ageGroups)}
-          {lots &&
+          {!inLot &&
+            lots &&
             field(
               "lot",
               "Lote",
               options(animals.map((a) => a.lot?.code ?? "Sem lote")),
             )}
-          {field("status", "Situação", ["Ativo", "Encerrado"])}
+          {!inLot && field("status", "Situação", ["Ativo", "Encerrado"])}
         </div>
       )}
       <div className="flex items-center justify-between gap-2">
@@ -139,7 +156,9 @@ export function HerdList({
         <p className="notice">
           {animals.length
             ? "Nenhum animal corresponde à busca."
-            : "Ainda não há animais nesta cópia."}
+            : inLot
+              ? "Nenhum animal neste lote."
+              : "Ainda não há animais nesta cópia."}
         </p>
       )}
       {filtered.length > 0 && (
@@ -155,7 +174,7 @@ export function HerdList({
         {filtered.slice(0, limit).map((a) => (
           <button className="herd-row" key={a.id} onClick={() => select(a.id)}>
             <span className="row-id">
-              <b>{a.label}</b>
+              <b>{identifiers ? a.label : a.id.slice(0, 8).toUpperCase()}</b>
               <small>{a.record?.breed ?? "Raça não informada"}</small>
             </span>
             <span>
