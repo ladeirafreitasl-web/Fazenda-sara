@@ -23,7 +23,7 @@ export function MovementList({
   select,
   timeZone,
 }: {
-  current: Lot;
+  current?: Lot;
   view: Snapshot;
   animals: Animal[];
   scope: Scope;
@@ -57,22 +57,33 @@ export function MovementList({
     () =>
       view.moves
         .filter(
-          (m) => m.from_lot_id === current.id || m.to_lot_id === current.id,
+          (m) =>
+            !current ||
+            m.from_lot_id === current.id ||
+            m.to_lot_id === current.id,
         )
         .sort((a, b) => Date.parse(b.at) - Date.parse(a.at))
         .map((move) => ({
           move,
           day: clock.day(move.at),
-          entry: move.to_lot_id === current.id,
+          type: current
+            ? move.to_lot_id === current.id
+              ? "Entrada"
+              : "Saída"
+            : !move.from_lot_id
+              ? "Entrada"
+              : !move.to_lot_id
+                ? "Saída"
+                : "Transferência",
         })),
-    [view.moves, current.id, clock],
+    [view.moves, current, clock],
   );
-  const filtered = history.filter(({ day, entry, move }) => {
+  const filtered = history.filter(({ day, type, move }) => {
     const animal = byId.get(move.animal_id);
     return (
       (!from || day >= from) &&
       (!to || day <= to) &&
-      (!direction || entry === (direction === "Entrada")) &&
+      (!direction || type === direction) &&
       (identifiers && animal ? animal.search : move.animal_id).includes(term)
     );
   });
@@ -122,6 +133,7 @@ export function MovementList({
             <option value="">Todos</option>
             <option>Entrada</option>
             <option>Saída</option>
+            {!current && <option>Transferência</option>}
           </select>
         </label>
       </SearchFilters>
@@ -150,9 +162,14 @@ export function MovementList({
             <h3>
               <time dateTime={day}>{date(day)}</time>
             </h3>
-            {rows.map(({ move: m, entry }) => {
+            {rows.map(({ move: m, type }) => {
               const a = byId.get(m.animal_id);
-              const Icon = entry ? ArrowDownLeft : ArrowUpRight;
+              const entry = type === "Entrada";
+              const Icon = entry
+                ? ArrowDownLeft
+                : type === "Saída"
+                  ? ArrowUpRight
+                  : ArrowRight;
               return (
                 <button
                   key={m.id}
@@ -175,7 +192,7 @@ export function MovementList({
                   <span>
                     <strong className={entry ? "incoming" : "outgoing"}>
                       <Icon aria-hidden="true" />
-                      {entry ? "Entrada" : "Saída"}
+                      {type}
                       {pending.has(m.id) ? " · Pendente" : ""}
                     </strong>
                     <span className="lot-route">

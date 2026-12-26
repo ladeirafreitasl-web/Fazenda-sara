@@ -76,9 +76,10 @@ export async function checkScreen(page: Page, name: string, fullPage = true) {
       if (!mark.offsetWidth) continue;
       const style = getComputedStyle(mark);
       // No HTML autocontido, o SVG da marca vem incorporado, sem nome de arquivo.
+      const source = style.content.match(/^url\("([^"]+)"\)$/)?.[1] ?? mark.src;
       const embedded =
-        mark.src.startsWith("data:image/svg+xml;base64,") &&
-        atob(mark.src.split(",")[1])
+        source.startsWith("data:image/svg+xml;base64,") &&
+        atob(source.split(",")[1])
           .toLowerCase()
           .includes(
             'fill="' +
@@ -105,6 +106,7 @@ export async function checkScreen(page: Page, name: string, fullPage = true) {
     }
     // Há cortes dentro da margem mesmo quando a página não tem rolagem.
     for (const card of document.querySelectorAll(".composition")) {
+      if (card.closest("[hidden]")) continue;
       const bounds = card.getBoundingClientRect();
       const inset = parseFloat(getComputedStyle(card).paddingInlineEnd);
       for (const el of card.querySelectorAll(
@@ -184,6 +186,7 @@ export async function checkScreen(page: Page, name: string, fullPage = true) {
       }
     }
     for (const chart of document.querySelectorAll(".phase-chart svg")) {
+      if (chart.closest("[hidden]")) continue;
       const { width, height } = chart.getBoundingClientRect();
       if (width < 140 || Math.abs(width - height) > 1)
         issues.push("rosca fora de escala " + width + "×" + height);

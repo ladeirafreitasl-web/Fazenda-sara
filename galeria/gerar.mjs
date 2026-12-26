@@ -6,20 +6,23 @@ import { mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { argv } from "node:process";
 import { resolve } from "node:path";
 
-const lotes = argv.includes("--lotes");
+const integrated = argv.includes("--integrada");
+const lotes = integrated || argv.includes("--lotes");
 const final = lotes || argv.includes("--final");
 const reproducao = !final && argv.includes("--reproducao");
 const app = final || reproducao || argv.includes("--previa");
 const base = app ? "galeria/previa" : "galeria";
-const pasta = lotes
-  ? "lotes091"
-  : final
-    ? "final085"
-    : reproducao
-      ? "reproducao085"
-      : app
-        ? "gravura085"
-        : "085";
+const pasta = integrated
+  ? "b091"
+  : lotes
+    ? "lotes091"
+    : final
+      ? "final085"
+      : reproducao
+        ? "reproducao085"
+        : app
+          ? "gravura085"
+          : "085";
 const out = ".npm-cache/" + pasta + "/previa";
 const read = (path) => readFileSync(path, "utf8");
 const mime = { svg: "image/svg+xml", woff2: "font/woff2", webp: "image/webp" };
@@ -63,6 +66,7 @@ const bundle = await build({
   loader: { ".css": "empty" },
   define: {
     "process.env.NODE_ENV": '"production"',
+    "import.meta.env.VITE_PREVIA_INTEGRADA": JSON.stringify(integrated),
     "import.meta.env.VITE_PREVIA_LOTES": JSON.stringify(lotes),
     "import.meta.env.VITE_PREVIA_FINAL": JSON.stringify(final),
     "import.meta.env.VITE_PROVA_REPRODUCAO": JSON.stringify(reproducao),
@@ -118,7 +122,7 @@ const html = `<!doctype html><html lang="pt-BR" data-theme="light">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#121411">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; font-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
-<title>${lotes ? "Prévia 09.1-A · Lotes" : final ? "Prévia 08.5" : reproducao ? "Reprodução · Prévia 08.5" : app ? "Silhuetas · Prévia 08.5" : "Iconografia de campo"} · Agropecuária Vale das Araras</title>
+<title>${integrated ? "Prévia 09.1-B · Rebanho" : lotes ? "Prévia 09.1-A · Lotes" : final ? "Prévia 08.5" : reproducao ? "Reprodução · Prévia 08.5" : app ? "Silhuetas · Prévia 08.5" : "Iconografia de campo"} · Agropecuária Vale das Araras</title>
 <link rel="icon" href="${embed("/favicon.svg")}"><style>${css}</style></head>
 <body><div id="root"></div><script>${js}</script></body></html>`;
 mkdirSync(out, { recursive: true });

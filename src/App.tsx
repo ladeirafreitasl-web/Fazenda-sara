@@ -1,5 +1,5 @@
 import { AppearanceSettings } from "@/components/AppearanceSettings";
-import { useState } from "react";
+import { Suspense, useState, useEffect, type ComponentType } from "react";
 import { Relief } from "@/components/Identity";
 import * as Dialog from "@radix-ui/react-dialog";
 import {
@@ -17,24 +17,70 @@ import {
 } from "@/components/Navigation";
 import { Dashboard } from "@/features/dashboard/Dashboard";
 
-export function App() {
+import type { Area, FieldProps } from "./features/field/shell";
+
+const hashes: Record<Area, string> = {
+  "Visão geral": "#painel",
+  Rebanho: "#rebanho",
+  "Caderno de campo": "#campo",
+};
+const fromLocation = (): Area =>
+  location.hash === "#rebanho"
+    ? "Rebanho"
+    : location.hash === "#campo"
+      ? "Caderno de campo"
+      : "Visão geral";
+export function App({
+  Field,
+  preview = false,
+}: {
+  Field: ComponentType<FieldProps>;
+  preview?: boolean;
+}) {
+  const [area, setArea] = useState<Area>(fromLocation);
+  const [visited, setVisited] = useState(area !== "Visão geral" || preview);
+  const [controls, setControls] = useState<HTMLElement | null>(null);
+  const home = area === "Visão geral";
+  function activate(next: Area) {
+    setMenu(false);
+    select(undefined);
+    setArea(next);
+    if (next !== "Visão geral") setVisited(true);
+    if (document.scrollingElement) document.scrollingElement.scrollTop = 0;
+  }
+  function navigate(next: Area) {
+    if (location.hash !== hashes[next])
+      history.pushState(null, "", hashes[next]);
+    activate(next);
+  }
+  useEffect(() => {
+    const back = () => activate(fromLocation());
+    window.addEventListener("popstate", back);
+    return () => window.removeEventListener("popstate", back);
+  }, []);
+  const navigation = {
+    active: area,
+    onHome: () => navigate("Visão geral"),
+    onField: () => navigate("Caderno de campo"),
+  };
   const [menu, setMenu] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
   const [selected, select] = useState<Module>();
   function open(item: Module) {
     setMenu(false);
-    select(item);
+    if (item.name === "Rebanho") navigate("Rebanho");
+    else select(item);
   }
   const fieldLink =
-    selected && ["Rebanho", "Manejo", "Administração"].includes(selected.name);
+    selected && ["Manejo", "Administração"].includes(selected.name);
   const PanelIcon = collapsed ? PanelLeftOpen : PanelLeftClose;
 
   return (
     <div className="layout" data-collapsed={collapsed}>
       <aside id="sidebar" className="sidebar sidebar-desktop">
-        <Navigation collapsed={collapsed} onOpen={open} />
+        <Navigation {...navigation} collapsed={collapsed} onOpen={open} />
       </aside>
-      <main id="painel">
+      <div id="painel">
         <header className="app-header">
           <div className="header-inner">
             <Dialog.Root open={menu} onOpenChange={setMenu}>
@@ -51,7 +97,7 @@ export function App() {
                   className="sidebar sidebar-mobile"
                 >
                   <Dialog.Title className="sr-only">Menu</Dialog.Title>
-                  <Navigation onHome={() => setMenu(false)} onOpen={open} />
+                  <Navigation {...navigation} mobile onOpen={open} />
                 </Dialog.Content>
               </Dialog.Portal>
             </Dialog.Root>
@@ -65,11 +111,16 @@ export function App() {
               <PanelIcon size={20} />
             </button>
             <span className="header-divider max-sm:hidden" />
-            <h1 className="page-name max-sm:sr-only">Visão geral</h1>
-            <span className="demo-badge">
-              <span className="demo-dot" />
-              Dados de demonstração
-            </span>
+            <div className="page-name max-sm:sr-only">{area}</div>
+            {home || preview ? (
+              <span className="demo-badge">
+                <span className="demo-dot" />
+                <span>{home ? "Dados de demonstração" : "Demonstração"}</span>
+              </span>
+            ) : (
+              <span className="grow" />
+            )}
+            <div ref={setControls} className="field-controls" />
             <span className="header-divider" />
             <AppearanceSettings />
             <button
@@ -82,8 +133,23 @@ export function App() {
             </button>
           </div>
         </header>
-        <Dashboard />
-      </main>
+        <main hidden={!home}>
+          <Dashboard />
+        </main>
+        {visited && (
+          <div hidden={home}>
+            <Suspense
+              fallback={
+                <p role="status" className="loading-field">
+                  Abrindo {area}…
+                </p>
+              }
+            >
+              <Field shell={{ area, controls, navigate, preview }} />
+            </Suspense>
+          </div>
+        )}
+      </div>
       <Dialog.Root
         open={!!selected}
         onOpenChange={(isOpen) => {
@@ -105,7 +171,14 @@ export function App() {
             </Dialog.Description>
             <p className="module-features">{selected?.features}</p>
             {fieldLink && (
-              <a className="module-action" href="/campo">
+              <a
+                className="module-action"
+                href="/campo"
+                onClick={(e) => {
+                  e.preventDefault();
+                  navigate("Caderno de campo");
+                }}
+              >
                 Abrir caderno de campo <ArrowUpRight size={18} />
               </a>
             )}

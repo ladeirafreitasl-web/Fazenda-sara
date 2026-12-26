@@ -18,6 +18,7 @@ import {
   Storehouse,
 } from "./FarmIcons";
 import { Brand, COMPANY_NAME, Relief } from "./Identity";
+import type { Area } from "@/features/field/shell";
 import { Cattle } from "./Cattle";
 
 export interface Module {
@@ -79,9 +80,19 @@ interface NavigationProps {
   onOpen: (item: Module) => void;
   onHome?: () => void;
   collapsed?: boolean;
+  active?: Area;
+  onField?: () => void;
+  mobile?: boolean;
 }
 
-export function Navigation({ onOpen, onHome, collapsed }: NavigationProps) {
+export function Navigation({
+  onOpen,
+  onHome,
+  collapsed,
+  active = "Visão geral",
+  onField,
+  mobile,
+}: NavigationProps) {
   function moduleButton(item: Module) {
     return (
       <button
@@ -90,7 +101,8 @@ export function Navigation({ onOpen, onHome, collapsed }: NavigationProps) {
         title={collapsed ? item.name : undefined}
         aria-label={item.name}
         className="nav-link"
-        aria-haspopup="dialog"
+        aria-haspopup={item.name === "Rebanho" ? undefined : "dialog"}
+        aria-current={item.name === active ? "page" : undefined}
         onClick={() => onOpen(item)}
       >
         <item.icon size={tamanhoMenu} aria-hidden="true" />
@@ -109,14 +121,19 @@ export function Navigation({ onOpen, onHome, collapsed }: NavigationProps) {
       <div className="brand-row">
         <a
           href="#painel"
-          onClick={onHome}
+          onClick={(e) => {
+            if (onHome) {
+              e.preventDefault();
+              onHome();
+            }
+          }}
           aria-label={COMPANY_NAME}
           title={collapsed ? COMPANY_NAME : undefined}
           className="brand-link"
         >
           <Brand compact={collapsed} />
         </a>
-        {onHome && (
+        {mobile && (
           <Dialog.Close aria-label="Fechar menu" className="icon-button">
             <X size={22} />
           </Dialog.Close>
@@ -125,10 +142,15 @@ export function Navigation({ onOpen, onHome, collapsed }: NavigationProps) {
       <nav aria-label="Principal" className="navigation">
         <a
           href="#painel"
-          aria-current="page"
+          aria-current={active === "Visão geral" ? "page" : undefined}
           aria-label="Visão geral"
           title={collapsed ? "Visão geral" : undefined}
-          onClick={onHome}
+          onClick={(e) => {
+            if (onHome) {
+              e.preventDefault();
+              onHome();
+            }
+          }}
           className="nav-link"
         >
           <OverviewIcon size={tamanhoMenu} aria-hidden="true" />
@@ -155,6 +177,13 @@ export function Navigation({ onOpen, onHome, collapsed }: NavigationProps) {
       <a
         className="field-shortcut"
         href="/campo"
+        aria-current={active === "Caderno de campo" ? "page" : undefined}
+        onClick={(e) => {
+          if (onField && !e.metaKey && !e.ctrlKey) {
+            e.preventDefault();
+            onField();
+          }
+        }}
         aria-label="Caderno de campo"
         title={collapsed ? "Caderno de campo" : undefined}
       >

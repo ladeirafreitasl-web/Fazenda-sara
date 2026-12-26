@@ -19,7 +19,7 @@ createRoot(document.getElementById("root")!).render(
         <Field />
       </Suspense>
     ) : (
-      <App />
+      <App Field={Field} />
     )}
   </StrictMode>,
 );

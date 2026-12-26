@@ -232,9 +232,9 @@ try {
       }
     }
     await page.getByRole("button", { name: "Rebanho", exact: true }).click();
-    await page.getByRole("link", { name: "Abrir caderno de campo" }).waitFor();
-    await checkScreen(page, "dialogo-" + theme, false);
-    await page.keyboard.press("Escape");
+    await page.getByText("Acesso individual").waitFor();
+    await checkScreen(page, "acesso-rebanho-" + theme, false);
+    await page.getByRole("link", { name: "Visão geral", exact: true }).click();
   }
   // A escolha é local, permanece sem rede e deve acompanhar o sistema só no automático.
   const other = await context.newPage();

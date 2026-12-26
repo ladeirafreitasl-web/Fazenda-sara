@@ -1,3 +1,7 @@
+import { createPortal } from "react-dom";
+import type { FieldProps } from "./shell";
+import { MovementList } from "./MovementList";
+import { MoveRight } from "lucide-react";
 import { AppearanceSettings } from "@/components/AppearanceSettings";
 import { useState, useEffect, useRef } from "react";
 import {
@@ -56,12 +60,13 @@ type Page =
   | "Propriedade"
   | "Equipe"
   | "Lotes"
+  | "Movimentações"
   | "Pesagens"
   | "Ficha"
   | "Novo animal"
   | "Editar ficha"
   | "Sincronização";
-interface Props {
+interface Props extends FieldProps {
   initialArea?: "Rebanho" | "Lotes";
   vault: Vault;
   data: Payload;
@@ -210,6 +215,7 @@ function WeightLog({
   );
 }
 export function Workspace({
+  shell,
   initialArea = "Rebanho",
   vault,
   data,
@@ -224,7 +230,9 @@ export function Workspace({
 }: Props) {
   const { scope } = vault;
   const [title, setTitle] = useState(name ?? "Cópia de campo");
-  const [page, setPage] = useState<Page>(initialArea);
+  const [page, setPage] = useState<Page>(shell ? "Indicadores" : initialArea);
+  const [source, setSource] = useState<Page>("Rebanho");
+  const quick = shell?.area === "Caderno de campo";
   const [selected, setSelected] = useState("");
   const [tab, setTab] = useState(0);
   const [online, setOnline] = useState(navigator.onLine);
@@ -253,6 +261,14 @@ export function Workspace({
     requestAnimationFrame(() => window.scrollTo({ top }));
   }
   const connected = online && !!session;
+  const canMove = canStore(scope, "lots") && canStore(scope, "movements");
+  const sections = [
+    ["Indicadores", Reports, true, "Visão geral"],
+    ["Rebanho", Cattle, true, "Animais"],
+    ["Lotes", RanchGate, canStore(scope, "lots"), "Lotes"],
+    ["Pesagens", Weighing, canStore(scope, "weights"), "Pesagens"],
+    ["Movimentações", MoveRight, canMove, "Movimentações"],
+  ] as const;
   const nav = [
     ["Rebanho", Cattle, true],
     ["Pesagens", Weighing, canStore(scope, "weights")],
@@ -262,20 +278,23 @@ export function Workspace({
     ["Equipe", Administration, session && scope.owner],
   ] as const;
   const memberPage = page === "Ficha" || page === "Editar ficha";
-  const activeNav =
-    memberPage && lot
-      ? "Lotes"
-      : memberPage || page === "Novo animal"
-        ? "Rebanho"
-        : page;
+  const activeNav = memberPage
+    ? source
+    : page === "Novo animal"
+      ? "Rebanho"
+      : page;
   function go(next: Page) {
-    if (next !== "Ficha" && next !== "Editar ficha") setLotId("");
+    if (quick) shell?.navigate("Rebanho");
+    if (!shell && next !== "Ficha" && next !== "Editar ficha") setLotId("");
     setPage(next);
     notify("");
     window.scrollTo({ top: 0 });
   }
   function select(id: string, section = 0) {
-    if (page === "Lotes") scroll.current.detail = window.scrollY;
+    if (!memberPage) {
+      setSource(page);
+      scroll.current.detail = window.scrollY;
+    }
     setSelected(id);
     setTab(section);
     go("Ficha");
@@ -324,75 +343,159 @@ export function Workspace({
         ? "Fila em dia"
         : "Acesso local";
   const editing = page === "Editar ficha" || page === "Novo animal";
+  const tools = (
+    <div className="tools">
+      <button
+        className="sync-state"
+        data-tone={
+          conflicts ? "danger" : pending || !connected ? "warning" : "success"
+        }
+        aria-label={shell ? "Central de sincronização · " + state : undefined}
+        onClick={() => {
+          if (shell?.area === "Visão geral") shell.navigate("Rebanho");
+          go("Sincronização");
+        }}
+      >
+        {!connected ? (
+          <CloudOff />
+        ) : pending || conflicts ? (
+          <CloudUpload />
+        ) : (
+          <CloudCheck />
+        )}
+        <span>{state}</span>
+      </button>
+      {session && !shell && (
+        <button
+          className="outline sync-button"
+          onClick={sync}
+          disabled={busy || !connected || editing}
+          aria-label="Sincronizar"
+        >
+          <RefreshCw />
+          <span>Sincronizar</span>
+        </button>
+      )}
+      <button
+        aria-label={session ? "Sair" : "Bloquear"}
+        title={session ? "Sair" : "Bloquear"}
+        disabled={busy}
+        onClick={() => void logout()}
+      >
+        <LockKeyhole />
+      </button>
+    </div>
+  );
   return (
-    <div className="field-ui">
-      <header>
-        <div className="topline">
-          <Brand />
-          <AppearanceSettings compact />
-          <span className="current-farm">
-            <LandMap aria-hidden="true" />
-            {title}
-          </span>
-          <div className="tools">
-            <button
-              className="sync-state"
-              data-tone={
-                conflicts
-                  ? "danger"
-                  : pending || !connected
-                    ? "warning"
-                    : "success"
-              }
-              onClick={() => go("Sincronização")}
-            >
-              {!connected ? (
-                <CloudOff />
-              ) : pending || conflicts ? (
-                <CloudUpload />
-              ) : (
-                <CloudCheck />
-              )}
-              {state}
-            </button>
-            {session && (
-              <button
-                className="outline sync-button"
-                onClick={sync}
-                disabled={busy || !connected || editing}
-                aria-label="Sincronizar"
-              >
-                <RefreshCw />
-                <span>Sincronizar</span>
-              </button>
+    <div className={shell ? "field-ui embedded-field" : "field-ui"}>
+      {shell ? (
+        <>
+          {shell.controls &&
+            createPortal(
+              <div className="field-ui integrated-tools">{tools}</div>,
+              shell.controls,
             )}
-            <button
-              aria-label={session ? "Sair" : "Bloquear"}
-              title={session ? "Sair" : "Bloquear"}
-              disabled={busy}
-              onClick={() => void logout()}
-            >
-              <LockKeyhole />
-            </button>
+          <div className="field-context">
+            <span>
+              <LandMap />
+              {title}
+            </span>
+            {shell.preview && <small>Demonstração · somente leitura</small>}
           </div>
-        </div>
-        <nav className="field-nav" aria-label="Áreas operacionais">
-          {nav.map(
-            ([label, Icon, allowed]) =>
-              allowed && (
-                <button
-                  key={label}
-                  aria-pressed={activeNav === label}
-                  onClick={() => go(label)}
-                >
-                  <Icon />
-                  {label}
+          {quick ? (
+            <main className="quick-field">
+              <h1>Caderno de campo</h1>
+              <p>Escolha a operação para abrir o registro correspondente.</p>
+              <div className="quick-actions">
+                {canWrite(scope, "register") && (
+                  <button onClick={() => go("Novo animal")}>
+                    <Plus />
+                    Cadastrar animais
+                  </button>
+                )}
+                {canStore(scope, "weights") && (
+                  <button onClick={() => go("Pesagens")}>
+                    <Weighing />
+                    Pesagens
+                  </button>
+                )}
+                {canMove && (
+                  <button onClick={() => go("Movimentações")}>
+                    <MoveRight />
+                    Movimentações
+                  </button>
+                )}
+                <button onClick={() => go("Rebanho")}>
+                  <Cattle />
+                  Consultar animais
                 </button>
-              ),
+                {canStore(scope, "lots") && (
+                  <button onClick={() => go("Lotes")}>
+                    <RanchGate />
+                    Lotes
+                  </button>
+                )}
+                {session && scope.owner && (
+                  <>
+                    <button onClick={() => go("Propriedade")}>
+                      <LandMap />
+                      Propriedade
+                    </button>
+                    <button onClick={() => go("Equipe")}>
+                      <Administration />
+                      Equipe
+                    </button>
+                  </>
+                )}
+              </div>
+            </main>
+          ) : (
+            <nav className="field-nav" aria-label="Rebanho">
+              {sections.map(
+                ([item, Icon, allowed, label]) =>
+                  allowed && (
+                    <button
+                      key={item}
+                      aria-pressed={activeNav === item}
+                      onClick={() => go(item)}
+                    >
+                      <Icon />
+                      {label}
+                    </button>
+                  ),
+              )}
+            </nav>
           )}
-        </nav>
-      </header>
-      <main>
+        </>
+      ) : (
+        <header>
+          <div className="topline">
+            <Brand />
+            <AppearanceSettings compact />
+            <span className="current-farm">
+              <LandMap aria-hidden="true" />
+              {title}
+            </span>
+            {tools}
+          </div>
+          <nav className="field-nav" aria-label="Áreas operacionais">
+            {nav.map(
+              ([label, Icon, allowed]) =>
+                allowed && (
+                  <button
+                    key={label}
+                    aria-pressed={activeNav === label}
+                    onClick={() => go(label)}
+                  >
+                    <Icon />
+                    {label}
+                  </button>
+                ),
+            )}
+          </nav>
+        </header>
+      )}
+      <main hidden={quick}>
         <div
           className={page === "Lotes" ? "field-hero lot-hero" : "field-hero"}
         >
@@ -402,20 +505,39 @@ export function Workspace({
                 <ArrowLeft />
                 Todos os lotes
               </button>
-            ) : memberPage && lot ? (
+            ) : memberPage && source === "Lotes" && lot ? (
               <button onClick={() => returnToLots(false)}>
                 <ArrowLeft />
                 Voltar ao lote
               </button>
             ) : editing || memberPage ? (
-              <button onClick={() => go("Rebanho")}>
+              <button
+                onClick={() => {
+                  go(memberPage ? source : "Rebanho");
+                  if (memberPage)
+                    requestAnimationFrame(() =>
+                      window.scrollTo(0, scroll.current.detail),
+                    );
+                }}
+              >
                 <ArrowLeft />
-                Rebanho
+                {shell
+                  ? source === "Movimentações" && memberPage
+                    ? "Movimentações"
+                    : "Animais"
+                  : "Rebanho"}
               </button>
             ) : (
               <div className="eyebrow">
-                <FieldBook />
-                Caderno de campo
+                {shell ? (
+                  <>
+                    <Cattle /> Rebanho
+                  </>
+                ) : (
+                  <>
+                    <FieldBook /> Caderno de campo
+                  </>
+                )}
               </div>
             )}
             <h1>
@@ -430,6 +552,10 @@ export function Workspace({
                 ) : (
                   "Animal " + animal.label
                 )
+              ) : shell && page === "Rebanho" ? (
+                "Animais"
+              ) : shell && page === "Indicadores" ? (
+                "Visão geral do rebanho"
               ) : (
                 page
               )}
@@ -484,14 +610,46 @@ export function Workspace({
               : "Cópia local desbloqueada. Para sincronizar, bloqueie e entre novamente com conexão."}
           </p>
         )}
-        {page === "Rebanho" && (
+        {page === "Movimentações" && canWrite(scope, "movements") && (
+          <label className="movement-start">
+            Registrar movimentação na ficha
+            <select
+              value=""
+              onChange={(e) => {
+                if (e.target.value) select(e.target.value, 7);
+              }}
+            >
+              <option value="">Selecionar animal</option>
+              {animals
+                .filter((a) => a.status === "active")
+                .map((a) => (
+                  <option value={a.id} key={a.id}>
+                    {a.label} · {a.id.slice(-8)}
+                  </option>
+                ))}
+            </select>
+          </label>
+        )}
+        {canMove && shell && (
+          <div className="lot-board" hidden={page !== "Movimentações"}>
+            <MovementList
+              view={view}
+              animals={animals}
+              scope={scope}
+              data={data}
+              select={select}
+              timeZone={vault.timeZone}
+            />
+          </div>
+        )}
+        <div hidden={page !== "Rebanho"}>
           <HerdList
             animals={animals}
             scope={scope}
             data={data}
             select={select}
           />
-        )}
+        </div>
         {page === "Indicadores" && (
           <Overview base={data.base} showLots={canStore(scope, "lots")} />
         )}
@@ -535,7 +693,7 @@ export function Workspace({
           />
         )}
         {canStore(scope, "lots") &&
-          (page === "Lotes" || (lot && memberPage)) && (
+          (shell || page === "Lotes" || (lot && memberPage)) && (
             <div hidden={page !== "Lotes"} className="lot-board">
               <Lots
                 timeZone={vault.timeZone}

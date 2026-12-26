@@ -848,3 +848,34 @@
     flex: none;
   }
 }
+
+.field-controls:empty {
+  display: none;
+}
+.header-inner:has(.integrated-tools) {
+  gap: 8px;
+}
+@media (max-width: 850px) {
+  .header-inner:has(.integrated-tools) .appearance-trigger {
+    width: 44px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+  }
+  .header-inner:has(.integrated-tools) .appearance-trigger span {
+    display: none;
+  }
+}
+@media (max-width: 620px) {
+  .header-inner:has(.integrated-tools) {
+    gap: 2px;
+  }
+  .header-inner:has(.integrated-tools) .demo-badge {
+    font-size: 11px;
+    line-height: 1.15;
+    max-width: 100px;
+  }
+  .header-inner:has(.integrated-tools) .demo-dot {
+    display: none;
+  }
+}

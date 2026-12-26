@@ -22,13 +22,14 @@ import {
   signIn,
   transport,
 } from "./api";
+import type { FieldProps } from "./shell";
 import { Workspace } from "./Workspace";
 
 const tabId = crypto.randomUUID?.();
 const input =
   "mt-1.5 block w-full min-w-0 rounded-control border border-input bg-card p-3 text-base font-normal";
 const layout = "space-y-4 p-5 sm:p-7";
-export default function Field() {
+export default function Field({ shell }: FieldProps) {
   const [device] = useState(() => {
     try {
       return deviceId();
@@ -221,6 +222,7 @@ export default function Field() {
   if (vault && data)
     return (
       <Workspace
+        shell={shell}
         vault={vault}
         data={data}
         refresh={setData}
@@ -237,9 +239,9 @@ export default function Field() {
     <main className="access mx-auto max-w-xl px-4 py-6 sm:py-12">
       <header className="access-header">
         <Relief />
-        <Brand />
+        {!shell && <Brand />}
         <div className="access-actions">
-          <AppearanceSettings compact />
+          {!shell && <AppearanceSettings compact />}
           {(session || vault) && (
             <button disabled={busy} onClick={() => void logout()}>
               <LockKeyhole size={17} /> {session ? "Sair" : "Bloquear"}
@@ -247,7 +249,13 @@ export default function Field() {
           )}
         </div>
         <h1>
-          Caderno <em>de</em> campo
+          {shell ? (
+            shell.area
+          ) : (
+            <>
+              Caderno <em>de</em> campo
+            </>
+          )}
         </h1>
       </header>
       <p
@@ -372,7 +380,7 @@ export default function Field() {
           </form>
         </Card>
       )}
-      {!session && !vault && (
+      {!shell && !session && !vault && (
         <a
           className="block py-3 text-center font-semibold text-primary underline underline-offset-4"
           href="/"

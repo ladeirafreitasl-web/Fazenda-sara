@@ -8,7 +8,8 @@ import { Galeria, anteriores } from "./Galeria";
 import { Prova } from "../reproducao/Prova";
 import { dados, escopo, sessao, propriedade } from "./dados";
 
-function Campo() {
+import type { FieldProps } from "@/features/field/shell";
+function Campo({ shell }: FieldProps) {
   const [aviso, avisar] = useState("");
   const somenteLeitura = () =>
     avisar("Amostra visual. Nenhuma alteração foi salva ou enviada.");
@@ -23,6 +24,7 @@ function Campo() {
       }}
     >
       <Workspace
+        shell={shell}
         initialArea={
           import.meta.env.VITE_PREVIA_LOTES && location.hash !== "#campo"
             ? "Lotes"
@@ -80,7 +82,7 @@ function Previa() {
       document.removeEventListener("click", navegar);
     };
   }, []);
-  const tela = campo ? <Campo /> : <App />;
+  const tela = campo ? <Campo /> : <App Field={Campo} preview />;
   if (import.meta.env.VITE_PREVIA_FINAL) {
     if (!campo) return tela;
     return (
@@ -104,4 +106,10 @@ function Previa() {
     </>
   );
 }
-createRoot(document.getElementById("root")!).render(<Previa />);
+createRoot(document.getElementById("root")!).render(
+  import.meta.env.VITE_PREVIA_INTEGRADA ? (
+    <App Field={Campo} preview />
+  ) : (
+    <Previa />
+  ),
+);
