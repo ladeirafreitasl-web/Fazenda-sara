@@ -8,6 +8,7 @@ import {
   type Review,
   snapshotSchema,
   type Command,
+  type IdentityChange,
   type Snapshot,
   type Scope,
   type RecordInput,
@@ -30,7 +31,10 @@ export function target(cmd: Command) {
 }
 export function canWrite(scope: Scope, kind: Command["kind"]) {
   const resource =
-    kind === "weights" || kind === "movements" || kind === "lots"
+    kind === "identifications" ||
+    kind === "weights" ||
+    kind === "movements" ||
+    kind === "lots"
       ? kind
       : "animals";
   const action = kind === "exit" || kind === "edit" ? kind : "create";
@@ -73,7 +77,34 @@ export function projection({ base, outbox }: Payload) {
       animal.version = String(BigInt(animal.version) + 1n);
     }
     if (op.kind === "animals") continue;
-    if (op.kind === "weights") {
+    if (op.kind === "identifications") {
+      const { animal_id, type, previous, value, action } = op.data;
+      const current = view.tags.find(
+        (t) => t.animal_id === animal_id && t.kind === type && !t.until,
+      );
+      if ((current?.value ?? null) !== previous)
+        throw new InvalidEntry("Identificação anterior divergente.");
+      if (current && action !== "primary") current.until = op.occurred_at;
+      if (value)
+        view.tags.push({
+          animal_id,
+          kind: type,
+          value,
+          since: op.occurred_at,
+          until: null,
+          op_id: op.op_id,
+        });
+      (view.identity_events ??= []).push({
+        animal_id,
+        type,
+        previous,
+        value,
+        action,
+        version: animals.get(animal_id)!.version,
+        op_id: op.op_id,
+        at: op.occurred_at,
+      });
+    } else if (op.kind === "weights") {
       const { animal_id, id, weight_kg } = op.data;
       view.weights.unshift({
         animal_id,
@@ -118,6 +149,7 @@ export function projection({ base, outbox }: Payload) {
         view.tags.push({
           animal_id: id,
           kind: "ear_tag",
+          op_id: op.op_id,
           value: tag,
           since: op.occurred_at,
           until: null,
@@ -128,6 +160,7 @@ export function projection({ base, outbox }: Payload) {
   return view;
 }
 export type Entry =
+  | ({ kind: "identifications"; animal_id: string } & IdentityChange)
   | { kind: "animals"; sex: "M" | "F"; born_on: string | null }
   | { kind: "weights"; animal_id: string; weight_kg: string }
   | { kind: "lots"; code: string; name: string }
@@ -179,6 +212,37 @@ function buildCommand(entry: Entry, state: Payload, scope: Scope) {
         throw new InvalidEntry("Data futura.");
       data = { id, sex: entry.sex, born_on: entry.born_on };
       break;
+    case "identifications": {
+      const { type, previous, action, value } = entry;
+      const current = view.tags.find(
+        (t) => t.animal_id === animalId && t.kind === type && !t.until,
+      );
+      if (
+        (current?.value ?? null) !== previous ||
+        (action === "assign") !== !current
+      )
+        throw new InvalidEntry(
+          "Confira a identificação vigente antes de continuar.",
+        );
+      if (current && Date.parse(stamp) <= Date.parse(current.since))
+        throw new InvalidEntry(
+          "Confira o relógio do aparelho e o início da identificação.",
+        );
+      if (value && view.tags.some((t) => t.value === value))
+        throw new InvalidEntry(
+          "Identificação já registrada, inclusive no histórico.",
+        );
+      data = {
+        id,
+        animal_id: animalId,
+        base_version: animal?.version,
+        type,
+        previous,
+        action,
+        value,
+      };
+      break;
+    }
     case "weights": {
       const weight = entry.weight_kg.replace(",", ".");
       if (
@@ -224,13 +288,10 @@ function buildCommand(entry: Entry, state: Payload, scope: Scope) {
     default: {
       const d = entry.detail;
       if (d.tag && !canIdentify(scope)) throw new AccessDenied();
-      if (
-        d.tag &&
-        view.tags.some(
-          (t) => t.kind === "ear_tag" && !t.until && t.value === d.tag,
-        )
-      )
-        throw new InvalidEntry("O brinco " + d.tag + " já está em uso.");
+      if (d.tag && view.tags.some((t) => t.value === d.tag))
+        throw new InvalidEntry(
+          "O brinco " + d.tag + " já está em uso ou consta no histórico.",
+        );
       if (
         d.entered_on > today ||
         (d.born_on && d.born_on > d.entered_on) ||
@@ -301,7 +362,30 @@ function validatePull(snapshot: Snapshot, applied: Command[], minimum: bigint) {
   )
     throw Error("Cópia inconsistente");
   for (const op of applied) {
-    if (op.kind === "weights") {
+    if (op.kind === "identifications") {
+      const change = snapshot.identity_events?.find(
+        (c) => c.op_id === op.op_id,
+      );
+      const d = op.data;
+      if (
+        !change ||
+        change.animal_id !== d.animal_id ||
+        change.type !== d.type ||
+        change.action !== d.action ||
+        change.previous !== d.previous ||
+        change.value !== d.value ||
+        change.version !== String(BigInt(d.base_version) + 1n) ||
+        (d.value &&
+          !snapshot.tags.some(
+            (t) =>
+              t.animal_id === d.animal_id &&
+              t.kind === d.type &&
+              t.value === d.value &&
+              t.op_id === op.op_id,
+          ))
+      )
+        throw Error("Identificação sem confirmação.");
+    } else if (op.kind === "weights") {
       const w = weights.get(op.data.id);
       if (
         !w ||
@@ -425,7 +509,8 @@ export async function synchronize(
     validatePull(snapshot, applied, minimum);
     if (
       (!canStore(scope, "weights") && snapshot.weights.length) ||
-      (!canStore(scope, "identifications") && snapshot.tags.length) ||
+      (!canStore(scope, "identifications") &&
+        (snapshot.tags.length || snapshot.identity_events?.length)) ||
       (!canStore(scope, "lots") && snapshot.lots.length) ||
       (!canStore(scope, "movements") && snapshot.moves.length)
     )

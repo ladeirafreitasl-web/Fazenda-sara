@@ -48,7 +48,24 @@ export const recordInput = z.strictObject({
 export type RecordInput = z.infer<typeof recordInput>;
 const action = z.enum(["register", "edit", "exit"]);
 const instant = z.iso.datetime({ offset: true });
+// Dados adicionais opcionais permitem abrir cópias cifradas da 09.1-B.
+const author = { actor_id: z.uuid().nullable().optional() };
+export const idTypes = [
+  "ear_tag",
+  "electronic",
+  "chip",
+  "alternative",
+] as const;
+const idKind = z.enum(idTypes);
+const identityChange = z.strictObject({
+  type: idKind,
+  action: z.enum(["assign", "replace", "lost", "damaged", "primary"]),
+  previous: recordInput.shape.tag,
+  value: recordInput.shape.tag,
+});
+export type IdentityChange = z.infer<typeof identityChange>;
 const record = z.strictObject({
+  ...author,
   ...profile,
   animal_id: id,
   op_id: id,
@@ -64,12 +81,26 @@ const move = {
   reason: z.string().min(1).max(240),
 };
 const extras = {
+  identity_events: z
+    .array(
+      identityChange.extend({
+        ...author,
+        animal_id: id,
+        op_id: id,
+        version: seq,
+        at: instant,
+      }),
+    )
+    .max(10000)
+    .optional(),
   records: z.array(record).max(10000).default([]),
   tags: z
     .array(
       z.strictObject({
         animal_id: id,
-        kind: z.enum(["ear_tag", "chip"]),
+        kind: idKind,
+        ...author,
+        op_id: id.optional(),
         value: z.string(),
         since: instant,
         until: instant.nullable(),
@@ -89,7 +120,7 @@ const extras = {
     .max(2000)
     .default([]),
   moves: z
-    .array(z.strictObject({ ...move, at: instant }))
+    .array(z.strictObject({ ...move, ...author, at: instant }))
     .max(10000)
     .default([]),
 };
@@ -110,6 +141,7 @@ export const snapshotSchema = z.strictObject({
     .array(
       z.strictObject({
         ...measurement,
+        ...author,
         occurred_at: z.iso.datetime({ offset: true }),
       }),
     )
@@ -124,6 +156,18 @@ const envelope = {
   depends_on: id.nullable(),
 };
 export const commandSchema = z.discriminatedUnion("kind", [
+  z.strictObject({
+    ...envelope,
+    kind: z.literal("identifications"),
+    data: identityChange
+      .extend({ id, animal_id: id, base_version: seq })
+      .refine(
+        (d) =>
+          (d.action === "assign") === (d.previous === null) &&
+          (d.action === "assign" || d.action === "replace") ===
+            (d.value !== null),
+      ),
+  }),
   z.strictObject({
     ...envelope,
     kind: action,

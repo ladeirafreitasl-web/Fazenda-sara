@@ -133,7 +133,7 @@ try {
         seq: String(animals.length + weights.length),
       });
     }
-    if (path === "/api/sync/herd")
+    if (path === "/api/sync/animals")
       return send({
         animals,
         records,

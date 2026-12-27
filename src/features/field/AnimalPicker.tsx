@@ -3,7 +3,7 @@ import { Search, Check } from "lucide-react";
 import type { Animal } from "./herd";
 
 export function animalName(a: Animal, identifiers: boolean) {
-  return identifiers && a.tag ? a.tag : a.id.slice(0, 8).toUpperCase();
+  return identifiers ? a.label : a.id.slice(0, 8).toUpperCase();
 }
 
 // Só a escolha explícita de uma opção fornece o UUID que pode ser enviado.

@@ -1,3 +1,4 @@
+import { principalTags } from "../../domain/identification";
 import { phases, type Snapshot, type RecordInput } from "../../domain/field";
 
 export const day = () => new Date().toISOString().slice(0, 10);
@@ -12,6 +13,7 @@ export function ageMonths(birth: string | null, today = day()) {
 }
 export function herd(snapshot: Snapshot) {
   const current = new Map(snapshot.records.map((r) => [r.animal_id, r]));
+  const primary = principalTags(snapshot);
   const tags = new Map(
     snapshot.tags
       .filter((t) => t.kind === "ear_tag" && !t.until)
@@ -28,11 +30,13 @@ export function herd(snapshot: Snapshot) {
   return snapshot.animals.map((a) => {
     const record = current.get(a.id);
     const tag = tags.get(a.id);
+    const principal = primary.get(a.id);
     return {
       ...a,
       record,
       tag,
-      label: tag ?? a.id.slice(0, 8).toUpperCase(),
+      principal,
+      label: principal?.value ?? a.id.slice(0, 8).toUpperCase(),
       lot: lots.get(moves.get(a.id) ?? ""),
       months: ageMonths(a.born_on),
       search: [a.id, ...(identifiers.get(a.id) ?? [])].join(" ").toLowerCase(),

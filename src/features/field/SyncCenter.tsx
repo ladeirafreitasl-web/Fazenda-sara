@@ -1,3 +1,9 @@
+import {
+  typeNames,
+  describeChange,
+  identityLabels,
+  principalTags,
+} from "@/domain/identification";
 import * as Dialog from "@radix-ui/react-dialog";
 import { useState } from "react";
 import {
@@ -16,6 +22,7 @@ import { date, sexName } from "./herd";
 import "./sync-center.css";
 
 const labels: Record<Command["kind"], string> = {
+  identifications: "Identificação",
   animals: "Cadastro",
   register: "Cadastro",
   edit: "Edição da ficha",
@@ -51,7 +58,7 @@ function compare(cmd: Command, base: Snapshot, stamp: (at: string) => string) {
   const tag = base.tags.find(
     (t) => t.animal_id === id && !t.until && t.kind === "ear_tag",
   );
-  const name = tag?.value ?? short(id);
+  const name = principalTags(base).get(id)?.value ?? short(id);
   const label = lotLabels(base.lots);
   const rows: [string, string, string][] = [];
   let reason = "";
@@ -65,7 +72,26 @@ function compare(cmd: Command, base: Snapshot, stamp: (at: string) => string) {
   }
   const version = "base_version" in cmd.data ? cmd.data.base_version : null;
   if (version) row("Versão", version, a?.version);
-  if (cmd.kind === "weights") {
+  if (cmd.kind === "identifications") {
+    const d = cmd.data;
+    const current = base.tags.find(
+      (t) => t.animal_id === id && t.kind === d.type && !t.until,
+    );
+    const used = d.value && base.tags.find((t) => t.value === d.value);
+    row(
+      identityLabels[d.action],
+      describeChange(d),
+      typeNames[d.type] +
+        " · " +
+        (current?.value ?? "Sem identificação vigente"),
+    );
+    if (used)
+      reason =
+        "Este código já consta na identificação ou no histórico da propriedade.";
+    else if ((current?.value ?? null) !== d.previous)
+      reason =
+        "A identificação vigente mudou. Confira o animal pelo código permanente.";
+  } else if (cmd.kind === "weights") {
     const latest = base.weights
       .filter((w) => w.animal_id === id)
       .sort((x, y) => Date.parse(y.occurred_at) - Date.parse(x.occurred_at))[0];

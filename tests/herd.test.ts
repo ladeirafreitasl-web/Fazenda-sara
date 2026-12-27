@@ -8,6 +8,7 @@ import { signPermit } from "../server/auth";
 import {
   scopeSchema,
   type Command,
+  type Snapshot,
   type RecordInput,
 } from "../src/domain/field";
 import {
@@ -35,7 +36,7 @@ const push = (op: Command) =>
 const remote = {
   push,
   pull: (property: string, rev: string) =>
-    call(db, "api.herd_snapshot($1,$2)", [property, rev]),
+    call(db, "api.animal_snapshot($1,$2)", [property, rev]),
 };
 async function prepare() {
   await identify(db, owner);
@@ -320,3 +321,123 @@ it("calcula a idade em meses completos sem inferir nascimento ausente", () => {
   expect(ageMonths("2024-05-06", "2025-05-05")).toBe(11);
   expect(ageMonths("2024-05-06", "2025-05-06")).toBe(12);
 });
+
+it("identificações em cadeia com reabertura do cofre, principal, perda, dano e reserva histórica", async () => {
+  const v = await prepare();
+  const created = await enqueue(v, { kind: "register", detail });
+  const animal_id = created.data.id;
+  const assignment = {
+    kind: "identifications",
+    animal_id,
+    action: "assign",
+    previous: null,
+  } as const;
+  const chip = await enqueue(v, {
+    ...assignment,
+    type: "chip",
+    value: "001-A",
+  });
+  await enqueue(v, { ...assignment, type: "electronic", value: "BOTAO-2" });
+  await enqueue(v, { ...assignment, type: "alternative", value: "TAT-3" });
+  await enqueue(v, { ...assignment, type: "ear_tag", value: "NOVO" });
+  await enqueue(v, {
+    ...assignment,
+    type: "chip",
+    action: "primary",
+    previous: "001-A",
+    value: null,
+  });
+  await enqueue(v, {
+    ...assignment,
+    type: "chip",
+    action: "replace",
+    previous: "001-A",
+    value: "00-B",
+  });
+  await enqueue(v, {
+    ...assignment,
+    type: "electronic",
+    action: "lost",
+    previous: "BOTAO-2",
+    value: null,
+  });
+  await enqueue(v, {
+    ...assignment,
+    type: "ear_tag",
+    action: "damaged",
+    previous: "NOVO",
+    value: null,
+  });
+  await expect(
+    enqueue(v, { ...assignment, type: "electronic", value: "001-A" }),
+  ).rejects.toThrow(/histórico/);
+  const local = await Vault.unlock(
+    await vaultId(v.scope),
+    phrase,
+    pair.publicKey,
+  );
+  expect(local.read().outbox).toHaveLength(9);
+  expect(
+    herd(projection(local.read())).find((a) => a.id === animal_id)?.label,
+  ).toBe("00-B");
+  expect(await push(created)).toMatchObject({ status: "applied" });
+  const first = await push(chip);
+  expect(first).toMatchObject({ status: "applied" });
+  expect(await push(chip)).toEqual(first);
+  await synchronize(local, remote);
+  const { base, conflicts, outbox } = local.read();
+  expect(
+    conflicts.filter(
+      (c) =>
+        "animal_id" in c.command.data && c.command.data.animal_id === animal_id,
+    ),
+  ).toHaveLength(0);
+  expect(outbox).toHaveLength(0);
+  expect(
+    base.identity_events?.filter((e) => e.animal_id === animal_id),
+  ).toHaveLength(8);
+  const a = herd(base).find((a) => a.id === animal_id);
+  expect(a).toMatchObject({ id: animal_id, version: "9", label: "00-B" });
+  expect(a?.tag).toBeUndefined();
+  expect(a?.search).toContain("001-a");
+  expect(
+    base.tags.filter((t) => t.animal_id === animal_id && !t.until),
+  ).toHaveLength(2);
+  expect(base.identity_events?.at(-1)?.actor_id).toBe(owner.user);
+  // Outra intenção, fora da validação do formulário e sem reusar o recibo.
+  const duplicate = {
+    ...created,
+    op_id: id(),
+    data: { ...created.data, id: id(), tag: "001-A" },
+  } as Command;
+  expect(await push(duplicate)).toMatchObject({ status: "conflict" });
+  const reader = person();
+  await provision(db, p, reader);
+  await identify(db, owner);
+  await call(db, "api.set_member($1,$2,'1',true,$3)", [
+    p,
+    reader.member,
+    ["animals.read", "animals.offline"],
+  ]);
+  await identify(db, reader);
+  const copy = await call<Snapshot>(db, "api.animal_snapshot($1,$2)", [
+    p,
+    "1.2.1",
+  ]);
+  expect(copy?.tags).toEqual([]);
+  expect(copy?.identity_events).toEqual([]);
+  expect(copy?.records.some((r) => r.actor_id)).toBe(false);
+  await expect(
+    push({
+      ...chip,
+      op_id: id(),
+      actor_id: reader.user,
+      device_id: reader.device,
+      access_revision: "1.2.1",
+    }),
+  ).rejects.toMatchObject({ code: "42501" });
+  await identify(db, other);
+  await expect(remote.pull(p, "1.1.1")).rejects.toMatchObject({
+    code: "42501",
+  });
+}, 30000);
