@@ -150,3 +150,24 @@ A réplica integral admite até 2.000 fichas, 2.000 lotes, 5.000 pesagens e 10.0
 Na base de código `09d7ae5`, passaram ESLint, TypeScript, os 39 testes em oito arquivos e o build de produção. Os testes incluem PGlite e IndexedDB simulado. O build gerou a PWA com 22 recursos no pré-cache. Essas verificações cobrem a base existente. Os critérios das entregas propostas ainda precisam ser executados após a implementação.
 
 **Situação da etapa.** Planejamento submetido à aprovação. Nenhuma mudança operacional, visual ou estrutural. Custo adicional de R$ 0,00.
+
+## 8. Planejamento futuro
+
+### Integração de Equipamentos e Automação de Curral
+
+**Módulo proposto, sem data de implementação.** Este registro mantém a sequência de entregas da seção 6. A Etapa 09.1-C aguarda a aprovação da proprietária antes do início da 09.1-D.
+
+O objetivo é automatizar pesagens coletivas no curral, preservando o vínculo de cada peso com a ficha individual do animal no Rebanho.
+
+| Frente | Escopo previsto |
+| --- | --- |
+| Identificação automática | Integrar bastões leitores de brincos RFID. Associar a leitura ao código permanente do animal pelo identificador vigente na propriedade. Encaminhar leituras desconhecidas ou ambíguas para conferência. |
+| Pesagem em sequência | Integrar balanças eletrônicas e capturar o peso estabilizado de cada animal antes de passar ao próximo. Prever conferência quando faltar a identificação ou a confirmação de estabilidade. |
+| Origem dos dados | Registrar separadamente a origem manual ou eletrônica da identificação e do peso. Assim, uma pesagem pode combinar um brinco digitado com um peso capturado pela balança. |
+| Importação de arquivos | Permitir a importação de identificações e pesagens de arquivos exportados pelos equipamentos. Distinguir os dados importados das leituras diretas e preservar a referência ao arquivo ou equipamento de origem. |
+| Prevenção de duplicidades | Reconhecer leituras repetidas, reimportações e reenvios da mesma pesagem. Preservar pesagens distintas do mesmo animal, inclusive quando os pesos coincidirem. |
+| Operação offline | Permitir a coleta sem rede, guardar as pendências na fila local e sincronizá-las posteriormente. Conferir recibos e encaminhar conflitos para revisão sem perder as leituras originais. |
+| Gerenciamento de equipamentos | Prever cadastro e configuração por propriedade, com fabricante, modelo, tipo de conexão e estado do equipamento. |
+| Apartação | Avaliar futuramente a integração com apartadores automáticos e os requisitos de segurança e intervenção manual. |
+
+**Compatibilidade e custo.** Priorizar soluções com custo adicional de **R$ 0,00**. Na avaliação futura, comparar modelos de diferentes fabricantes, protocolos de comunicação, formatos de arquivo e eventuais exigências ou custos de licenciamento. Verificar o suporte a Bluetooth clássico, Bluetooth Low Energy (BLE), USB, porta serial e Wi-Fi. Avaliar também a possibilidade de integração nativa com Android. A escolha de fabricantes, equipamentos e tecnologias fica em aberto.
