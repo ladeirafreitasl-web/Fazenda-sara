@@ -1116,3 +1116,61 @@
     gap: 0;
   }
 }
+
+.field-ui .birth-fields {
+  grid-column: 1 / -1;
+  min-width: 0;
+  padding: 12px 16px 16px;
+  background: var(--mist);
+  border-radius: var(--radius-control);
+  container: birth / inline-size;
+}
+.field-ui .birth-fields legend {
+  float: left;
+  width: 100%;
+  color: var(--color-primary);
+  font-weight: 700;
+  margin-bottom: 10px;
+}
+.field-ui .birth-inputs {
+  clear: both;
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) minmax(0, 1.2fr);
+  gap: 12px;
+}
+.field-ui .birth-fields small {
+  display: block;
+  margin-top: 10px;
+  line-height: 1.45;
+}
+.field-ui .herd-row .birth-source {
+  display: block;
+  font-size: 12px;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+@container birth (max-width: 640px) {
+  .field-ui .birth-inputs {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .field-ui .birth-inputs label:first-child {
+    grid-column: 1 / -1;
+  }
+}
+@container birth (max-width: 380px) {
+  .field-ui .birth-inputs {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.field-ui .animal-form .arrival-field:nth-child(odd) {
+  grid-column: 1 / -1;
+}
+.field-ui .birth-inputs:has(> :only-child) {
+  grid-template-columns: minmax(0, 1fr);
+}
+@container birth (min-width: 641px) {
+  .field-ui .birth-inputs:has(> :nth-child(2):last-child) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

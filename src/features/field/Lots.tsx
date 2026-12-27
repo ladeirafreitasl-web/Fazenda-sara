@@ -10,13 +10,9 @@ import { HerdList } from "./HerdList";
 import { lotReport, type Lot, type LotSummary } from "./lotIndicators";
 import { SearchFilters } from "./SearchFilters";
 import { MovementList } from "./MovementList";
-import { integer, kg, heads } from "./fieldFormat";
+import { integer, kg, heads, gainText } from "./fieldFormat";
 import "./lots.css";
 
-const gain = new Intl.NumberFormat("pt-BR", {
-  minimumFractionDigits: 3,
-  maximumFractionDigits: 3,
-});
 const percent = new Intl.NumberFormat("pt-BR", {
   style: "percent",
   maximumFractionDigits: 1,
@@ -111,7 +107,7 @@ function Overview({ summary }: { summary: LotSummary }) {
             <div>
               <dt>GMD médio</dt>
               <dd>
-                {w.gainKgDay === null ? "—" : gain.format(w.gainKgDay)}{" "}
+                {w.gainKgDay === null ? "—" : gainText(w.gainKgDay)}{" "}
                 {w.pairs > 0 && <span>kg/dia</span>}
               </dd>
               <dd>
@@ -478,7 +474,7 @@ export function Lots(props: Props) {
                   <HerdList
                     animals={members}
                     inLot
-                    weights={props.view.weights}
+                    weights={props.data.base.weights}
                     timeZone={props.timeZone}
                     scope={scope}
                     data={data}

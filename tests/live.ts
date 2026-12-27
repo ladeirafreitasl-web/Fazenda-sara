@@ -264,6 +264,8 @@ try {
   await post("sync/handshake", { p: id() }, 403);
   await post("sync/handshake", { p });
   await post("sync/pull", { p, revision: "1.1.1" });
+  await post("sync/animals-v2", { p, revision: "1.1.1" });
+  await post("sync/animals-v2", { p: id(), revision: "1.1.1" }, 403);
   await post("logout", {});
   await post("sync/handshake", { p }, 401);
   console.log(
@@ -340,6 +342,34 @@ try {
       { ...counts },
       { animals: 4, closed: 1, weights: 1, moves: 1, records: 6 },
     );
+    const chronology =
+      await sql`select date_precision, born_on::text, approx_age_months,age_reference_on::text from core.animal_records`;
+    if (process.env.VDA_UPDATE) {
+      assert.equal(
+        chronology.filter(
+          (r) => r.born_on === "2024-02-29" && r.date_precision === null,
+        ).length,
+        2,
+      );
+      assert(chronology.every((r) => r.date_precision === null));
+    } else {
+      assert.equal(
+        chronology.filter(
+          (r) =>
+            r.date_precision === "approximate" &&
+            r.born_on === null &&
+            r.approx_age_months === 14 &&
+            r.age_reference_on === "2026-01-10",
+        ).length,
+        2,
+      );
+      assert.equal(
+        chronology.filter(
+          (r) => r.date_precision === "estimated" && r.born_on === "2025-01-05",
+        ).length,
+        4,
+      );
+    }
     console.log("PostgreSQL · contagens finais conferidas sem duplicatas.");
   }
 } finally {

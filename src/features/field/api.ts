@@ -68,6 +68,6 @@ export function transport(session: Session): Transport {
     report: (cmd, blocker) => request("sync/report", { cmd, blocker }, session),
     keep: (args) => request("sync/keep", args, session),
     push: (op) => request("sync/push", op, session),
-    pull: (p, revision) => request("sync/animals", { p, revision }, session),
+    pull: (p, revision) => request("sync/animals-v2", { p, revision }, session),
   };
 }

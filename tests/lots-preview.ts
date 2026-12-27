@@ -99,8 +99,8 @@ try {
     assert.equal(await p.locator("button.lot-row").count(), 1);
     await checkWidths("diretório com filtros");
     await open("Cedro");
-    assert.match(await totals.innerText(), /516,7/);
-    assert.match(await totals.innerText(), /2\.066,8/);
+    assert.match(await totals.innerText(), /516,688/);
+    assert.match(await totals.innerText(), /2\.066,75/);
     assert.match(await totals.innerText(), /0,707/);
     assert.match(await totals.innerText(), /3 de 4 animais/);
     await shot("resumo-tablet-" + theme);
@@ -139,7 +139,7 @@ try {
     const members = p.locator("button.herd-row");
     assert.equal(await members.count(), 4);
     assert.doesNotMatch((await members.allInnerTexts()).join(" "), /Cedro/);
-    assert.match((await members.allInnerTexts()).join(" "), /310,3 kg/);
+    assert.match((await members.allInnerTexts()).join(" "), /310,25 kg/);
     await shot("animais-celular-" + theme);
     await p.setViewportSize({ width: 834, height: 1112 });
     await shot("animais-tablet-" + theme);
@@ -233,6 +233,7 @@ try {
   await p.locator(".herd-total").waitFor();
   await tap("Abrir menu");
   await p.getByRole("link", { name: "Caderno de campo", exact: true }).tap();
+  await tap("Consultar animais");
   await p.locator("button.herd-row").first().waitFor();
   await tap("Lotes");
   await open("Cedro");

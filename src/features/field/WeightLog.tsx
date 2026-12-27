@@ -14,6 +14,7 @@ export function WeightLog({
   save,
   busy,
   timeZone,
+  demo = false,
   pending,
 }: {
   animals: Animal[];
@@ -22,6 +23,7 @@ export function WeightLog({
   save: Save;
   busy: boolean;
   timeZone?: string;
+  demo?: boolean;
   pending: Set<string>;
 }) {
   const [id, select] = useState("");
@@ -66,7 +68,7 @@ export function WeightLog({
               <input name="kg" inputMode="decimal" placeholder="0,0" required />
             </label>
             <button className="primary" disabled={busy || !selected}>
-              Registrar no aparelho
+              {demo ? "Simular pesagem" : "Registrar no aparelho"}
             </button>
           </form>
         </section>

@@ -12,8 +12,8 @@ import {
 import { target } from "@/sync/field";
 import type { Payload } from "@/data/local/vault";
 import { validReadings, weightIndex } from "./lotIndicators";
-import { kg, lotLabels } from "./fieldFormat";
-import { date, sexName } from "./herd";
+import { gainText, kg, lotLabels } from "./fieldFormat";
+import { birthText, date, sexName } from "./herd";
 
 export function performanceFor(
   weights: Snapshot["weights"],
@@ -33,16 +33,13 @@ export function performanceFor(
   const [last, prior] = points;
   const days = prior ? last.day - prior.day : null;
   const delta = prior ? (last.grams - prior.grams) / 1000 : null;
-  const gain = days && delta !== null ? delta / days : null;
+  const gain =
+    days && prior ? (last.grams - prior.grams) / (1000 * days) : null;
   return { points, last, prior, days, delta, gain };
 }
 export type Performance = ReturnType<typeof performanceFor>;
-const decimal = new Intl.NumberFormat("pt-BR", {
-  minimumFractionDigits: 3,
-  maximumFractionDigits: 3,
-});
 export const daily = (p: Performance) =>
-  p.gain === null ? "Indisponível" : decimal.format(p.gain) + " kg/dia";
+  p.gain === null ? "Indisponível" : gainText(p.gain) + " kg/dia";
 export const period = (p: Performance) =>
   p.prior
     ? date(p.prior.at) +
@@ -70,13 +67,16 @@ const fields = {
   phase: "Fase",
   origin: "Origem",
   sex: "Sexo",
-  born_on: "Nascimento",
   entered_on: "Entrada",
   sire: "Pai",
   dam: "Mãe",
 };
 function changes(r: RecordRow, before?: RecordRow) {
   const pairs: string[] = [];
+  if (before && birthText(before) !== birthText(r))
+    pairs.push(
+      "Nascimento e idade · " + birthText(before) + " → " + birthText(r),
+    );
   for (const k of Object.keys(fields) as (keyof typeof fields)[]) {
     const format = (v: string | null) =>
       !v ? "—" : k === "sex" ? sexName(v) : k.endsWith("_on") ? date(v) : v;
@@ -136,7 +136,13 @@ export function individualHistory(
       add(
         r.at,
         "Cadastro e entrada",
-        ["Entrada em " + date(r.entered_on), r.origin, r.category, r.phase]
+        [
+          "Entrada em " + date(r.entered_on),
+          "Nascimento · " + birthText(r),
+          r.origin,
+          r.category,
+          r.phase,
+        ]
           .filter(Boolean)
           .join(" · "),
         r.actor_id,

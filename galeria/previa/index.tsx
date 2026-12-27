@@ -1,5 +1,4 @@
-import { commandSchema } from "@/domain/field";
-import { projection } from "@/sync/field";
+import { InvalidEntry, prepareBatch } from "@/sync/field";
 import { useState, useEffect } from "react";
 import { createRoot } from "react-dom/client";
 import { App } from "@/App";
@@ -27,7 +26,9 @@ function Campo({ shell }: FieldProps) {
       onSubmitCapture={(e) => {
         if (
           interactive &&
-          (e.target as Element).closest(".sync-center, .id-edit")
+          (e.target as Element).closest(
+            ".sync-center, .id-edit, .animal-form, .profile-weighing, .weighing-form",
+          )
         )
           return;
         e.preventDefault();
@@ -56,47 +57,24 @@ function Campo({ shell }: FieldProps) {
             ? undefined
             : {
                 online,
-                identify(entries) {
-                  const entry = entries[0];
-                  if (entry.kind !== "identifications") return somenteLeitura();
-                  const { kind, ...detail } = entry;
-                  const { actor_id, device_id, access_revision, property_id } =
-                    escopo;
-                  const current = projection(sample).animals.find(
-                    (a) => a.id === detail.animal_id,
-                  );
-                  if (!current) return;
-                  const n = sample.outbox.length;
-                  const exampleId = (i: number) =>
-                    "00000000-0000-4000-8000-" +
-                    String(10000 + i).padStart(12, "0");
-                  const prior = [...sample.outbox]
-                    .reverse()
-                    .find(
-                      (c) =>
-                        "animal_id" in c.data &&
-                        c.data.animal_id === detail.animal_id,
+                simulate(entries) {
+                  const next = structuredClone(sample);
+                  let n = 10000 + next.outbox.length * 2;
+                  // O HTML funciona também sem crypto.randomUUID em origens de avaliação.
+                  const exampleId = () =>
+                    "00000000-0000-4000-8000-" + String(n++).padStart(12, "0");
+                  try {
+                    prepareBatch(next, escopo, entries, exampleId);
+                  } catch (error) {
+                    avisar(
+                      error instanceof InvalidEntry
+                        ? error.message
+                        : "Confira os campos da simulação.",
                     );
-                  const cmd = commandSchema.parse({
-                    actor_id,
-                    device_id,
-                    access_revision,
-                    property_id,
-                    kind,
-                    schema_version: 1,
-                    op_id: exampleId(n * 2),
-                    depends_on: prior?.op_id ?? null,
-                    occurred_at: new Date().toISOString(),
-                    data: {
-                      ...detail,
-                      base_version: current.version,
-                      id: exampleId(n * 2 + 1),
-                    },
-                  });
-                  update({ ...sample, outbox: [...sample.outbox, cmd] });
-                  avisar(
-                    "Simulação local. Recarregue a página para restaurar as identificações.",
-                  );
+                    return false;
+                  }
+                  update(next);
+                  return true;
                 },
                 reset() {
                   update(demoReviews());

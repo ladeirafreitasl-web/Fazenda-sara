@@ -206,16 +206,19 @@ export function createApp({
         res.json(receiptSchema.parse(await rpc("push_field", { cmd })));
         break;
       }
+      case "/sync/animals-v2":
       case "/sync/animals":
       case "/sync/herd":
       case "/sync/pull":
         {
           const result = await rpc(
-            req.path === "/sync/animals"
-              ? "animal_snapshot"
-              : req.path === "/sync/herd"
-                ? "herd_snapshot"
-                : "field_snapshot",
+            req.path === "/sync/animals-v2"
+              ? "animal_snapshot_with_age"
+              : req.path === "/sync/animals"
+                ? "animal_snapshot"
+                : req.path === "/sync/herd"
+                  ? "herd_snapshot"
+                  : "field_snapshot",
             pullSchema.parse(req.body),
           );
           snapshotSchema.parse(result);

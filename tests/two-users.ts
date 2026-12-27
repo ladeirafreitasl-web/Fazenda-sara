@@ -18,7 +18,7 @@ const tab = (p: Page, name: string) =>
 async function sync(p: Page) {
   await p.getByRole("button", { name: /Central de sincronização/ }).click();
   const panel = p.getByRole("dialog", { name: "Central de sincronização" });
-  const end = p.waitForResponse("**/api/sync/animals");
+  const end = p.waitForResponse("**/api/sync/animals-v2");
   await click(p, "Sincronizar");
   assert.equal((await end).status(), 200);
   await panel.getByText(/Sincronização (confirmada|com conflitos)/).waitFor();
@@ -144,6 +144,14 @@ export async function testPair(
           } else {
             await click(p, "Editar ficha");
             await fill(p, "breed", i ? "Angus" : "Cruzada");
+            await p.selectOption(
+              "select[name=date_precision]",
+              i ? "approximate" : "exact",
+            );
+            if (i) {
+              await fill(p, "approx_age_months", "18");
+              await fill(p, "age_reference_on", "2026-01-10");
+            } else await fill(p, "born", "2024-07-10");
             await click(p, "Salvar alterações");
             await p.getByRole("heading", { name: /Brinco T-10[23]/ }).waitFor();
           }
@@ -163,6 +171,11 @@ export async function testPair(
       await click(a, "Fechar central");
       const review = await sync(a);
       await review.locator(".issue-toggle").first().click();
+      if (change === "cadastro") {
+        const compared = await review.locator(".compare-row").allInnerTexts();
+        assert.match(compared.join(" "), /18 meses em 10\/01\/2026/);
+        assert.match(compared.join(" "), /10\/07\/2024 · data exata/);
+      }
       await fill(a, "note", "Conferência de " + change);
       await click(a, "Manter versão do servidor");
       await review.getByText(/Decisão registrada/).waitFor();
@@ -175,6 +188,16 @@ export async function testPair(
         await a.locator(".field-hero:visible").innerText(),
         await b.locator(".field-hero:visible").innerText(),
       );
+      if (change === "cadastro") {
+        const facts = await a.locator(".profile .facts:visible").innerText();
+        assert.match(facts, /data exata|18 meses em/);
+        const restricted = await b
+          .locator(".profile .facts:visible")
+          .innerText();
+        assert.match(restricted, /Lote atual\nSem acesso/);
+        assert.match(facts, /Lote atual\nSem lote/);
+        assert.equal(facts.replace("Sem lote", "Sem acesso"), restricted);
+      }
       console.log(
         "Convergência após disputa de " +
           change +

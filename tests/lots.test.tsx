@@ -224,13 +224,13 @@ it("sem acesso aos movimentos não revela integrantes, totais ou histórico", ()
 });
 it("consulta restrita não mostra nem permite buscar brinco, peso ou cobertura nem gravar", () => {
   const save = show(["identifications.read", "weights.offline"]);
-  expect(screen.queryByText("355,4")).toBeNull();
+  expect(screen.queryByText("355,375")).toBeNull();
   expect(screen.queryByText("Cobertura")).toBeNull();
   expect(screen.queryByText("Novo lote")).toBeNull();
   fireEvent.click(screen.getByRole("button", { name: "Animais" }));
   const list = within(document.querySelector(".ledger")! as HTMLElement);
   expect(list.queryByText("BR-18")).toBeNull();
-  expect(list.queryByText(/310,8|11\/08\/2023/)).toBeNull();
+  expect(list.queryByText(/310,75|11\/08\/2023/)).toBeNull();
   fireEvent.change(list.getByRole("searchbox"), { target: { value: "BR-18" } });
   list.getByText("Nenhum animal corresponde à busca.");
   fireEvent.click(screen.getByRole("button", { name: "Movimentações" }));
@@ -248,10 +248,10 @@ const tab = (name: string) =>
 it("exibe medidas em pt-BR sem arredondar os dados usados no cálculo", () => {
   show([]);
   const totals = within(document.querySelector(".lot-totals") as HTMLElement);
-  for (const value of ["355,4", "710,8", "-0,475"]) totals.getByText(value);
+  for (const value of ["355,375", "710,75", "-0,475"]) totals.getByText(value);
   tab("Animais");
   const list = within(document.querySelector(".lot-members") as HTMLElement);
-  list.getByText("310,8 kg");
+  list.getByText("310,75 kg");
   list.getByText("11/08/2023");
   list.getByText("400 kg");
   expect(list.queryByText("Lote A")).toBeNull();

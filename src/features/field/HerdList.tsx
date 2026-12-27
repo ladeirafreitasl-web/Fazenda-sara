@@ -3,7 +3,16 @@ import { ChevronRight, CloudUpload } from "lucide-react";
 import { SearchFilters } from "./SearchFilters";
 import { integer, kg, heads, movementClock } from "./fieldFormat";
 import { validReadings, weightIndex } from "./lotIndicators";
-import { date, options, sexName, type Animal } from "./herd";
+import {
+  ageText,
+  ageReference,
+  birthMode,
+  birthLabels,
+  date,
+  options,
+  sexName,
+  type Animal,
+} from "./herd";
 import { canStore, type Scope, type Snapshot } from "../../domain/field";
 import type { Payload } from "../../data/local/vault";
 import { target } from "../../sync/field";
@@ -16,6 +25,7 @@ const blank = {
   category: "",
   phase: "",
   age: "",
+  birth: "",
   lot: "",
   status: "",
 };
@@ -24,7 +34,7 @@ const ageGroups = [
   "13 a 24 meses",
   "25 a 36 meses",
   "Acima de 36 meses",
-  "Sem nascimento",
+  "Idade desconhecida",
 ];
 function age(m: number | null) {
   return ageGroups[
@@ -102,6 +112,7 @@ export function HerdList({
       (!filter.phase ||
         (a.record?.phase ?? "Sem informação") === filter.phase) &&
       (!filter.age || age(a.months) === filter.age) &&
+      (!filter.birth || birthLabels[birthMode(a)] === filter.birth) &&
       (!filter.lot || (a.lot?.code ?? "Sem lote") === filter.lot) &&
       (!filter.status ||
         (a.status === "active" ? "Ativo" : "Encerrado") === filter.status),
@@ -182,6 +193,7 @@ export function HerdList({
         {field("category", "Categoria", choices.category)}
         {field("phase", "Fase produtiva", choices.phase)}
         {field("age", "Idade", ageGroups)}
+        {field("birth", "Nascimento", Object.values(birthLabels))}
         {!inLot && lots && field("lot", "Lote", choices.lot)}
         {!inLot && field("status", "Situação", ["Ativo", "Encerrado"])}
       </SearchFilters>
@@ -215,7 +227,7 @@ export function HerdList({
           <span>Categoria e fase</span>
           <span>Sexo e idade</span>
           {!inLot && <span>Lote</span>}
-          <span>Último peso</span>
+          <span>Último peso confirmado</span>
           <span className="text-right">{inLot ? "Acesso" : "Situação"}</span>
         </div>
       )}
@@ -239,11 +251,12 @@ export function HerdList({
               <span className="member-sex">
                 {sexName(a.sex)}
                 <small>
-                  {a.months === null
-                    ? "Idade desconhecida"
-                    : a.months === 1
-                      ? "1 mês"
-                      : a.months + " meses"}
+                  {ageText(a)}
+                  {a.months !== null && (
+                    <span className="birth-source">
+                      {ageReference(a) ?? birthLabels[birthMode(a)]}
+                    </span>
+                  )}
                 </small>
               </span>
               {!inLot && (

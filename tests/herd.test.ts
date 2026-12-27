@@ -31,12 +31,12 @@ const pair = await crypto.subtle.generateKey(
   ["sign", "verify"],
 );
 const phrase = id();
-const push = (op: Command) =>
+const push = (op: object) =>
   call(db, "api.push_field($1)", [JSON.stringify(op)]);
 const remote = {
   push,
   pull: (property: string, rev: string) =>
-    call(db, "api.animal_snapshot($1,$2)", [property, rev]),
+    call(db, "api.animal_snapshot_with_age($1,$2)", [property, rev]),
 };
 async function prepare() {
   await identify(db, owner);
@@ -420,7 +420,7 @@ it("identificações em cadeia com reabertura do cofre, principal, perda, dano e
     ["animals.read", "animals.offline"],
   ]);
   await identify(db, reader);
-  const copy = await call<Snapshot>(db, "api.animal_snapshot($1,$2)", [
+  const copy = await call<Snapshot>(db, "api.animal_snapshot_with_age($1,$2)", [
     p,
     "1.2.1",
   ]);
@@ -440,4 +440,180 @@ it("identificações em cadeia com reabertura do cofre, principal, perda, dano e
   await expect(remote.pull(p, "1.1.1")).rejects.toMatchObject({
     code: "42501",
   });
+}, 30000);
+
+it("mantém a fila cifrada e o identificador original se faltar a idade na confirmação", async () => {
+  const v = await prepare();
+  const approximate = {
+    ...detail,
+    date_precision: "approximate" as const,
+    approx_age_months: 0,
+    age_reference_on: today,
+  };
+  const item = await enqueue(v, { kind: "register", detail: approximate });
+  const animal = projection(v.read()).animals.find(
+    (a) => a.id === item.data.id,
+  );
+  expect(animal).toMatchObject({
+    approx_age_months: 0,
+    age_reference_on: today,
+    born_on: null,
+  });
+  const original = await push(item);
+  expect(original).toMatchObject({ status: "applied" });
+  await expect(
+    synchronize(v, {
+      ...remote,
+      pull: (property, rev) =>
+        call(db, "api.animal_snapshot($1,$2)", [property, rev]),
+    }),
+  ).rejects.toThrow();
+  expect(v.read().outbox).toEqual([item]);
+  expect(await push(item)).toEqual(original);
+  await synchronize(v, remote);
+  expect(v.read().outbox).toHaveLength(0);
+  expect(
+    v.read().base.records.filter((r) => r.op_id === item.op_id),
+  ).toHaveLength(1);
+  expect(
+    v.read().base.animals.find((a) => a.id === item.data.id),
+  ).toMatchObject({
+    born_on: null,
+    approx_age_months: 0,
+    date_precision: "approximate",
+    age_reference_on: today,
+  });
+  // Mesmo born_on nulo não apaga a referência ao editar a raça numa versão antiga.
+  const legacy = await enqueue(v, {
+    kind: "edit",
+    animal_id: item.data.id,
+    detail: { ...detail, breed: "Nelore" },
+  });
+  expect(legacy.data).not.toHaveProperty("date_precision");
+  expect(
+    projection(v.read()).animals.find((a) => a.id === item.data.id)
+      ?.approx_age_months,
+  ).toBe(0);
+  await synchronize(v, remote);
+  expect(
+    v.read().base.records.find((r) => r.op_id === legacy.op_id),
+  ).toMatchObject({
+    breed: "Nelore",
+    born_on: null,
+    approx_age_months: 0,
+    age_reference_on: today,
+  });
+}, 30000);
+
+it("guarda o histórico das precisões sem alterar a fase, rejeita baixa com edição e isola a propriedade", async () => {
+  const v = await prepare();
+  const born_on = "2024-01-05";
+  const item = await enqueue(v, {
+    kind: "register",
+    detail: { ...detail, born_on },
+  });
+  const animal_id = item.data.id;
+  const versions = [
+    { ...detail, born_on, date_precision: "estimated" as const },
+    { ...detail, born_on, date_precision: "exact" as const },
+    { ...detail, date_precision: "unknown" as const },
+    {
+      ...detail,
+      date_precision: "approximate" as const,
+      approx_age_months: 15,
+      age_reference_on: today,
+    },
+  ];
+  for (const info of versions)
+    await enqueue(v, { kind: "edit", animal_id, detail: info });
+  await synchronize(v, remote);
+  const records = v
+    .read()
+    .base.records.filter((r) => r.animal_id === animal_id);
+  expect(records.map((r) => r.date_precision)).toEqual([
+    null,
+    "estimated",
+    "exact",
+    "unknown",
+    "approximate",
+  ]);
+  expect(records.map((r) => r.born_on)).toEqual([
+    born_on,
+    born_on,
+    born_on,
+    null,
+    null,
+  ]);
+  expect(records.every((r) => r.phase === "Cria" && r.category === null)).toBe(
+    true,
+  );
+  const exit = {
+    ...item,
+    op_id: id(),
+    kind: "exit",
+    data: {
+      ...item.data,
+      base_version: "5",
+      born_on: null,
+      date_precision: "unknown",
+      exit_on: today,
+      reason: "Teste",
+    },
+  };
+  expect(await push(exit)).toMatchObject({ status: "conflict" });
+  await enqueue(v, {
+    kind: "exit",
+    animal_id,
+    detail: { ...versions[3], exit_on: today, reason: "Teste" },
+  });
+  await synchronize(v, remote);
+  expect(v.read().base.animals.find((a) => a.id === animal_id)).toMatchObject({
+    status: "closed",
+    approx_age_months: 15,
+    age_reference_on: today,
+  });
+  await identify(db, other);
+  await expect(remote.pull(p, "1.1.1")).rejects.toMatchObject({
+    code: "42501",
+  });
+  const own = (await remote.pull(q, "1.1.1")) as Snapshot;
+  expect(own.records.some((r) => r.animal_id === animal_id)).toBe(false);
+  await expect(
+    push({
+      ...item,
+      op_id: id(),
+      actor_id: other.user,
+      device_id: other.device,
+    }),
+  ).rejects.toMatchObject({ code: "42501" });
+}, 30000);
+
+it("recusa combinações incompatíveis no SQL inclusive quando o cliente é contornado", async () => {
+  const v = await prepare();
+  const prior = v.read().conflicts;
+  const item = await enqueue(v, { kind: "register", detail });
+  const approx = {
+    date_precision: "approximate",
+    age_reference_on: today,
+    approx_age_months: 3,
+  };
+  for (const invalid of [
+    { ...approx, born_on: today },
+    { ...approx, approx_age_months: -1 },
+    { ...approx, age_reference_on: null },
+    { ...approx, age_reference_on: "9999-01-01" },
+    { date_precision: "estimated" },
+    { date_precision: "unknown", born_on: today },
+    { date_precision: "invalid" },
+  ]) {
+    const bad = {
+      ...item,
+      op_id: id(),
+      data: { ...item.data, ...invalid, id: id() },
+    };
+    expect(await push(bad)).toMatchObject({ status: "conflict" });
+  }
+  await synchronize(v, remote);
+  expect(v.read().conflicts).toEqual(prior);
+  expect(v.read().base.records.some((r) => r.op_id === item.op_id)).toBe(true);
 }, 30000);

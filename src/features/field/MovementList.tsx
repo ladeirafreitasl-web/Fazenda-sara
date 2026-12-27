@@ -1,3 +1,4 @@
+import { movementTab } from "./profileSections";
 import { useMemo, useState } from "react";
 import {
   ArrowDownLeft,
@@ -176,7 +177,7 @@ export function MovementList({
                   className="lot-move"
                   disabled={!a}
                   title={"Movimentação " + m.id + " · " + m.at}
-                  onClick={() => select(m.animal_id, 7)}
+                  onClick={() => select(m.animal_id, movementTab)}
                 >
                   <span>
                     <b>

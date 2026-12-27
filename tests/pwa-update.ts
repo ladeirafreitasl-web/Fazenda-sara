@@ -5,6 +5,7 @@ import { build } from "vite";
 import type { Page } from "playwright-core";
 import assert from "node:assert/strict";
 
+const previousC = process.env.VDA_UPDATE === "09.1-C";
 // A exportação é só do cliente. Ambas as versões usam a mesma chave pública efêmera.
 export async function buildPrevious(define: Record<string, string>) {
   const root = mkdtempSync(resolve(".npm-cache/visual-base-"));
@@ -14,7 +15,9 @@ export async function buildPrevious(define: Record<string, string>) {
       "git",
       [
         "archive",
-        "50da48bdeff149901f55787d755e962e5924ac28",
+        previousC
+          ? "f51c66825fa8008721105463771cde843c1aaf69"
+          : "50da48bdeff149901f55787d755e962e5924ac28",
         "public",
         "src",
         ":(exclude)src/*.test.*",
@@ -38,8 +41,13 @@ export async function updateOfflineClient(old: Page) {
   const context = old.context();
   const url = old.url();
   const theme = 'meta[name="theme-color"]';
-  assert.equal(await old.locator(theme).getAttribute("content"), "#173f5f");
-  await old.getByText("7 pendências", { exact: true }).waitFor();
+  assert.equal(
+    await old.locator(theme).getAttribute("content"),
+    previousC ? "#121411" : "#173f5f",
+  );
+  await old
+    .getByText(previousC ? "8 pendências" : "7 pendências", { exact: true })
+    .waitFor();
   await context.setOffline(false);
   // Observar a ativação em outra aba vazia. Navegar cedo demais manteria a versão antiga em uso.
   const next = await context.newPage();

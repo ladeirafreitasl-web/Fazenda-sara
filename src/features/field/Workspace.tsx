@@ -1,3 +1,4 @@
+import { movementTab } from "./profileSections";
 import { typeNames } from "@/domain/identification";
 import { WeightLog } from "./WeightLog";
 import { AnimalPicker } from "./AnimalPicker";
@@ -46,7 +47,7 @@ import {
 import { SyncCenter, openReviews, type Activity } from "./SyncCenter";
 import type { Review } from "../../domain/field";
 import { transport } from "./api";
-import { herd, indicators, phaseTotals, sexName } from "./herd";
+import { day, herd, indicators, phaseTotals, sexName } from "./herd";
 import { integer } from "./fieldFormat";
 import { Lots } from "./Lots";
 import { HerdList } from "./HerdList";
@@ -70,7 +71,7 @@ type Page =
 interface Props extends FieldProps {
   simulation?: {
     online: boolean;
-    identify?: Save;
+    simulate: (entries: Parameters<Save>[0]) => boolean;
     toggle: () => void;
     reset: () => void;
     decide: (item: Review, note: string) => void;
@@ -185,7 +186,18 @@ export function Workspace({
     };
   }, []);
   const view = useMemo(() => projection(data), [data]);
-  const animals = useMemo(() => herd(view), [view]);
+  // Atualizar as faixas mesmo quando o caderno atravessa a meia-noite sem rede.
+  const [today, setToday] = useState(day);
+  useEffect(() => {
+    const updateDay = () => setToday(day());
+    const timer = window.setInterval(updateDay, 60000);
+    document.addEventListener("visibilitychange", updateDay);
+    return () => {
+      window.clearInterval(timer);
+      document.removeEventListener("visibilitychange", updateDay);
+    };
+  }, []);
+  const animals = useMemo(() => herd(view, today), [view, today]);
   const [moving, setMoving] = useState(false);
   const animal = animals.find((a) => a.id === selected);
   const [lotId, setLotId] = useState("");
@@ -241,13 +253,23 @@ export function Workspace({
     go("Ficha");
   }
   const save: Save = (entries) => {
+    if (simulation) {
+      const kind = entries[0]?.kind;
+      if (!simulation.simulate(entries)) return;
+      if (kind === "edit") select(selected);
+      if (kind === "register") go("Rebanho");
+      notify(
+        "Simulação local. Recarregue a prévia para restaurar os exemplos.",
+      );
+      return;
+    }
     void run(async () => {
       const result = await enqueueMany(vault, entries);
       refresh(vault.read());
       const kind = entries[0].kind;
       if (kind === "register") go("Rebanho");
       if (kind === "edit" || kind === "exit") select(selected);
-      if (page === "Ficha" && kind === "movements") setTab(4);
+      if (page === "Ficha" && kind === "movements") setTab(movementTab);
       notify(
         kind === "register"
           ? result.length === 1
@@ -626,7 +648,7 @@ export function Workspace({
               value=""
               label="Selecione o animal para registrar na ficha"
               onSelect={(id) => {
-                if (id) select(id, 4);
+                if (id) select(id, movementTab);
               }}
             />
           </section>
@@ -649,7 +671,7 @@ export function Workspace({
           page === "Novo animal") && (
           <div className="lot-board" hidden={page !== "Rebanho"}>
             <HerdList
-              weights={view.weights}
+              weights={data.base.weights}
               timeZone={vault.timeZone}
               animals={animals}
               scope={scope}
@@ -669,6 +691,7 @@ export function Workspace({
         )}
         {page === "Pesagens" && (
           <WeightLog
+            demo={!!simulation}
             key={view.weights.length}
             view={view}
             animals={animals}
@@ -687,6 +710,7 @@ export function Workspace({
         )}
         {editing && (
           <AnimalForm
+            demo={!!simulation}
             animal={page === "Editar ficha" ? animal : undefined}
             animals={animals}
             save={save}
@@ -709,7 +733,7 @@ export function Workspace({
             animals={animals}
             view={view}
             scope={scope}
-            save={simulation?.identify ?? save}
+            save={save}
             busy={busy}
             select={select}
             initial={tab}

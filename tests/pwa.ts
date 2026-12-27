@@ -97,7 +97,13 @@ try {
           reason,
           exit_on,
         } = d.data;
+        const age = {
+          date_precision: d.data.date_precision,
+          approx_age_months: d.data.approx_age_months,
+          age_reference_on: d.data.age_reference_on,
+        };
         const details = {
+          ...age,
           entered_on,
           phase,
           breed,
@@ -108,7 +114,14 @@ try {
           reason,
           exit_on,
         };
-        animals.push({ id, sex, born_on, version: "1", status: "active" });
+        animals.push({
+          id,
+          sex,
+          born_on,
+          ...age,
+          version: "1",
+          status: "active",
+        });
         records.push({
           ...details,
           sex,
@@ -133,7 +146,7 @@ try {
         seq: String(animals.length + weights.length),
       });
     }
-    if (path === "/api/sync/animals")
+    if (path === "/api/sync/animals-v2")
       return send({
         animals,
         records,

@@ -17,8 +17,8 @@ import {
 import type { Payload } from "@/data/local/vault";
 import type { Command, Review, Scope, Snapshot } from "@/domain/field";
 import { target } from "@/sync/field";
-import { integer, lotLabels, movementClock } from "./fieldFormat";
-import { date, sexName } from "./herd";
+import { kg, integer, lotLabels, movementClock } from "./fieldFormat";
+import { birthText, date, sexName } from "./herd";
 import "./sync-center.css";
 
 const labels: Record<Command["kind"], string> = {
@@ -39,7 +39,6 @@ const reasons: Record<string, string> = {
     "O identificador foi usado com outro conteúdo. Encaminhe para verificação de segurança.",
   before_birth: "A data informada é anterior ao nascimento.",
 };
-const exactKg = new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 3 });
 const short = (id: string) => id.slice(0, 8).toUpperCase();
 export function openReviews(data: Payload) {
   const items = (data.reviews ?? []).filter((item) => !item.decision);
@@ -97,11 +96,9 @@ function compare(cmd: Command, base: Snapshot, stamp: (at: string) => string) {
       .sort((x, y) => Date.parse(y.occurred_at) - Date.parse(x.occurred_at))[0];
     row(
       "Peso",
-      exactKg.format(Number(cmd.data.weight_kg)) + " kg",
+      kg(Number(cmd.data.weight_kg)) + " kg",
       latest
-        ? exactKg.format(Number(latest.weight_kg)) +
-            " kg · " +
-            stamp(latest.occurred_at)
+        ? kg(Number(latest.weight_kg)) + " kg · " + stamp(latest.occurred_at)
         : null,
     );
     if (
@@ -134,7 +131,7 @@ function compare(cmd: Command, base: Snapshot, stamp: (at: string) => string) {
   } else {
     const d = cmd.data;
     row("Sexo", sexName(d.sex), a ? sexName(a.sex) : null);
-    row("Nascimento", date(d.born_on), a ? date(a.born_on) : null);
+    row("Nascimento e idade", birthText(d), a ? birthText(a) : null);
     if ("tag" in d) {
       const used =
         d.tag &&

@@ -1,11 +1,20 @@
 import { useState, type FormEvent } from "react";
-import { FileText, History, MoveRight, Tag, Archive } from "lucide-react";
-import { Weighing, Cattle } from "@/components/FarmIcons";
+import { MoveRight, Archive } from "lucide-react";
+import { movementTab, sections } from "./profileSections";
 import type { Payload } from "@/data/local/vault";
 import { canStore, type Snapshot, type Scope } from "@/domain/field";
 import { canWrite, target } from "@/sync/field";
 import { lotLabels, movementClock, newestWeights } from "./fieldFormat";
-import { type Animal, recordOf, date, sexName, day } from "./herd";
+import {
+  ageReference,
+  ageText,
+  birthText,
+  type Animal,
+  recordOf,
+  date,
+  sexName,
+  day,
+} from "./herd";
 import type { Save } from "./AnimalForm";
 import { AnimalPerformance } from "./AnimalPerformance";
 import { AnimalIdentities } from "./AnimalIdentities";
@@ -18,14 +27,6 @@ import {
 } from "./profileData";
 import "./profile.css";
 
-const sections = [
-  ["Visão geral", Cattle],
-  ["Dados cadastrais", FileText],
-  ["Identificações", Tag],
-  ["Pesagens", Weighing],
-  ["Movimentações", MoveRight],
-  ["Histórico", History],
-] as const;
 const denied = (
   <p className="notice">
     Esta informação exige permissão de leitura e uso offline.
@@ -95,10 +96,16 @@ export function AnimalProfile({
   const moveWhen = (at: string) => date(clock.day(at)) + " · " + clock.time(at);
   const history = page === 5 ? individualHistory(a.id, view, scope, data) : [];
   const canSee = canStore(scope, "identifications");
-  const age =
-    a.months === null
-      ? "Não informada"
-      : a.months + (a.months === 1 ? " mês" : " meses");
+  const birthRows = [
+    [
+      "Nascimento",
+      a.date_precision === "approximate" ? "Desconhecido" : birthText(a),
+    ],
+    ["Idade atual", a.months === null ? "Não informada" : ageText(a)],
+    ...(a.date_precision === "approximate"
+      ? [["Idade aproximada na referência", ageReference(a)]]
+      : []),
+  ];
   function submit(callback: (data: FormData) => void) {
     return (e: FormEvent<HTMLFormElement>) => {
       e.preventDefault();
@@ -176,8 +183,7 @@ export function AnimalProfile({
                   ? lot(a.lot?.id ?? null)
                   : "Sem acesso",
               ],
-              ["Nascimento", date(a.born_on)],
-              ["Idade", age],
+              ...birthRows,
               ["Entrada", date(r?.entered_on)],
               ["Origem", r?.origin],
               ...(!active
@@ -262,14 +268,9 @@ export function AnimalProfile({
               ["Raça", r?.breed],
               ["Categoria", r?.category],
               ["Fase produtiva", r?.phase],
-              ["Nascimento", date(a.born_on)],
+              ...birthRows,
               ["Origem", r?.origin],
             ])}
-            {a.born_on && (
-              <small>
-                A ficha de origem não distingue nascimento exato de estimado.
-              </small>
-            )}
             <h3>Filiação registrada</h3>
             <div className="fields">
               {(["sire", "dam"] as const).map((k) => {
@@ -340,7 +341,7 @@ export function AnimalProfile({
               {active && canWrite(scope, "weights") && (
                 <form
                   key={weights.length}
-                  className="actions"
+                  className="actions profile-weighing"
                   onSubmit={submit((d) =>
                     save([
                       {
@@ -356,7 +357,7 @@ export function AnimalProfile({
                     <input name="kg" inputMode="decimal" required />
                   </label>
                   <button disabled={busy} className="primary">
-                    Registrar no aparelho
+                    {demo ? "Simular pesagem" : "Registrar no aparelho"}
                   </button>
                 </form>
               )}
@@ -371,7 +372,7 @@ export function AnimalProfile({
           ) : (
             denied
           ))}
-        {page === 4 &&
+        {page === movementTab &&
           (canStore(scope, "movements") && canStore(scope, "lots") ? (
             <>
               {active && canWrite(scope, "movements") && (

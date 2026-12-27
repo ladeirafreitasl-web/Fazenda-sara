@@ -8,6 +8,13 @@ const html = readFileSync(dir + "/previa/index.html", "utf8");
 assert.doesNotMatch(html, /fetch\(|indexedDB|serviceWorker|\/api\//);
 mkdirSync(dir + "/shots", { recursive: true });
 const browser = await chromium.launch({
+  env: {
+    ...process.env,
+    LANG: "pt_BR.UTF-8",
+    LANGUAGE: "pt_BR",
+    LC_ALL: "pt_BR.UTF-8",
+  },
+  args: ["--lang=pt-BR"],
   executablePath: process.env.CHROMIUM_BIN ?? "/usr/bin/chromium",
 });
 try {
@@ -167,7 +174,7 @@ try {
     const general = p.locator(".herd-directory");
     assert.equal(await general.locator("button.herd-row").count(), 6);
     const row = general.locator("button.herd-row").filter({ hasText: "D-104" });
-    await row.getByText("310,3 kg").waitFor();
+    await row.getByText("310,25 kg").waitFor();
     await row.getByText("Cedro").waitFor();
     await general.getByText("Sem peso").waitFor();
     await inspect("animais");
@@ -198,13 +205,28 @@ try {
     await inspect("cadastro-ficha", false);
     await ficha("Pesagens");
     await p.locator(".weight-trend").waitFor();
-    const chart = await p.locator(".weight-trend svg").boundingBox();
+    const chart = await p.locator(".weight-trend > svg").boundingBox();
     assert(
       chart && chart.width > 240 && chart.height > 60,
       "O gráfico precisa ocupar a largura da ficha",
     );
     await p.locator(".performance").getByText("0,400 kg/dia").waitFor();
+    await p
+      .locator(".performance")
+      .getByText("+10 kg", { exact: true })
+      .waitFor();
+    await tap("Pesagem anterior");
+    await p.locator(".trend-focus").getByText("477,5 kg").waitFor();
+    await tap("Próxima pesagem");
+    await p.locator(".trend-focus").getByText("487,5 kg").waitFor();
+    await p.setViewportSize({ width: 834, height: 1112 });
     await inspect("desempenho");
+    await p.setViewportSize({ width: 390, height: 844 });
+    await p.screenshot({
+      path: dir + "/shots/desempenho-celular-" + theme + ".png",
+      animations: "disabled",
+      fullPage: true,
+    });
     await ficha("Identificações");
     await p.getByText("Brinco ANT-101", { exact: true }).waitFor();
     await tap("Alterar Brinco D-101");
@@ -238,9 +260,82 @@ try {
       await p.getByRole("searchbox", { name: "Buscar animal" }).inputValue(),
       "D-101",
     );
+    await general.getByRole("searchbox").fill("");
+    await general.getByRole("button", { name: "Filtros" }).tap();
+    const birthFilter = general.getByLabel("Nascimento", { exact: true });
+    for (const [label, count] of [
+      ["Data exata", 1],
+      ["Data estimada", 2],
+      ["Desconhecido", 1],
+      ["Precisão não informada", 1],
+      ["Idade aproximada", 1],
+    ] as const) {
+      await birthFilter.selectOption({ label });
+      assert.equal(await general.locator("button.herd-row").count(), count);
+    }
+    await general
+      .getByLabel("Idade", { exact: true })
+      .selectOption({ label: "13 a 24 meses" });
+    await row.waitFor();
+    await inspect("filtros");
+    await row.tap();
+    await p
+      .locator(".profile .facts")
+      .getByText(/14 meses em/)
+      .waitFor();
+    await inspect("idade");
+    await p.setViewportSize({ width: 390, height: 844 });
+    await p.screenshot({
+      path: dir + "/shots/idade-celular-" + theme + ".png",
+      animations: "disabled",
+      fullPage: true,
+    });
+    await p.setViewportSize({ width: 834, height: 1112 });
+    await tap("Editar ficha");
+    await p.locator('[name="approx_age_months"]').fill("15");
+    await p.locator(".birth-fields legend").tap();
+    await inspect("edicao");
+    await tap("Simular alterações");
+    await p
+      .locator(".profile .facts")
+      .getByText(/15 meses em/)
+      .waitFor();
+    await ficha("Histórico");
+    await p
+      .locator(".timeline")
+      .getByText(/14 meses em .* → .*15 meses em/)
+      .waitFor();
+    await ficha("Pesagens");
+    await p.locator(".profile-weighing input").fill("321,123");
+    await tap("Simular pesagem");
+    await p.locator(".profile-log").getByText("321,123 kg").waitFor();
+    await p.locator(".performance .facts").getByText("310,25 kg").waitFor();
+    assert.equal(await p.locator(".weight-trend").count(), 0);
+    await p.locator(".field-hero button").first().tap();
+    await tap("Limpar busca e filtros");
+    for (const [label, area, description] of [
+      ["D-102", "legado", /precisão não informada/],
+      ["D-103", "estimada", /data estimada/],
+      ["D-105", "desconhecido", /Desconhecido/],
+    ] as const) {
+      await general.locator("button.herd-row").filter({ hasText: label }).tap();
+      await p.locator(".profile .facts").getByText(description).waitFor();
+      await inspect(area);
+      await p.locator(".field-hero button").first().tap();
+    }
     await tap("Novo animal");
     await tap("Coletivo");
-    await p.locator("textarea:visible").waitFor();
+    await p.locator("textarea:visible").fill("NOVO-1, NOVO-2");
+    await p.selectOption("select[name=sex]", "M");
+    await p.selectOption("select[name=date_precision]", "estimated");
+    await p.fill("input[name=born]", "2025-01-10");
+    await tap("Simular cadastro coletivo");
+    await general.getByText("NOVO-1").waitFor();
+    assert.equal(await general.locator("button.herd-row").count(), 8);
+    await p.getByRole("button", { name: /Central de sincronização/ }).tap();
+    await tap("Restaurar cenários");
+    await tap("Fechar central");
+    assert.equal(await general.locator("button.herd-row").count(), 6);
     await tap("Lotes");
     await p
       .locator("button.lot-row:visible")
@@ -249,6 +344,13 @@ try {
     await p.locator(".lot-tabs button").filter({ hasText: "Animais" }).tap();
     await p.setViewportSize({ width: 390, height: 844 });
     await inspect("integrantes");
+    const lotList = p.locator(".lot-members:visible");
+    await lotList.getByRole("button", { name: "Filtros" }).tap();
+    await lotList
+      .getByLabel("Nascimento", { exact: true })
+      .selectOption({ label: "Idade aproximada" });
+    assert.equal(await lotList.locator("button.herd-row").count(), 1);
+    await lotList.getByText("D-104", { exact: true }).waitFor();
     await tap("Pesagens");
     await p.getByRole("heading", { name: "Histórico de pesagens" }).waitFor();
     const stamps = await p
@@ -268,15 +370,11 @@ try {
     await inspect("pesagens");
     await picker.fill("D-102");
     assert(
-      await p
-        .getByRole("button", { name: "Registrar no aparelho" })
-        .isDisabled(),
+      await p.getByRole("button", { name: "Simular pesagem" }).isDisabled(),
     );
     await picker.press("Enter");
     assert(
-      await p
-        .getByRole("button", { name: "Registrar no aparelho" })
-        .isEnabled(),
+      await p.getByRole("button", { name: "Simular pesagem" }).isEnabled(),
     );
     await p
       .locator(".field-nav button")
@@ -287,6 +385,13 @@ try {
       name: "Buscar animal nas movimentações",
     });
     await moveFilter.fill("D-106");
+    await p.locator(".lot-move:visible").first().tap();
+    await p
+      .locator('.sections button[aria-pressed="true"]')
+      .filter({ hasText: "Movimentações" })
+      .waitFor();
+    await p.locator(".field-hero button").first().tap();
+    assert.equal(await moveFilter.inputValue(), "D-106");
     await tap("Nova movimentação");
     await p.getByRole("combobox", { name: /Selecione o animal/ }).fill("D-101");
     await p.getByRole("option", { name: /D-101/ }).tap();

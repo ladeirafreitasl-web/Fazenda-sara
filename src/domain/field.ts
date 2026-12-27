@@ -1,3 +1,4 @@
+import { birthSchema, validBirth, validRecordBirth } from "./birth";
 import { z } from "zod";
 
 const id = z.uuidv4();
@@ -26,8 +27,8 @@ export type Scope = z.infer<typeof scopeSchema>;
 export const phases = ["Cria", "Recria", "Engorda"] as const;
 const nullableText = z.string().min(1).max(80).nullable();
 const profile = {
+  ...birthSchema.shape,
   sex,
-  born_on: z.iso.date().nullable(),
   entered_on: z.iso.date(),
   exit_on: z.iso.date().nullable(),
   reason: z.string().min(1).max(120).nullable(),
@@ -38,13 +39,15 @@ const profile = {
   sire: id.nullable(),
   dam: id.nullable(),
 };
-export const recordInput = z.strictObject({
-  ...profile,
-  tag: z
-    .string()
-    .regex(/^[A-Z0-9_-]{1,48}$/)
-    .nullable(),
-});
+export const recordInput = z
+  .strictObject({
+    ...profile,
+    tag: z
+      .string()
+      .regex(/^[A-Z0-9_-]{1,48}$/)
+      .nullable(),
+  })
+  .refine(validRecordBirth);
 export type RecordInput = z.infer<typeof recordInput>;
 const action = z.enum(["register", "edit", "exit"]);
 const instant = z.iso.datetime({ offset: true });
@@ -64,15 +67,17 @@ const identityChange = z.strictObject({
   value: recordInput.shape.tag,
 });
 export type IdentityChange = z.infer<typeof identityChange>;
-const record = z.strictObject({
-  ...author,
-  ...profile,
-  animal_id: id,
-  op_id: id,
-  action,
-  at: instant,
-  version: seq,
-});
+const record = z
+  .strictObject({
+    ...author,
+    ...profile,
+    animal_id: id,
+    op_id: id,
+    action,
+    at: instant,
+    version: seq,
+  })
+  .refine(validBirth);
 const move = {
   id,
   animal_id: id,
@@ -130,11 +135,15 @@ export const snapshotSchema = z.strictObject({
   ...extras,
   animals: z
     .array(
-      z.strictObject({
-        ...animal,
-        version: seq,
-        status: z.enum(["active", "closed"]).default("active"),
-      }),
+      z
+        .strictObject({
+          id,
+          sex,
+          ...birthSchema.shape,
+          version: seq,
+          status: z.enum(["active", "closed"]).default("active"),
+        })
+        .refine(validBirth),
     )
     .max(2000),
   weights: z
@@ -171,7 +180,7 @@ export const commandSchema = z.discriminatedUnion("kind", [
   z.strictObject({
     ...envelope,
     kind: action,
-    data: recordInput.extend({ id, base_version: seq.nullable() }),
+    data: recordInput.safeExtend({ id, base_version: seq.nullable() }),
   }),
   z.strictObject({
     ...envelope,

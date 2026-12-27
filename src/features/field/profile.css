@@ -104,13 +104,13 @@
   border-block: var(--rule);
   font-weight: 600;
 }
-.field-ui .weight-trend svg {
+.field-ui .weight-trend > svg {
   display: block;
   width: 100%;
   height: auto;
   max-height: 200px;
   color: var(--color-primary);
-  margin: 12px 0;
+  margin: 12px 0 0;
 }
 .weight-trend div span:last-child {
   text-align: right;
@@ -169,9 +169,6 @@
   .field-ui .profile .facts {
     gap: 10px;
   }
-  .field-ui .profile .performance .facts > div:first-child {
-    grid-column: auto;
-  }
   .field-ui .profile .profile-summary {
     padding: 11px;
     gap: 8px;
@@ -194,4 +191,66 @@
   .field-ui .profile-summary {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
   }
+}
+
+.field-ui .profile .performance .facts {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  padding: 16px;
+  border-radius: var(--radius-control);
+  background: var(--mist);
+  align-items: stretch;
+}
+.field-ui .profile .performance .facts > div {
+  grid-column: auto;
+  border: 0;
+  padding: 0;
+}
+.field-ui .profile .performance .facts > div:nth-child(n + 3) {
+  padding-top: 10px;
+  border-top: var(--rule);
+}
+.field-ui .performance .facts dd:first-of-type {
+  color: var(--color-primary);
+  font: 600 clamp(18px, 3.6cqi, 26px)/1.25 var(--font-serif);
+}
+.field-ui .weight-trend .trend-focus {
+  background: var(--mist);
+  padding: 8px;
+  border-radius: var(--radius-control);
+  margin-block: 12px;
+  text-align: center;
+  gap: 4px;
+}
+.field-ui .weight-trend .trend-focus button {
+  width: 44px;
+  padding: 0;
+}
+.field-ui .weight-trend .trend-focus button svg {
+  margin: 0;
+  width: 20px;
+  height: 20px;
+}
+.field-ui .trend-focus b {
+  font-size: 18px;
+  color: var(--color-primary);
+}
+@container profile (max-width: 350px) {
+  .field-ui .profile .performance .facts {
+    padding: 10px;
+  }
+  .field-ui .weight-trend .trend-focus span {
+    flex: 1;
+    min-width: 100px;
+  }
+}
+
+.field-ui .profile .performance .facts > div {
+  display: flex;
+  flex-direction: column;
+}
+.field-ui .profile .performance .facts dt {
+  flex: 1;
+}
+.field-ui .profile .performance .facts dd:first-of-type {
+  margin-top: 6px;
 }

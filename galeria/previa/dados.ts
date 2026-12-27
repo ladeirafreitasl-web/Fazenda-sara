@@ -14,6 +14,24 @@ const data = (dias: number) =>
   new Date(Date.now() - dias * 86400000).toISOString();
 const base = snapshotSchema.parse(demoBase);
 if (import.meta.env.VITE_PREVIA_INTEGRADA) {
+  // Uma ficha por situação, incluindo a data legada sem precisão de D-102.
+  const births = [
+    { date_precision: "exact" },
+    {},
+    { date_precision: "estimated" },
+    {
+      date_precision: "approximate",
+      born_on: null,
+      approx_age_months: 14,
+      age_reference_on: data(65).slice(0, 10),
+    },
+    { date_precision: "unknown", born_on: null },
+    { date_precision: "estimated" },
+  ];
+  births.forEach((birth, i) => {
+    Object.assign(base.animals[i], birth);
+    Object.assign(base.records[i], birth);
+  });
   // Cenários de identificação exclusivos do HTML autocontido.
   const since = data(52);
   base.tags[0].since = since;

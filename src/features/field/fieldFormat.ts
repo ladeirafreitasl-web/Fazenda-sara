@@ -3,8 +3,16 @@ import type { Snapshot } from "../../domain/field";
 export const integer = new Intl.NumberFormat("pt-BR", {
   maximumFractionDigits: 0,
 }).format;
-const weight = new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 1 });
+const weight = new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 3 });
 export const kg = (n: number | null) => (n === null ? "—" : weight.format(n));
+const dailyGain = new Intl.NumberFormat("pt-BR", {
+  minimumFractionDigits: 3,
+  maximumFractionDigits: 3,
+});
+export function gainText(n: number) {
+  if (n !== 0 && Math.abs(n) < 0.0005) return n > 0 ? "< 0,001" : "> −0,001";
+  return dailyGain.format(n);
+}
 export const heads = (n: number) =>
   n === 1 ? "1 animal" : integer(n) + " animais";
 

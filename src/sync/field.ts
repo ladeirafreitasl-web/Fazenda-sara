@@ -1,3 +1,4 @@
+import { birthFields, sameBirth } from "../domain/birth";
 import {
   canStore,
   commandSchema,
@@ -125,13 +126,23 @@ export function projection({ base, outbox }: Payload) {
     } else {
       const { id, tag, base_version, ...info } = op.data;
       const animal = animals.get(id)!;
+      // Uma edição legada sem mudança de data não apaga a precisão conhecida.
+      const metadata =
+        !info.date_precision && animal.born_on === info.born_on
+          ? birthFields(animal)
+          : birthFields(info);
       Object.assign(animal, {
+        date_precision: null,
+        approx_age_months: null,
+        age_reference_on: null,
+        ...metadata,
         sex: info.sex,
         born_on: info.born_on,
         status: op.kind === "exit" ? "closed" : "active",
       });
       view.records.push({
         ...info,
+        ...metadata,
         version: String(BigInt(base_version ?? 0) + 1n),
         animal_id: id,
         op_id: op.op_id,
@@ -173,7 +184,12 @@ export type Entry =
   | { kind: "register"; detail: RecordInput }
   | { kind: "edit" | "exit"; animal_id: string; detail: RecordInput };
 
-function buildCommand(entry: Entry, state: Payload, scope: Scope) {
+function buildCommand(
+  entry: Entry,
+  state: Payload,
+  scope: Scope,
+  nextId: () => string,
+) {
   if (!canWrite(scope, entry.kind)) throw new AccessDenied();
   const view = projection(state);
   const animalId = "animal_id" in entry ? entry.animal_id : null;
@@ -193,7 +209,7 @@ function buildCommand(entry: Entry, state: Payload, scope: Scope) {
   const cmd = {
     schema_version: 1,
     kind: entry.kind,
-    op_id: crypto.randomUUID(),
+    op_id: nextId(),
     actor_id: scope.actor_id,
     property_id: scope.property_id,
     device_id: scope.device_id,
@@ -201,7 +217,7 @@ function buildCommand(entry: Entry, state: Payload, scope: Scope) {
     occurred_at: stamp,
     depends_on: preceding?.op_id ?? null,
   };
-  const id = crypto.randomUUID();
+  const id = nextId();
   const currentLot =
     view.moves.filter((m) => m.animal_id === animalId).at(-1)?.to_lot_id ??
     null;
@@ -294,11 +310,21 @@ function buildCommand(entry: Entry, state: Payload, scope: Scope) {
         );
       if (
         d.entered_on > today ||
+        (d.age_reference_on && d.age_reference_on > today) ||
         (d.born_on && d.born_on > d.entered_on) ||
         (d.exit_on && (d.exit_on < d.entered_on || d.exit_on > today))
       )
         throw new InvalidEntry(
           "Confira as datas de nascimento, entrada e saída.",
+        );
+      if (
+        entry.kind === "exit" &&
+        animal &&
+        d.date_precision &&
+        !sameBirth(d, animal)
+      )
+        throw new InvalidEntry(
+          "A saída não pode alterar a idade ou o nascimento.",
         );
       if (entry.kind === "exit" && currentLot)
         throw new InvalidEntry("Retire o animal do lote antes da baixa.");
@@ -335,17 +361,27 @@ function buildCommand(entry: Entry, state: Payload, scope: Scope) {
   return commandSchema.parse({ ...cmd, data });
 }
 
-// Uma única transação local para o formulário coletivo. Cada animal recebe um recibo independente.
-export async function enqueueMany(vault: Vault, entries: Entry[]) {
+// Recebe uma cópia isolada do cofre ou os dados sintéticos da prévia.
+export function prepareBatch(
+  state: Payload,
+  scope: Scope,
+  entries: Entry[],
+  nextId: () => string = () => crypto.randomUUID(),
+) {
   if (!entries.length || entries.length > 100)
     throw new InvalidEntry("Informe de 1 a 100 animais por vez.");
-  const state = vault.read();
   const created = entries.map((entry) => {
-    const command = buildCommand(entry, state, vault.scope);
+    const command = buildCommand(entry, state, scope, nextId);
     state.outbox.push(command);
     return command;
   });
   snapshotSchema.parse(projection(state));
+  return created;
+}
+// Uma transação local para o grupo. Cada animal recebe um recibo independente.
+export async function enqueueMany(vault: Vault, entries: Entry[]) {
+  const state = vault.read();
+  const created = prepareBatch(state, vault.scope, entries);
   await vault.commit(state);
   return created;
 }
@@ -419,7 +455,10 @@ function validatePull(snapshot: Snapshot, applied: Command[], minimum: bigint) {
       !animals.has(op.data.id) ||
       (op.kind !== "animals" &&
         !snapshot.records.some(
-          (r) => r.animal_id === op.data.id && r.op_id === op.op_id,
+          (r) =>
+            r.animal_id === op.data.id &&
+            r.op_id === op.op_id &&
+            (!op.data.date_precision || sameBirth(r, op.data)),
         ))
     ) {
       throw Error("Animal sem confirmação");

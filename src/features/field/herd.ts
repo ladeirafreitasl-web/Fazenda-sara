@@ -1,17 +1,47 @@
+import { birthFields, currentMonths, type Birth } from "@/domain/birth";
 import { principalTags } from "../../domain/identification";
 import { phases, type Snapshot, type RecordInput } from "../../domain/field";
 
+export { ageMonths } from "@/domain/birth";
 export const day = () => new Date().toISOString().slice(0, 10);
 export const date = (value?: string | null) =>
   value ? value.slice(0, 10).split("-").reverse().join("/") : "Não informado";
 export const sexName = (s: string) => (s === "F" ? "Fêmea" : "Macho");
-export function ageMonths(birth: string | null, today = day()) {
-  if (!birth) return null;
-  const [y, m, d] = birth.split("-").map(Number);
-  const [y2, m2, d2] = today.split("-").map(Number);
-  return Math.max(0, (y2 - y) * 12 + m2 - m - (d2 < d ? 1 : 0));
+export const birthLabels = {
+  exact: "Data exata",
+  estimated: "Data estimada",
+  approximate: "Idade aproximada",
+  unknown: "Desconhecido",
+  legacy: "Precisão não informada",
+};
+export function birthMode(b: Birth) {
+  return b.date_precision ?? (b.born_on ? "legacy" : "unknown");
 }
-export function herd(snapshot: Snapshot) {
+export function monthText(n: number) {
+  return n + (n === 1 ? " mês" : " meses");
+}
+export function ageReference(b: Birth) {
+  return b.approx_age_months != null && b.age_reference_on
+    ? monthText(b.approx_age_months) + " em " + date(b.age_reference_on)
+    : null;
+}
+export function birthText(b: Birth) {
+  if (b.date_precision === "approximate")
+    return "Idade aproximada · " + ageReference(b);
+  return b.born_on
+    ? date(b.born_on) +
+        " · " +
+        birthLabels[birthMode(b)].toLocaleLowerCase("pt-BR")
+    : "Desconhecido";
+}
+export function ageText(a: Animal) {
+  if (a.months === null) return "Idade desconhecida";
+  const text = monthText(a.months);
+  return a.date_precision === "estimated" || a.date_precision === "approximate"
+    ? "≈ " + text
+    : text;
+}
+export function herd(snapshot: Snapshot, today = day()) {
   const current = new Map(snapshot.records.map((r) => [r.animal_id, r]));
   const primary = principalTags(snapshot);
   const tags = new Map(
@@ -38,7 +68,7 @@ export function herd(snapshot: Snapshot) {
       principal,
       label: principal?.value ?? a.id.slice(0, 8).toUpperCase(),
       lot: lots.get(moves.get(a.id) ?? ""),
-      months: ageMonths(a.born_on),
+      months: currentMonths(a, today),
       search: [a.id, ...(identifiers.get(a.id) ?? [])].join(" ").toLowerCase(),
     };
   });
@@ -49,6 +79,7 @@ export function recordOf(a?: Animal): RecordInput {
   return {
     sex: a?.sex ?? "F",
     born_on: a?.born_on ?? null,
+    ...(a ? birthFields(a) : {}),
     entered_on: r?.entered_on ?? (a ? "" : day()),
     sire: r?.sire ?? null,
     dam: r?.dam ?? null,

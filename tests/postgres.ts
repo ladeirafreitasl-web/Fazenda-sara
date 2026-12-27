@@ -47,11 +47,18 @@ try {
   started = true;
   await sql.unsafe(authFixture);
   const path = "supabase/migrations";
-  for (const name of readdirSync(path)
+  const migrations = readdirSync(path)
     .filter((f) => f.endsWith(".sql"))
-    .sort()) {
-    await sql.begin((tx) => tx.unsafe(readFileSync(join(path, name), "utf8")));
+    .sort();
+  const cutoff = migrations.indexOf("20261229000100_precisao_nascimento.sql");
+  assert(cutoff > 0);
+  async function migrate(files: string[]) {
+    for (const name of files)
+      await sql.begin((tx) =>
+        tx.unsafe(readFileSync(join(path, name), "utf8")),
+      );
   }
+  await migrate(migrations.slice(0, cutoff));
   const { user, member, device, session: sid } = person();
   const id = () => crypto.randomUUID();
   const p = id();
@@ -160,6 +167,62 @@ try {
   assert.deepEqual(one, two);
   const [row] = await sql`select count(*)::int as n from core.animals`;
   assert.equal(row.n, 1);
+  // A ficha e o recibo existem ANTES da atualização. A fila antiga reenvia o
+  // mesmo JSON depois dela. Nenhum dado de teste sai do cluster temporário.
+  const legacy = {
+    ...command,
+    kind: "register",
+    op_id: id(),
+    data: {
+      id: id(),
+      base_version: null,
+      sex: "F",
+      born_on: "2024-02-29",
+      entered_on: "2024-03-10",
+      exit_on: null,
+      reason: null,
+      breed: null,
+      category: null,
+      phase: null,
+      origin: null,
+      sire: null,
+      dam: null,
+      tag: null,
+    },
+  };
+  const register = () =>
+    sql.begin(async (tx) => {
+      await tx`set local role authenticated`;
+      await tx`select set_config('request.jwt.claims',${claims},true)`;
+      const [reply] =
+        await tx`select api.push_field(${tx.json(legacy)}::jsonb) as receipt`;
+      return reply.receipt;
+    });
+  const original = await register();
+  assert.equal(original.status, "applied");
+  await migrate(migrations.slice(cutoff));
+  assert.deepEqual(await register(), original);
+  const history =
+    await sql`select a.born_on::text as birth,r.born_on::text as recorded,
+     a.date_precision,r.date_precision as recorded_precision,r.approx_age_months,r.age_reference_on
+     from core.animals a join core.animal_records r on a.property_id=r.property_id and a.id=r.animal_id
+     where a.id=${legacy.data.id}`;
+  assert.deepEqual(
+    history.map((item) => ({ ...item })),
+    [
+      {
+        birth: "2024-02-29",
+        recorded: "2024-02-29",
+        date_precision: null,
+        recorded_precision: null,
+        approx_age_months: null,
+        age_reference_on: null,
+      },
+    ],
+  );
+  console.log(
+    "Atualização de ficha pré-existente · data e recibo preservados sem precisão inferida.",
+  );
   // Dois vínculos e aparelhos distintos no mesmo rebanho. A sessão da equipe
   // usa o contrato local de Auth, com as permissões efetivas do PostgreSQL.
   const staff = person();
