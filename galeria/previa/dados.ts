@@ -13,6 +13,67 @@ const uid = (n: number) =>
 const data = (dias: number) =>
   new Date(Date.now() - dias * 86400000).toISOString();
 const base = snapshotSchema.parse(demoBase);
+if (import.meta.env.VITE_PREVIA_INTEGRADA) {
+  // Cenários de identificação exclusivos do HTML autocontido.
+  const since = data(52);
+  base.tags[0].since = since;
+  base.tags[0].op_id = uid(810);
+  base.tags.push(
+    {
+      animal_id: uid(1),
+      kind: "ear_tag",
+      value: "ANT-101",
+      since: data(95),
+      until: since,
+      op_id: uid(30),
+    },
+    {
+      animal_id: uid(1),
+      kind: "chip",
+      value: "000101",
+      since: data(42),
+      until: null,
+      op_id: uid(811),
+    },
+  );
+  base.identity_events = [
+    {
+      animal_id: uid(1),
+      type: "ear_tag",
+      action: "replace",
+      previous: "ANT-101",
+      value: "D-101",
+      version: "3",
+      at: since,
+      actor_id: uid(71),
+      op_id: uid(810),
+    },
+    {
+      animal_id: uid(1),
+      type: "chip",
+      action: "assign",
+      previous: null,
+      value: "000101",
+      version: "4",
+      at: base.tags.at(-1)!.since,
+      actor_id: uid(71),
+      op_id: uid(811),
+    },
+  ];
+  base.weights.push(
+    ...[
+      ["80", "455.25"],
+      ["65", "468"],
+      ["45", "464.75"],
+    ].map(([days, weight_kg], i) => ({
+      id: uid(820 + i),
+      animal_id: uid(1),
+      weight_kg,
+      occurred_at: data(Number(days)),
+    })),
+  );
+  base.animals[0].version = "9";
+}
 export const dados: Payload = {
   base,
   outbox: [],

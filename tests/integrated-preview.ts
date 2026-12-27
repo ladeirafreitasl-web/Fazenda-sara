@@ -3,7 +3,7 @@ import { readFileSync, mkdirSync } from "node:fs";
 import assert from "node:assert/strict";
 import { chooseTheme, checkTheme, checkScreen } from "./appearance";
 
-const dir = ".npm-cache/b091";
+const dir = ".npm-cache/c091";
 const html = readFileSync(dir + "/previa/index.html", "utf8");
 assert.doesNotMatch(html, /fetch\(|indexedDB|serviceWorker|\/api\//);
 mkdirSync(dir + "/shots", { recursive: true });
@@ -73,7 +73,7 @@ try {
         const over = await p.evaluate(() =>
           [
             ...document.querySelectorAll<HTMLElement>(
-              ".weighing-log,.weighing-form,.animal-picker,.header-inner,.field-ui,.quick-field,.field-nav,.lot-board,.lot-board *, .field-hero,.ledger,.ledger button,.sync-center,.sync-center section",
+              ".weighing-log,.weighing-form,.animal-picker,.header-inner,.field-ui,.quick-field,.field-nav,.lot-board,.lot-board *, .profile,.profile *:not(svg *):not(select), .field-hero,.ledger,.ledger button,.sync-center,.sync-center section",
             ),
           ]
             .filter(
@@ -182,6 +182,54 @@ try {
 
     await p.locator("button.herd-row:visible").first().tap();
     await p.getByRole("heading", { name: "Brinco D-101" }).waitFor();
+    await inspect("ficha");
+    await p.setViewportSize({ width: 390, height: 844 });
+    await p.screenshot({
+      path: dir + "/shots/ficha-celular-" + theme + ".png",
+      fullPage: true,
+      animations: "disabled",
+    });
+    const ficha = async (name: string) =>
+      p
+        .locator(".profile .sections")
+        .getByRole("button", { name, exact: true })
+        .tap();
+    await ficha("Dados cadastrais");
+    await inspect("cadastro-ficha", false);
+    await ficha("Pesagens");
+    await p.locator(".weight-trend").waitFor();
+    const chart = await p.locator(".weight-trend svg").boundingBox();
+    assert(
+      chart && chart.width > 240 && chart.height > 60,
+      "O gráfico precisa ocupar a largura da ficha",
+    );
+    await p.locator(".performance").getByText("0,400 kg/dia").waitFor();
+    await inspect("desempenho");
+    await ficha("Identificações");
+    await p.getByText("Brinco ANT-101", { exact: true }).waitFor();
+    await tap("Alterar Brinco D-101");
+    await p.locator(".id-edit input").fill("ANT-101");
+    await tap("Simular substituição");
+    await p.getByText(/Este código já consta/).waitFor();
+    await p.locator(".id-edit input").fill("D-NEW");
+    await inspect("identificacoes");
+    await tap("Simular substituição");
+    await p.getByRole("heading", { name: "Brinco D-NEW" }).waitFor();
+    await tap("Alterar Chip RFID 000101");
+    await p.locator(".id-edit select").selectOption("primary");
+    await tap("Simular definição de principal");
+    await p.getByRole("heading", { name: "Chip RFID 000101" }).waitFor();
+    await tap("Alterar Chip RFID 000101");
+    await p.locator(".id-edit select").selectOption("lost");
+    await tap("Simular perda");
+    await p.getByRole("heading", { name: "Brinco D-NEW" }).waitFor();
+    await ficha("Histórico");
+    await p.locator(".timeline").getByText("Perda", { exact: true }).waitFor();
+    await inspect("historico");
+    await p.setViewportSize({ width: 834, height: 1112 });
+    await p.getByRole("button", { name: /Central de sincronização/ }).tap();
+    await tap("Restaurar cenários");
+    await tap("Fechar central");
     await visit("Visão geral");
     await visit("Rebanho");
     await p.getByRole("heading", { name: "Brinco D-101" }).waitFor();

@@ -2,6 +2,12 @@
 
 Gestão de pecuária de corte em ciclo completo. Antes do desbloqueio, o painel da Agropecuária Vale das Araras apresenta exemplos sintéticos. O HTML de avaliação usa a mesma amostra no dashboard e no Rebanho. Na aplicação, ao desbloquear o cofre autorizado, o painel passa a exibir apenas indicadores da base confirmada. O simulador e as tarefas de demonstração ficam indisponíveis. Na demonstração, a lista de atividades recentes mostra as tarefas concluídas na sessão, da mais recente à mais antiga. Desmarcar uma tarefa também a remove dessa lista. As alterações ficam em memória. Atualizar a página reinicia a demonstração. Os menus Rebanho, Manejo e Administração oferecem acesso à área operacional. Os demais descrevem recursos planejados.
 
+## Etapa 09.1-C · Identificações e ficha individual
+
+Abra **Rebanho → Animais** para consultar a ficha. A nova aba **Identificações** registra brinco visual, eletrônico, chip RFID e identificação alternativa. A pesquisa inclui valores anteriores. O código permanente é independente das trocas. A ficha separa o desempenho confirmado das operações pendentes e dos conflitos.
+
+[Relatório e metodologia](docs/etapa-09.1-c.md) · [Prévia para tablet em ZIP](galeria/fichas/Vale-das-Araras-09.1-C.zip) · [Capturas](galeria/fichas)
+
 ## Etapa 09.1-B · Rebanho e sincronização
 
 O menu **Rebanho** abre o módulo operacional na aplicação principal. O **Caderno de campo** reúne atalhos. Com a cópia desbloqueada, o botão de nuvem abre a central de sincronização. A conferência de conflitos exige o backend local com a migração aditiva de revisão. O módulo mantém a separação entre o painel demonstrativo e a base autorizada da propriedade.
@@ -10,7 +16,7 @@ O menu **Rebanho** abre o módulo operacional na aplicação principal. O **Cade
 
 ## Etapa 08.5 · Iconografia consolidada
 
-A opção C, **Fertilidade e fecundação**, é o ícone de Reprodução no menu, no módulo e na ficha individual. Consulte a [prévia interativa para tablet e as validações](galeria/final/README.md).
+A opção C, **Fertilidade e fecundação**, é o ícone de Reprodução na navegação institucional. Consulte a [prévia interativa para tablet e as validações](galeria/final/README.md).
 
 O [encerramento técnico da Etapa 08.5](docs/etapa-08.5-encerramento.md) detalha a hachura de **Sem informação**, os testes offline com API simulada e serviços locais reais, as limitações do piloto e a proposta para a próxima etapa.
 
