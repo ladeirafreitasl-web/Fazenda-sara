@@ -1,3 +1,4 @@
+import { typeNames } from "@/domain/identification";
 import { WeightLog } from "./WeightLog";
 import { AnimalPicker } from "./AnimalPicker";
 import { createPortal } from "react-dom";
@@ -69,6 +70,7 @@ type Page =
 interface Props extends FieldProps {
   simulation?: {
     online: boolean;
+    identify?: Save;
     toggle: () => void;
     reset: () => void;
     decide: (item: Review, note: string) => void;
@@ -245,7 +247,7 @@ export function Workspace({
       const kind = entries[0].kind;
       if (kind === "register") go("Rebanho");
       if (kind === "edit" || kind === "exit") select(selected);
-      if (page === "Ficha" && kind === "movements") setTab(7);
+      if (page === "Ficha" && kind === "movements") setTab(4);
       notify(
         kind === "register"
           ? result.length === 1
@@ -537,8 +539,8 @@ export function Workspace({
                   {lot.name}
                 </>
               ) : page === "Ficha" && animal ? (
-                animal.tag ? (
-                  "Brinco " + animal.tag
+                animal.principal ? (
+                  typeNames[animal.principal.kind] + " " + animal.label
                 ) : (
                   "Animal " + animal.label
                 )
@@ -624,7 +626,7 @@ export function Workspace({
               value=""
               label="Selecione o animal para registrar na ficha"
               onSelect={(id) => {
-                if (id) select(id, 7);
+                if (id) select(id, 4);
               }}
             />
           </section>
@@ -641,7 +643,10 @@ export function Workspace({
             />
           </div>
         )}
-        {(shell || page === "Rebanho") && (
+        {(shell ||
+          page === "Rebanho" ||
+          (memberPage && source === "Rebanho") ||
+          page === "Novo animal") && (
           <div className="lot-board" hidden={page !== "Rebanho"}>
             <HerdList
               weights={view.weights}
@@ -687,17 +692,24 @@ export function Workspace({
             save={save}
             busy={busy}
             tags={canIdentify(scope)}
+            reserved={
+              canIdentify(scope)
+                ? new Set(view.tags.map((t) => t.value))
+                : undefined
+            }
           />
         )}
         {page === "Ficha" && animal && (
           <AnimalProfile
+            data={data}
+            demo={!!simulation}
             timeZone={vault.timeZone}
             key={animal.id}
             animal={animal}
             animals={animals}
             view={view}
             scope={scope}
-            save={save}
+            save={simulation?.identify ?? save}
             busy={busy}
             select={select}
             initial={tab}

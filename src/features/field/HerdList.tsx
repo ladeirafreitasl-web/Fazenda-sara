@@ -59,7 +59,11 @@ export function HerdList({
   const [page, setPage] = useState(0);
   const [filter, setFilter] = useState(blank);
   const pending = new Set(data.outbox.map(target));
-  const conflicts = new Set(data.conflicts.map((c) => target(c.command)));
+  const conflicts = new Set(
+    [...data.conflicts, ...(data.reviews ?? []).filter((c) => !c.decision)].map(
+      (c) => target(c.command),
+    ),
+  );
   const lots = canStore(scope, "lots") && canStore(scope, "movements");
   const identifiers = canStore(scope, "identifications");
   const count = Object.values(filter).filter(Boolean).length;

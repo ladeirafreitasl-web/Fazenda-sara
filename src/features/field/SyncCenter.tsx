@@ -266,14 +266,13 @@ function ReviewPanel({
     !busy &&
     !data.outbox.length &&
     !failure;
+  const mainTags = principalTags(data.base);
   function item(issue: Issue) {
     const { command: c, reason, blocker } = issue;
     const active = expanded === c.op_id;
     const filed = "submitted" in issue;
     const facts = active ? compare(c, data.base, stamp) : null;
-    const summary = data.base.tags.find(
-      (t) => t.animal_id === target(c) && !t.until && t.kind === "ear_tag",
-    )?.value;
+    const summary = mainTags.get(target(c))?.value;
     return (
       <article key={c.op_id} className="sync-issue">
         <button

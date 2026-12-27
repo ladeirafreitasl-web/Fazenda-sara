@@ -188,6 +188,14 @@ export async function fieldBrowser(
     await fill("tag", "T-110");
     await click("Salvar alterações");
     await shown("Brinco T-110");
+    if (!upgrade) {
+      await click("Identificações");
+      await click("Nova identificação");
+      await select("type", "chip");
+      await fill("value", "00110-RFID");
+      await click("Confirmar inclusão");
+      await shown("00110-RFID");
+    }
     await click("Movimentações");
     await fill("reason", "Movimentação de teste");
     await click("Registrar movimentação");
@@ -221,7 +229,7 @@ export async function fieldBrowser(
         "Atualização 50da48b → versão atual na mesma origem · nova marca, cofre e 7 pendências verificados sem conexão.",
       );
     } else {
-      await shown("7 pendências");
+      await shown("8 pendências");
       await context.close();
       context = await launch();
       await context.setOffline(true);
@@ -229,8 +237,10 @@ export async function fieldBrowser(
       await page.goto("http://127.0.0.1:4396/campo");
       await fill("phrase", phrase);
       await click("Desbloquear cópia local");
-      await shown("7 pendências");
+      await shown("8 pendências");
+      await page.getByRole("searchbox").fill("00110-RFID");
       await shown("T-110");
+      assert.equal(await page.locator("button.herd-row:visible").count(), 1);
       await click("Pesagens");
       await page
         .getByText(/310,3 kg/)
@@ -244,9 +254,9 @@ export async function fieldBrowser(
       await click("Movimentações");
       await shown("Entrada · Pendente");
       await shown(/Fuso da propriedade · America\/Sao_Paulo/);
-      await shown("7 pendências");
+      await shown("8 pendências");
       console.log(
-        "Chromium encerrado e reaberto offline · 7 pendências, edição e peso preservados.",
+        "Chromium encerrado e reaberto offline · 8 pendências, edição, chip e peso preservados.",
       );
     }
     await context.setOffline(false);
@@ -300,9 +310,10 @@ export async function fieldBrowser(
     await page.getByText("T-110", { exact: true }).click();
     await capture("ficha-tablet", 960);
     await capture("ficha-celular", 360);
-    await click("Identificação");
+    await click("Identificações");
     await shown("Brinco T-101");
-    await click("Histórico de operações");
+    if (!upgrade) await shown("00110-RFID");
+    await click("Histórico");
     await capture("historico-celular", 390);
     await click("Indicadores");
     await shown("Engorda");
@@ -314,7 +325,10 @@ export async function fieldBrowser(
     await fill("reason", "Baixa de teste");
     await capture("confirmar-saida", 768);
     await click("Confirmar saída");
-    await shown("Encerrado");
+    await page
+      .locator(".field-hero:visible")
+      .getByText(/Encerrado/)
+      .waitFor();
     await click("Sincronizar");
     await shown("Sincronização confirmada.");
     assert.deepEqual(errors, []);

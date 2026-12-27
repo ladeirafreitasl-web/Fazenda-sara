@@ -124,6 +124,64 @@ export async function testPair(
     const after = await sync(b);
     assert.equal(await after.locator(".issue-toggle").count(), 0);
     await click(b, "Fechar central");
+    await click(a, "Fechar central");
+    for (const change of ["identificação", "cadastro"]) {
+      await Promise.all(
+        [a, b].map(async (p, i) => {
+          await p.context().setOffline(true);
+          await tab(p, "Animais");
+          await p.locator("button.herd-row:visible").first().click();
+          if (change === "identificação") {
+            await click(p, "Identificações");
+            await click(p, "Alterar Brinco T-101");
+            await fill(p, "value", i ? "T-102" : "T-103");
+            await click(p, "Confirmar substituição");
+            await p
+              .getByRole("heading", {
+                name: i ? "Brinco T-102" : "Brinco T-103",
+              })
+              .waitFor();
+          } else {
+            await click(p, "Editar ficha");
+            await fill(p, "breed", i ? "Angus" : "Cruzada");
+            await click(p, "Salvar alterações");
+            await p.getByRole("heading", { name: /Brinco T-10[23]/ }).waitFor();
+          }
+          await p.getByText(/Alterações pendentes neste aparelho/).waitFor();
+          await p.context().setOffline(false);
+        }),
+      );
+      const receipts = [a, b].map(
+        async (p) =>
+          (await (await p.waitForResponse("**/api/sync/push")).json()).status,
+      );
+      await Promise.all([sync(a), sync(b)]);
+      assert.deepEqual((await Promise.all(receipts)).sort(), [
+        "applied",
+        "conflict",
+      ]);
+      await click(a, "Fechar central");
+      const review = await sync(a);
+      await review.locator(".issue-toggle").first().click();
+      await fill(a, "note", "Conferência de " + change);
+      await click(a, "Manter versão do servidor");
+      await review.getByText(/Decisão registrada/).waitFor();
+      await click(a, "Fechar central");
+      await click(b, "Fechar central");
+      const refreshed = await sync(b);
+      assert.equal(await refreshed.locator(".issue-toggle").count(), 0);
+      await click(b, "Fechar central");
+      assert.equal(
+        await a.locator(".field-hero:visible").innerText(),
+        await b.locator(".field-hero:visible").innerText(),
+      );
+      console.log(
+        "Convergência após disputa de " +
+          change +
+          " · um aplicado, um conflito e uma decisão.",
+      );
+    }
+    await tab(b, "Pesagens");
     await b.context().setOffline(true);
     await choose(b);
     await fill(b, "kg", "321");

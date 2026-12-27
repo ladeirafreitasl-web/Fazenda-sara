@@ -1,3 +1,4 @@
+import { identifier } from "@/domain/identification";
 import { useState, type FormEvent } from "react";
 import { Check } from "lucide-react";
 import { Cattle, RanchGate } from "@/components/FarmIcons";
@@ -11,12 +12,14 @@ export function AnimalForm({
   animals,
   save,
   tags,
+  reserved,
   busy,
 }: {
   animal?: Animal;
   animals: Animal[];
   save: Save;
   tags: boolean;
+  reserved?: Set<string>;
   busy: boolean;
 }) {
   const [batch, setBatch] = useState(false);
@@ -26,12 +29,25 @@ export function AnimalForm({
   const codes = text
     .split(/[\s,;]+/)
     .filter(Boolean)
-    .map((s) => s.toUpperCase());
+    .map((s) => identifier(s));
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
     const field = (key: string) => String(form.get(key) ?? "").trim() || null;
-    const tag = field("tag")?.toUpperCase();
+    const entered = field("tag");
+    const tag = entered ? identifier(entered) : null;
+    if ((!batch && entered && !tag) || (batch && codes.includes(null)))
+      return setIssue(
+        "Use até 48 letras de A a Z, números, hífen ou sublinhado por identificação.",
+      );
+    if (tags && animal?.tag && !entered)
+      return setIssue(
+        "Para retirar um brinco, registre perda ou dano em Identificações.",
+      );
+    const birth = field("born"),
+      arrival = field("entered");
+    if (birth && arrival && birth > arrival)
+      return setIssue("O nascimento não pode ser posterior à entrada.");
     if (
       batch &&
       (!codes.length ||
@@ -41,6 +57,15 @@ export function AnimalForm({
       setIssue("Informe de 1 a 100 brincos diferentes.");
       return;
     }
+    const duplicate = (batch ? codes : [tag]).find(
+      (c) => c && c !== animal?.tag && reserved?.has(c),
+    );
+    if (duplicate)
+      return setIssue(
+        "O código " +
+          duplicate +
+          " já foi usado na propriedade. Confira as identificações anteriores.",
+      );
     const list = (
       batch ? codes : [tag === animal?.tag ? null : (tag ?? null)]
     ).map((v) =>
@@ -97,6 +122,11 @@ export function AnimalForm({
           </button>
         </div>
       )}
+      <small>
+        Sexo e entrada são obrigatórios. Os demais dados são opcionais.
+        {batch &&
+          " No cadastro coletivo, informe um brinco distinto por animal."}
+      </small>
       {batch && (
         <label>
           Brincos do grupo · {codes.length} animais
@@ -117,7 +147,7 @@ export function AnimalForm({
       <div className="fields">
         {!batch && tags && (
           <label>
-            Brinco
+            Brinco visual
             <input
               name="tag"
               defaultValue={animal?.tag}
@@ -125,6 +155,12 @@ export function AnimalForm({
               pattern="[a-zA-Z0-9_\-]+"
               placeholder={animal?.tag ? "Manter atual" : "Opcional"}
             />
+            {animal?.tag && (
+              <small>
+                Altere o código somente para substituir o brinco. Use
+                Identificações para perda, dano ou chip.
+              </small>
+            )}
           </label>
         )}
         <label>

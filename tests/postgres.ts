@@ -126,8 +126,26 @@ try {
       source_ref: null,
     },
   });
+  const assign = (animal_id: string, type: string) => ({
+    ...command,
+    kind: "identifications",
+    op_id: id(),
+    occurred_at: new Date().toISOString(),
+    data: {
+      animal_id,
+      id: id(),
+      type,
+      action: "assign",
+      previous: null,
+      value: "0009_RFID",
+      base_version: "1",
+    },
+  });
   const push = (
-    op: typeof command | ReturnType<typeof weight> = command,
+    op:
+      | typeof command
+      | ReturnType<typeof weight>
+      | ReturnType<typeof assign> = command,
     identity = claims,
   ) =>
     sql.begin(async (tx) => {
@@ -224,6 +242,36 @@ try {
   assert.equal(saved.audit, 1);
   console.log(
     "Duas decisões concorrentes · uma confirmação, uma revisão recusada e reenvio idempotente.",
+  );
+  const animals = [id(), id()];
+  for (const animal of animals)
+    assert.equal(
+      (
+        await push({
+          ...command,
+          op_id: id(),
+          data: { ...command.data, id: animal },
+        })
+      ).status,
+      "applied",
+    );
+  const tags = [assign(animals[0], "chip"), assign(animals[1], "electronic")];
+  const outcomes = await Promise.all(tags.map((c) => push(c)));
+  assert.deepEqual(outcomes.map((r) => r.status).sort(), [
+    "applied",
+    "conflict",
+  ]);
+  const [counts] = await sql`select
+   (select count(*)::int from core.animal_ids where value_normalized='0009_RFID') as tags,
+   (select count(*)::int from core.identification_changes) as changes,
+   (select count(*)::int from private.audit_log where action='identifications') as audited,
+   (select sum(version)::int from core.animals where id in (${animals[0]},${animals[1]})) as versions`;
+  assert.deepEqual(
+    { ...counts },
+    { tags: 1, changes: 1, audited: 1, versions: 3 },
+  );
+  console.log(
+    "Mesmo código em dois animais e tipos simultâneos · uma única atribuição e nenhuma alteração parcial.",
   );
   await permissions(allowed, access);
   await assert.rejects(push(stale, staffClaims), { code: "42501" });

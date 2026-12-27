@@ -292,7 +292,7 @@ try {
         values(${p},${access},${colleague},${staffLogin.device_id},now()+interval '1 day')`;
       await tx`insert into private.login_directory(user_id,code_digest,alias) values(${colleague},${codeDigest(staffLogin.code, codeKey)},${staffAlias})`;
       await tx`insert into core.member_grants(property_id,member_id,permission_id,granted_by)
-        select ${p},${access},id,${user} from core.permissions where resource in ('animals','weights') and (action in ('read','offline') or resource='weights' and action='create')`;
+        select ${p},${access},id,${user} from core.permissions where resource in ('animals','weights','identifications') and (action in ('read','offline') or resource in ('weights','identifications') and action='create' or resource='animals' and action='edit')`;
     });
     await testPair(keys.publicKey, login, staffLogin, async () => {
       await sql`update private.device_access set revoked_at=now(),scope_revision=scope_revision+1
@@ -300,15 +300,26 @@ try {
     });
     const [result] = await sql`select
        (select count(*)::int from core.weights) as weights,
+       (select count(*)::int from core.identification_changes where action='replace') as replacements,
+       (select count(*)::int from core.animal_records where action='edit') as edits,
+       (select count(*)::int from core.animal_ids where upper_inf(valid_period)) as active_tags,
        (select count(*)::int from private.review_items) as proposed,
        (select count(*)::int from private.review_decisions where decided_by=${user}) as decisions,
        (select count(*)::int from private.audit_log where action='keep_confirmed' and actor_id=${user}) as audited`;
     assert.deepEqual(
       { ...result },
-      { weights: 1, proposed: 1, decisions: 1, audited: 1 },
+      {
+        weights: 1,
+        proposed: 3,
+        decisions: 3,
+        audited: 3,
+        replacements: 1,
+        edits: 1,
+        active_tags: 1,
+      },
     );
     console.log(
-      "PostgreSQL · uma pesagem, uma proposta original, uma decisão da titular e uma auditoria.",
+      "PostgreSQL · uma pesagem, uma substituição, uma edição, três propostas, três decisões e três auditorias.",
     );
   } else if (process.env.VDA_BROWSER === "1") {
     const enrollment = await auth.auth.mfa.enroll({ factorType: "totp" });

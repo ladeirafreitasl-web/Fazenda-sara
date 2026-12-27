@@ -1,53 +1,36 @@
 import { useState, type FormEvent } from "react";
-import {
-  FileText,
-  GitBranch,
-  History,
-  MoveRight,
-  Tag,
-  Archive,
-} from "lucide-react";
-import {
-  AnimalHealth,
-  Breeding,
-  Feed,
-  Weighing,
-  Cattle,
-} from "@/components/FarmIcons";
-import { canStore, type Snapshot, type Scope } from "../../domain/field";
-import { canWrite } from "../../sync/field";
-import { lotLabels, kg, movementClock, newestWeights } from "./fieldFormat";
+import { FileText, History, MoveRight, Tag, Archive } from "lucide-react";
+import { Weighing, Cattle } from "@/components/FarmIcons";
+import type { Payload } from "@/data/local/vault";
+import { canStore, type Snapshot, type Scope } from "@/domain/field";
+import { canWrite, target } from "@/sync/field";
+import { lotLabels, movementClock, newestWeights } from "./fieldFormat";
 import { type Animal, recordOf, date, sexName, day } from "./herd";
 import type { Save } from "./AnimalForm";
+import { AnimalPerformance } from "./AnimalPerformance";
+import { AnimalIdentities } from "./AnimalIdentities";
+import {
+  daily,
+  individualHistory,
+  performanceFor,
+  period,
+  reading,
+} from "./profileData";
+import "./profile.css";
 
 const sections = [
   ["Visão geral", Cattle],
-  ["Identificação", Tag],
-  ["Genealogia", GitBranch],
+  ["Dados cadastrais", FileText],
+  ["Identificações", Tag],
   ["Pesagens", Weighing],
-  ["Reprodução", Breeding],
-  ["Sanidade", AnimalHealth],
-  ["Nutrição", Feed],
   ["Movimentações", MoveRight],
-  ["Histórico de operações", History],
-  ["Documentos e fotografias", FileText],
+  ["Histórico", History],
 ] as const;
-const future = (
-  <p className="notice">
-    Módulo planejado. O registro e a consulta dessa área ainda não estão
-    disponíveis.
-  </p>
-);
 const denied = (
   <p className="notice">
     Esta informação exige permissão de leitura e uso offline.
   </p>
 );
-const actionNames = {
-  register: "Entrada no rebanho",
-  edit: "Ficha editada",
-  exit: "Saída do rebanho",
-};
 function rows(values: (string | null | undefined)[][]) {
   return (
     <dl className="facts">
@@ -70,6 +53,8 @@ export function AnimalProfile({
   select,
   initial,
   timeZone,
+  data,
+  demo,
 }: {
   animal: Animal;
   animals: Animal[];
@@ -80,43 +65,40 @@ export function AnimalProfile({
   select: (id: string) => void;
   initial: number;
   timeZone?: string;
+  data: Payload;
+  demo: boolean;
 }) {
   const [page, setPage] = useState(initial);
   const [exit, setExit] = useState(false);
   const active = a.status === "active",
     r = a.record;
-  const weights = newestWeights(
-    view.weights.filter((w) => w.animal_id === a.id),
+
+  const [limit, expand] = useState(40);
+  const more = (
+    <button className="outline" onClick={() => expand(limit + 40)}>
+      Mostrar mais
+    </button>
   );
-  const tags = view.tags.filter((t) => t.animal_id === a.id).reverse();
+  const weightsAllowed = canStore(scope, "weights");
+  const weights = weightsAllowed
+    ? newestWeights(view.weights.filter((w) => w.animal_id === a.id))
+    : [];
+  const stats = performanceFor(weightsAllowed ? data.base.weights : [], a.id);
   const moves = view.moves.filter((m) => m.animal_id === a.id).reverse();
+  const pendingOps = data.outbox.filter((c) => target(c) === a.id);
+  const pending = new Set(pendingOps.flatMap((c) => [c.op_id, c.data.id]));
+  const issues =
+    data.conflicts.some((i) => target(i.command) === a.id) ||
+    data.reviews?.some((i) => !i.decision && target(i.command) === a.id);
   const lot = lotLabels(view.lots);
   const clock = movementClock(timeZone);
   const moveWhen = (at: string) => date(clock.day(at)) + " · " + clock.time(at);
-  const history = [
-    ...view.records
-      .filter((x) => x.animal_id === a.id)
-      .map((x) => ({
-        at: x.at,
-        label: actionNames[x.action],
-        info: [x.category, x.phase, x.reason].filter(Boolean).join(" · "),
-      })),
-    ...tags.map((t) => ({
-      at: t.since,
-      label: t.kind === "ear_tag" ? "Brinco" : "Chip",
-      info: t.value,
-    })),
-    ...moves.map((m) => ({
-      at: m.at,
-      label: "Movimentação",
-      info: lot(m.from_lot_id) + " → " + lot(m.to_lot_id),
-    })),
-    ...weights.map((w) => ({
-      at: w.occurred_at,
-      label: "Pesagem",
-      info: kg(Number(w.weight_kg)) + " kg",
-    })),
-  ].sort((x, y) => Date.parse(y.at) - Date.parse(x.at));
+  const history = page === 5 ? individualHistory(a.id, view, scope, data) : [];
+  const canSee = canStore(scope, "identifications");
+  const age =
+    a.months === null
+      ? "Não informada"
+      : a.months + (a.months === 1 ? " mês" : " meses");
   function submit(callback: (data: FormData) => void) {
     return (e: FormEvent<HTMLFormElement>) => {
       e.preventDefault();
@@ -130,7 +112,10 @@ export function AnimalProfile({
           <button
             key={label}
             aria-pressed={page === i}
-            onClick={() => setPage(i)}
+            onClick={() => {
+              setPage(i);
+              expand(40);
+            }}
           >
             <Icon />
             {label}
@@ -138,23 +123,61 @@ export function AnimalProfile({
         ))}
       </nav>
       <section className="sheet">
-        <h2>{sections[page][0]}</h2>
+        <h2>
+          {page === 3
+            ? "Pesagens e desempenho"
+            : page === 5
+              ? "Histórico individual"
+              : sections[page][0]}
+        </h2>
+
+        {issues && (
+          <div className="notice" data-tone="warning">
+            Conflito em análise. Consulte a central antes de alterar a ficha.
+          </div>
+        )}
+        {pendingOps.length > 0 && (
+          <div className="notice" data-tone="warning">
+            Alterações pendentes neste aparelho · {pendingOps.length}. Os
+            indicadores de peso usam os dados confirmados.
+          </div>
+        )}
         {page === 0 && (
           <>
+            {weightsAllowed && (
+              <div className="profile-summary">
+                <div>
+                  <small>Último peso</small>
+                  <strong>{reading(stats.last)}</strong>
+                  <small>
+                    {stats.last
+                      ? date(clock.day(stats.last.at))
+                      : "Sem leitura válida"}
+                  </small>
+                </div>
+                <div>
+                  <small>GMD</small>
+                  <strong>{daily(stats)}</strong>
+                  <small>{period(stats)}</small>
+                </div>
+              </div>
+            )}
             {rows([
               ["Código permanente", a.id],
-              ["Situação", active ? "Ativo" : "Encerrado"],
-              ["Sexo", sexName(a.sex)],
-              ["Raça", r?.breed],
-              ["Nascimento", date(a.born_on)],
-              ["Categoria", r?.category],
-              ["Fase produtiva", r?.phase],
               [
-                "Lote",
+                "Identificação principal",
+                canSee
+                  ? (a.principal?.value ?? "Sem identificação")
+                  : "Sem acesso",
+              ],
+              [
+                "Lote atual",
                 canStore(scope, "movements") && canStore(scope, "lots")
                   ? lot(a.lot?.id ?? null)
                   : "Sem acesso",
               ],
+              ["Nascimento", date(a.born_on)],
+              ["Idade", age],
               ["Entrada", date(r?.entered_on)],
               ["Origem", r?.origin],
               ...(!active
@@ -229,65 +252,91 @@ export function AnimalProfile({
             )}
           </>
         )}
-        {page === 1 &&
-          (canStore(scope, "identifications") ? (
-            <>
-              <p className="break-all">Código permanente · {a.id}</p>
-              {!tags.length && <p>Sem identificações registradas.</p>}
-              {tags.map((t) => (
-                <p key={t.since + t.kind}>
-                  <strong>
-                    {t.kind === "ear_tag" ? "Brinco" : "Chip"} {t.value}
-                  </strong>{" "}
-                  · {date(t.since)} até {t.until ? date(t.until) : "o presente"}
-                </p>
-              ))}
-            </>
+
+        {page === 1 && (
+          <>
+            {rows([
+              ["Código permanente", a.id],
+              ["Situação", active ? "Ativo" : "Encerrado"],
+              ["Sexo", sexName(a.sex)],
+              ["Raça", r?.breed],
+              ["Categoria", r?.category],
+              ["Fase produtiva", r?.phase],
+              ["Nascimento", date(a.born_on)],
+              ["Origem", r?.origin],
+            ])}
+            {a.born_on && (
+              <small>
+                A ficha de origem não distingue nascimento exato de estimado.
+              </small>
+            )}
+            <h3>Filiação registrada</h3>
+            <div className="fields">
+              {(["sire", "dam"] as const).map((k) => {
+                const parent = animals.find((an) => an.id === r?.[k]);
+                return (
+                  <div key={k}>
+                    <h3>{k === "sire" ? "Pai" : "Mãe"}</h3>
+                    {parent ? (
+                      <button
+                        className="outline"
+                        onClick={() => select(parent.id)}
+                      >
+                        {parent.label}
+                        <MoveRight />
+                      </button>
+                    ) : (
+                      <p>Não informado</p>
+                    )}
+                  </div>
+                );
+              })}
+              <div>
+                <h3>Descendentes registrados</h3>
+                {animals
+                  .filter(
+                    (b) => b.record?.sire === a.id || b.record?.dam === a.id,
+                  )
+                  .map((b) => (
+                    <button
+                      key={b.id}
+                      className="outline"
+                      onClick={() => select(b.id)}
+                    >
+                      {b.label}
+                    </button>
+                  ))}
+              </div>
+            </div>
+            <details>
+              <summary>Áreas previstas para integração</summary>
+              <p>
+                Reprodução, genealogia ampliada, sanidade, nutrição, histórico
+                econômico, documentos e fotografias ainda não estão disponíveis.
+              </p>
+            </details>
+          </>
+        )}
+        {page === 2 &&
+          (canSee ? (
+            <AnimalIdentities
+              key={a.version}
+              animal={a}
+              view={view}
+              allowed={active && canWrite(scope, "identifications")}
+              busy={busy}
+              save={save}
+              when={moveWhen}
+              demo={demo}
+              pending={pending}
+            />
           ) : (
             denied
           ))}
-        {page === 2 && (
-          <div className="fields">
-            {(["sire", "dam"] as const).map((k) => {
-              const parent = animals.find((an) => an.id === r?.[k]);
-              return (
-                <div key={k}>
-                  <h3>{k === "sire" ? "Pai" : "Mãe"}</h3>
-                  {parent ? (
-                    <button
-                      className="outline"
-                      onClick={() => select(parent.id)}
-                    >
-                      {parent.label}
-                      <MoveRight />
-                    </button>
-                  ) : (
-                    <p>Não informado</p>
-                  )}
-                </div>
-              );
-            })}
-            <div>
-              <h3>Descendentes registrados</h3>
-              {animals
-                .filter(
-                  (b) => b.record?.sire === a.id || b.record?.dam === a.id,
-                )
-                .map((b) => (
-                  <button
-                    key={b.id}
-                    className="outline"
-                    onClick={() => select(b.id)}
-                  >
-                    {b.label}
-                  </button>
-                ))}
-            </div>
-          </div>
-        )}
         {page === 3 &&
-          (canStore(scope, "weights") ? (
+          (weightsAllowed ? (
             <>
+              <small>{clock.label}</small>
               {active && canWrite(scope, "weights") && (
                 <form
                   key={weights.length}
@@ -311,18 +360,18 @@ export function AnimalProfile({
                   </button>
                 </form>
               )}
-              {!weights.length && <p>Nenhuma pesagem registrada.</p>}
-              {weights.map((w) => (
-                <p key={w.id}>
-                  {moveWhen(w.occurred_at)} ·{" "}
-                  <strong>{kg(Number(w.weight_kg))} kg</strong>
-                </p>
-              ))}
+
+              <AnimalPerformance
+                weights={weights}
+                stats={stats}
+                pending={pending}
+                when={moveWhen}
+              />
             </>
           ) : (
             denied
           ))}
-        {page === 7 &&
+        {page === 4 &&
           (canStore(scope, "movements") && canStore(scope, "lots") ? (
             <>
               {active && canWrite(scope, "movements") && (
@@ -368,31 +417,48 @@ export function AnimalProfile({
               )}
               {!moves.length && <p>Nenhuma movimentação registrada.</p>}
               {moves.length > 0 && <small>{clock.label}</small>}
-              {moves.map((m) => (
+              {moves.slice(0, limit).map((m) => (
                 <p key={m.id}>
                   <time dateTime={m.at}>{moveWhen(m.at)}</time> ·{" "}
-                  {lot(m.from_lot_id)} → {lot(m.to_lot_id)} · {m.reason}
+                  {lot(m.from_lot_id)} → {lot(m.to_lot_id)} · {m.reason} ·{" "}
+                  {pending.has(m.id) ? "Pendente" : "Confirmado"}
                 </p>
               ))}
+              {limit < moves.length && more}
             </>
           ) : (
             denied
           ))}
-        {page === 8 && (
+
+        {page === 5 && (
           <>
             <small>
-              Operações visíveis para o seu acesso, incluindo as pendentes neste
-              aparelho.
+              {clock.label} · Registros disponíveis para o seu acesso
             </small>
-            {history.map((e, i) => (
-              <p key={i}>
-                {e.label === "Movimentação" ? moveWhen(e.at) : date(e.at)} ·{" "}
-                <strong>{e.label}</strong> {e.info}
-              </p>
-            ))}
+            {!history.length && <p>Nenhum evento disponível.</p>}
+            <ol className="timeline">
+              {history.slice(0, limit).map((e, i) => (
+                <li key={i} data-status={e.status}>
+                  <div>
+                    <strong>{e.title}</strong>
+                    <small>{e.status}</small>
+                  </div>
+                  <time dateTime={e.at}>{moveWhen(e.at)}</time>
+                  <p>{e.info}</p>
+                  {e.actor === scope.actor_id ? (
+                    <small>Registrado por você</small>
+                  ) : e.actor && scope.owner ? (
+                    <details>
+                      <summary>Responsável</summary>
+                      <small>Código de usuário · {e.actor}</small>
+                    </details>
+                  ) : null}
+                </li>
+              ))}
+            </ol>
+            {limit < history.length && more}
           </>
         )}
-        {[4, 5, 6, 9].includes(page) && future}
       </section>
     </div>
   );

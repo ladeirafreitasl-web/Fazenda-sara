@@ -1,0 +1,197 @@
+/* Ficha individual. A área útil muda quando o menu institucional está aberto. */
+.field-ui .profile {
+  container: profile / inline-size;
+  overflow-wrap: anywhere;
+}
+.field-ui .profile .sections {
+  min-width: 0;
+}
+.field-ui .profile .sections button {
+  min-width: 0;
+  padding-inline: 9px;
+  gap: 8px;
+}
+.field-ui .profile .sections button svg {
+  flex: none;
+  width: 20px;
+}
+.field-ui .profile .sheet > * + *,
+.field-ui .profile .performance > * + * {
+  margin-top: 16px;
+}
+.field-ui .profile .sheet > h2:first-child {
+  padding-bottom: 12px;
+}
+.field-ui .profile .facts {
+  gap: 10px 20px;
+}
+.field-ui .profile .facts > div {
+  padding-bottom: 9px;
+}
+.field-ui .profile .sheet > .facts > div:first-child {
+  grid-column: 1/-1;
+}
+.field-ui .profile :is(.facts dd, .permanent strong) {
+  font-size: 15px;
+  line-height: 1.4;
+}
+.field-ui .profile :is(.profile-summary, .performance, .timeline) {
+  font-variant-numeric: tabular-nums;
+}
+.profile-summary {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  background: var(--mist);
+  padding: 16px;
+  border-radius: var(--radius-control);
+}
+.profile-summary > div + div {
+  border-left: var(--rule);
+  padding-left: 16px;
+}
+.profile-summary strong {
+  display: block;
+  font: 600 clamp(19px, 3.7cqi, 29px)/1.2 var(--font-serif);
+  margin-block: 4px;
+  color: var(--color-primary);
+}
+.field-ui .profile small {
+  display: block;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--color-muted-foreground);
+}
+.field-ui .profile summary {
+  cursor: pointer;
+  padding-block: 10px;
+  color: var(--color-primary);
+  font-weight: 600;
+}
+.field-ui .profile .id-row,
+.profile-log li,
+.timeline li > div,
+.weight-trend :is(figcaption, div) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 14px;
+}
+.field-ui .id-row,
+.profile-log li {
+  padding-block: 12px;
+  border-bottom: var(--rule);
+}
+.field-ui .id-row strong {
+  font-size: 19px;
+}
+.field-ui .id-edit {
+  padding-block: 15px;
+  border-block: var(--rule);
+}
+.field-ui .id-edit .actions {
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.field-ui .id-edit .actions button {
+  flex: auto;
+}
+.field-ui .profile-log li > small {
+  width: 100%;
+}
+.field-ui .weight-trend {
+  padding: 12px 0;
+  border-block: var(--rule);
+  font-weight: 600;
+}
+.field-ui .weight-trend svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 200px;
+  color: var(--color-primary);
+  margin: 12px 0;
+}
+.weight-trend div span:last-child {
+  text-align: right;
+}
+.field-ui .timeline {
+  padding-left: 6px;
+}
+.field-ui .timeline li {
+  position: relative;
+  padding: 0 0 18px 19px;
+  border-left: 2px solid var(--line);
+}
+.field-ui .timeline li::before {
+  content: "";
+  position: absolute;
+  left: -6px;
+  top: 6px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--color-primary);
+}
+.field-ui .timeline li:not([data-status="Confirmado"])::before {
+  border: 2px solid var(--color-primary);
+  background: var(--paper);
+}
+.field-ui .timeline li:not([data-status="Confirmado"]) div small {
+  font-weight: 700;
+  color: var(--ink);
+}
+.field-ui .timeline time {
+  color: var(--color-muted-foreground);
+  font-size: 13px;
+}
+.field-ui .timeline p {
+  margin: 4px 0;
+  font-size: 15px;
+}
+.field-ui .timeline summary {
+  font-size: 13px;
+}
+@container profile (max-width:600px) {
+  .field-ui .profile .sections {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    padding-block: 5px;
+  }
+  .field-ui .profile .sections button {
+    padding: 4px;
+    gap: 5px;
+    font-size: 13px;
+  }
+  .field-ui .profile .fields {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+  .field-ui .profile .facts {
+    gap: 10px;
+  }
+  .field-ui .profile .performance .facts > div:first-child {
+    grid-column: auto;
+  }
+  .field-ui .profile .profile-summary {
+    padding: 11px;
+    gap: 8px;
+  }
+  .profile-summary > div + div {
+    padding-left: 9px;
+  }
+  .field-ui .profile-summary small {
+    font-size: 12px;
+  }
+}
+@container profile (max-width:335px) {
+  .field-ui .profile .sections button {
+    flex-direction: column;
+    justify-content: center;
+    gap: 2px;
+    line-height: 1.2;
+    min-height: 52px;
+  }
+  .field-ui .profile-summary {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+  }
+}
