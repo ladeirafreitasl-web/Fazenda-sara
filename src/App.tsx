@@ -1,3 +1,4 @@
+import type { PanelTotals } from "./features/field/herd";
 import { AppearanceSettings } from "@/components/AppearanceSettings";
 import { Suspense, useState, useEffect, type ComponentType } from "react";
 import { Relief } from "@/components/Identity";
@@ -38,6 +39,7 @@ export function App({
   Field: ComponentType<FieldProps>;
   preview?: boolean;
 }) {
+  const [confirmed, setConfirmed] = useState<PanelTotals>();
   const [menu, setMenu] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
   const [selected, select] = useState<Module>();
@@ -113,7 +115,7 @@ export function App({
             </button>
             <span className="header-divider max-sm:hidden" />
             <div className="page-name max-sm:sr-only">{area}</div>
-            {home || preview ? (
+            {(home && !confirmed) || preview ? (
               <span className="demo-badge">
                 <span className="demo-dot" />
                 <span>{home ? "Dados de demonstração" : "Demonstração"}</span>
@@ -146,7 +148,10 @@ export function App({
           </div>
         </header>
         <main hidden={!home}>
-          <Dashboard />
+          <Dashboard
+            key={confirmed ? "operacional" : "demo"}
+            confirmed={confirmed}
+          />
         </main>
         {visited && (
           <div hidden={home}>
@@ -157,7 +162,15 @@ export function App({
                 </p>
               }
             >
-              <Field shell={{ area, controls, navigate, preview }} />
+              <Field
+                shell={{
+                  area,
+                  controls,
+                  navigate,
+                  preview,
+                  onConfirmed: setConfirmed,
+                }}
+              />
             </Suspense>
           </div>
         )}
@@ -178,7 +191,7 @@ export function App({
             </div>
             <Dialog.Description className="module-copy">
               {fieldLink
-                ? "Entre no caderno de campo para consultar os registros da propriedade. Os dados de demonstração ficam neste painel."
+                ? "Use os atalhos do caderno de campo para consultar os registros autorizados da propriedade."
                 : "Módulo em planejamento. Recursos previstos para uma próxima etapa."}
             </Dialog.Description>
             <p className="module-features">{selected?.features}</p>

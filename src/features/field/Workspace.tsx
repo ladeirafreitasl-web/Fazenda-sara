@@ -1,9 +1,11 @@
+import { WeightLog } from "./WeightLog";
+import { AnimalPicker } from "./AnimalPicker";
 import { createPortal } from "react-dom";
 import type { FieldProps } from "./shell";
 import { MovementList } from "./MovementList";
 import { MoveRight } from "lucide-react";
 import { AppearanceSettings } from "@/components/AppearanceSettings";
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, useMemo } from "react";
 import {
   ArrowLeft,
   ArrowDownLeft,
@@ -28,12 +30,7 @@ import {
   FieldBook,
 } from "@/components/FarmIcons";
 import { Cattle } from "../../components/Cattle";
-import {
-  canStore,
-  phases,
-  type Session,
-  type Snapshot,
-} from "../../domain/field";
+import { canStore, type Session, type Snapshot } from "../../domain/field";
 import type { Payload, Vault } from "../../data/local/vault";
 import {
   canIdentify,
@@ -48,8 +45,8 @@ import {
 import { SyncCenter, openReviews, type Activity } from "./SyncCenter";
 import type { Review } from "../../domain/field";
 import { transport } from "./api";
-import { herd, indicators, sexName, type Animal } from "./herd";
-import { integer, kg } from "./fieldFormat";
+import { herd, indicators, phaseTotals, sexName } from "./herd";
+import { integer } from "./fieldFormat";
 import { Lots } from "./Lots";
 import { HerdList } from "./HerdList";
 import { AnimalForm, type Save } from "./AnimalForm";
@@ -91,9 +88,6 @@ interface Props extends FieldProps {
 }
 function Overview({ base, showLots }: { base: Snapshot; showLots: boolean }) {
   const m = indicators(base);
-  // Mostrar fases vazias sem reclassificar os animais sem informação.
-  const phaseCounts = new Map<string, number>(phases.map((name) => [name, 0]));
-  for (const [name, count] of m.phases) phaseCounts.set(name, count);
   const values = [
     ["Total de fichas", m.total, Reports],
     ["Animais ativos", m.active, Cattle],
@@ -142,7 +136,7 @@ function Overview({ base, showLots }: { base: Snapshot; showLots: boolean }) {
         <section className="sheet" aria-labelledby="field-phases">
           <h2 id="field-phases">Fases produtivas</h2>
           {m.active ? (
-            <HerdDistribution data={herdDistribution([...phaseCounts])} />
+            <HerdDistribution data={herdDistribution(phaseTotals(m))} />
           ) : (
             <p>Sem animais ativos confirmados.</p>
           )}
@@ -150,71 +144,6 @@ function Overview({ base, showLots }: { base: Snapshot; showLots: boolean }) {
         {bars("Categorias", m.categories)}
       </div>
     </>
-  );
-}
-function WeightLog({
-  animals,
-  save,
-  view,
-  busy,
-  writable,
-}: {
-  animals: Animal[];
-  save: Save;
-  view: Snapshot;
-  busy: boolean;
-  writable: boolean;
-}) {
-  const labels = new Map(animals.map((a) => [a.id, a.label]));
-  return (
-    <section className="sheet">
-      {writable && (
-        <form
-          className="actions"
-          onSubmit={(e) => {
-            e.preventDefault();
-            const f = new FormData(e.currentTarget);
-            save([
-              {
-                kind: "weights",
-                animal_id: String(f.get("animal")),
-                weight_kg: String(f.get("kg")),
-              },
-            ]);
-          }}
-        >
-          <label className="grow">
-            Animal
-            <select name="animal" required>
-              <option value="">Selecione o animal</option>
-              {animals
-                .filter((a) => a.status === "active")
-                .map((a) => (
-                  <option value={a.id} key={a.id}>
-                    {a.label} · {a.id.slice(-8)}
-                  </option>
-                ))}
-            </select>
-          </label>
-          <label>
-            Peso em kg
-            <input name="kg" inputMode="decimal" required />
-          </label>
-          <button className="primary" disabled={busy}>
-            Registrar no aparelho
-          </button>
-        </form>
-      )}
-      <h2>Histórico de pesagens</h2>
-      {!view.weights.length && <p>Nenhuma pesagem registrada.</p>}
-      {view.weights.map((w) => (
-        <p key={w.id}>
-          {new Date(w.occurred_at).toLocaleString("pt-BR")} ·{" "}
-          {labels.get(w.animal_id)} ·{" "}
-          <strong>{kg(Number(w.weight_kg))} kg</strong>
-        </p>
-      ))}
-    </section>
   );
 }
 export function Workspace({
@@ -253,8 +182,9 @@ export function Workspace({
       window.removeEventListener("offline", update);
     };
   }, []);
-  const view = projection(data);
-  const animals = herd(view);
+  const view = useMemo(() => projection(data), [data]);
+  const animals = useMemo(() => herd(view), [view]);
+  const [moving, setMoving] = useState(false);
   const animal = animals.find((a) => a.id === selected);
   const [lotId, setLotId] = useState("");
   const lot = canStore(scope, "lots")
@@ -294,6 +224,7 @@ export function Workspace({
   function go(next: Page) {
     if (quick) shell?.navigate("Rebanho");
     if (!shell && next !== "Ficha" && next !== "Editar ficha") setLotId("");
+    setMoving(false);
     setPage(next);
     notify("");
     window.scrollTo({ top: 0 });
@@ -443,7 +374,6 @@ export function Workspace({
               <LandMap />
               {title}
             </span>
-            {shell.preview && <small>Ambiente de avaliação</small>}
           </div>
           {quick ? (
             <main className="quick-field">
@@ -463,7 +393,12 @@ export function Workspace({
                   </button>
                 )}
                 {canMove && (
-                  <button onClick={() => go("Movimentações")}>
+                  <button
+                    onClick={() => {
+                      go("Movimentações");
+                      setMoving(canWrite(scope, "movements"));
+                    }}
+                  >
                     <MoveRight />
                     Movimentações
                   </button>
@@ -589,17 +524,11 @@ export function Workspace({
                   : "Rebanho"}
               </button>
             ) : (
-              <div className="eyebrow">
-                {shell ? (
-                  <>
-                    <Cattle /> Rebanho
-                  </>
-                ) : (
-                  <>
-                    <FieldBook /> Caderno de campo
-                  </>
-                )}
-              </div>
+              !shell && (
+                <div className="eyebrow">
+                  <FieldBook /> Caderno de campo
+                </div>
+              )
             )}
             <h1>
               {page === "Lotes" && lot ? (
@@ -621,12 +550,13 @@ export function Workspace({
                 page
               )}
             </h1>
-            {page === "Rebanho" && (
-              <p>
-                {integer(animals.filter((a) => a.status === "active").length)}{" "}
-                ativos · {integer(animals.length)} fichas locais
-              </p>
-            )}
+            {page === "Rebanho" &&
+              animals.some((a) => a.status === "closed") && (
+                <p>
+                  {integer(animals.filter((a) => a.status === "active").length)}{" "}
+                  ativos
+                </p>
+              )}
             {page === "Ficha" && animal && (
               <p>
                 {[
@@ -641,6 +571,21 @@ export function Workspace({
               </p>
             )}
           </div>
+          {page === "Movimentações" && canWrite(scope, "movements") && (
+            <button
+              className={moving ? "outline" : "primary"}
+              aria-expanded={moving}
+              onClick={() => setMoving(!moving)}
+            >
+              {moving ? (
+                "Cancelar"
+              ) : (
+                <>
+                  <Plus /> Nova movimentação
+                </>
+              )}
+            </button>
+          )}
           {page === "Rebanho" && canWrite(scope, "register") && (
             <button className="primary" onClick={() => go("Novo animal")}>
               <Plus />
@@ -671,25 +616,18 @@ export function Workspace({
               : "Cópia local desbloqueada. Para sincronizar, bloqueie e entre novamente com conexão."}
           </p>
         )}
-        {page === "Movimentações" && canWrite(scope, "movements") && (
-          <label className="movement-start">
-            Registrar movimentação na ficha
-            <select
+        {page === "Movimentações" && moving && canWrite(scope, "movements") && (
+          <section className="sheet movement-start">
+            <AnimalPicker
+              animals={animals}
+              identifiers={canStore(scope, "identifications")}
               value=""
-              onChange={(e) => {
-                if (e.target.value) select(e.target.value, 7);
+              label="Selecione o animal para registrar na ficha"
+              onSelect={(id) => {
+                if (id) select(id, 7);
               }}
-            >
-              <option value="">Selecionar animal</option>
-              {animals
-                .filter((a) => a.status === "active")
-                .map((a) => (
-                  <option value={a.id} key={a.id}>
-                    {a.label} · {a.id.slice(-8)}
-                  </option>
-                ))}
-            </select>
-          </label>
+            />
+          </section>
         )}
         {canMove && shell && (
           <div className="lot-board" hidden={page !== "Movimentações"}>
@@ -704,8 +642,10 @@ export function Workspace({
           </div>
         )}
         {(shell || page === "Rebanho") && (
-          <div hidden={page !== "Rebanho"}>
+          <div className="lot-board" hidden={page !== "Rebanho"}>
             <HerdList
+              weights={view.weights}
+              timeZone={vault.timeZone}
               animals={animals}
               scope={scope}
               data={data}
@@ -728,7 +668,15 @@ export function Workspace({
             view={view}
             animals={animals}
             busy={busy}
-            writable={canWrite(scope, "weights")}
+            scope={scope}
+            timeZone={vault.timeZone}
+            pending={
+              new Set(
+                data.outbox
+                  .filter((o) => o.kind === "weights")
+                  .map((o) => o.data.id),
+              )
+            }
             save={save}
           />
         )}

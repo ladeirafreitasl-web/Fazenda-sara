@@ -339,6 +339,13 @@
   padding: 8px 10px;
   gap: 8px;
 }
+.field-ui .ledger.herd-directory .herd-row {
+  grid-template-columns: 1.1fr 1.2fr 1fr 1fr 1fr 0.87fr;
+}
+.field-ui .herd-directory .row-state > small {
+  justify-content: flex-end;
+  margin-top: 0;
+}
 .field-ui .lot-members .row-id b {
   font-size: 16px;
 }
@@ -471,6 +478,20 @@
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
     gap: 4px 8px;
     padding: 9px 0;
+  }
+  .field-ui .herd-directory .member-lot {
+    grid-area: 3/1/4/3;
+    font-size: 13px;
+    color: var(--color-muted-foreground);
+  }
+  .herd-directory .member-lot small {
+    display: inline;
+  }
+  .herd-directory .member-lot small::before {
+    content: " · ";
+  }
+  .field-ui .ledger.herd-directory .row-state {
+    grid-row: 1/4;
   }
   .lot-members .member-category {
     grid-area: 2/1;

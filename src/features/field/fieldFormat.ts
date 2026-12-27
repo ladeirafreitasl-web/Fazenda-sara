@@ -47,3 +47,9 @@ export function movementClock(zone?: string): {
     return movementClock();
   }
 }
+
+export function newestWeights(weights: Snapshot["weights"]) {
+  return [...weights].sort(
+    (a, b) => Date.parse(b.occurred_at) - Date.parse(a.occurred_at),
+  );
+}

@@ -3,7 +3,8 @@ import { Cattle } from "@/components/Cattle";
 import { FieldBook, RanchGate } from "@/components/FarmIcons";
 import { CompanyName, Relief } from "@/components/Identity";
 import { heads, herdDistribution } from "@/lib/herdDistribution";
-import { tasks, phases, lots } from "./demo";
+import type { PanelTotals } from "../field/herd";
+import { tasks, demoTotals } from "./demo";
 import { Composition } from "./Composition";
 import { Agenda, RecentActivity } from "./Agenda";
 import "./dashboard.css";
@@ -55,10 +56,12 @@ function Welcome({ date }: { date: Date }) {
 
 function Indicators({
   pending,
+  lots,
   total,
   simulated,
 }: {
-  pending: number;
+  pending: number | null;
+  lots: number | null;
   total: number;
   simulated: boolean;
 }) {
@@ -98,7 +101,14 @@ function Indicators({
         <div>
           <h2>Lotes ativos</h2>
           <p>
-            <strong>{lots}</strong> lotes
+            {lots === null ? (
+              "Sem acesso"
+            ) : (
+              <>
+                <strong>{heads.format(lots)}</strong>{" "}
+                {lots === 1 ? "lote" : "lotes"}
+              </>
+            )}
           </p>
         </div>
       </article>
@@ -109,7 +119,13 @@ function Indicators({
         <div>
           <h2>Tarefas pendentes</h2>
           <p aria-live="polite">
-            <strong>{pending}</strong> de {tasks.length}
+            {pending === null ? (
+              "Indisponível"
+            ) : (
+              <>
+                <strong>{pending}</strong> de {tasks.length}
+              </>
+            )}
           </p>
         </div>
       </article>
@@ -117,13 +133,15 @@ function Indicators({
   );
 }
 
-export function Dashboard() {
+export function Dashboard({ confirmed }: { confirmed?: PanelTotals }) {
+  const { phases, lots } = confirmed ?? demoTotals;
   const now = useLocalMinute();
   const [simulation, setSimulation] = useState<string[] | null>(null);
+  const simulated = confirmed ? null : simulation;
   const distribution = herdDistribution(
     phases.map(([name, count], i) => [
       name,
-      simulation ? Number(simulation[i]) : count,
+      simulated ? Number(simulated[i]) : count,
     ]),
   );
   const [done, setDone] = useState<string[]>([]);
@@ -138,20 +156,45 @@ export function Dashboard() {
       <Welcome date={now} />
       <Indicators
         total={distribution.total}
-        simulated={!!simulation}
-        pending={tasks.length - done.length}
+        simulated={!!simulated}
+        lots={lots}
+        pending={confirmed ? null : tasks.length - done.length}
       />
       <div className="dashboard-panels">
         <Composition
           data={distribution}
-          simulation={simulation}
-          onChange={setSimulation}
+          simulation={simulated}
+          onChange={confirmed ? undefined : setSimulation}
         />
-        <Agenda now={now} done={done} onToggle={toggleTask} />
+        {confirmed ? (
+          <section className="agenda" aria-labelledby="agenda-heading">
+            <div className="panel-header">
+              <h2 id="agenda-heading">Agenda de hoje</h2>
+            </div>
+            <p className="agenda-complete">
+              Agenda operacional ainda indisponível.
+            </p>
+          </section>
+        ) : (
+          <Agenda now={now} done={done} onToggle={toggleTask} />
+        )}
       </div>
-      <RecentActivity done={done} />
+      {confirmed ? (
+        <section className="activity">
+          <div className="panel-header">
+            <h2>Atividades recentes</h2>
+          </div>
+          <p className="activity-empty">
+            Consulte os recibos e as pendências na central de sincronização.
+          </p>
+        </section>
+      ) : (
+        <RecentActivity done={done} />
+      )}
       <p className="demo-note">
-        Demonstração · As alterações são descartadas ao recarregar a página.
+        {confirmed
+          ? `Rebanho ativo · Revisão confirmada ${confirmed.revision}. Operações pendentes ficam fora dos indicadores.`
+          : "Demonstração · As alterações são descartadas ao recarregar a página."}
       </p>
     </div>
   );

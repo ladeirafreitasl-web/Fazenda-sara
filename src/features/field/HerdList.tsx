@@ -1,7 +1,7 @@
 import { useMemo, useRef, useState } from "react";
 import { ChevronRight, CloudUpload } from "lucide-react";
 import { SearchFilters } from "./SearchFilters";
-import { integer, kg, heads } from "./fieldFormat";
+import { integer, kg, heads, movementClock } from "./fieldFormat";
 import { validReadings, weightIndex } from "./lotIndicators";
 import { date, options, sexName, type Animal } from "./herd";
 import { canStore, type Scope, type Snapshot } from "../../domain/field";
@@ -36,25 +36,28 @@ export function HerdList({
   scope,
   data,
   select,
-  lotWeights,
+  inLot = false,
+  weights,
+  timeZone,
 }: {
   animals: Animal[];
   scope: Scope;
   data: Payload;
   select: (id: string) => void;
-  lotWeights?: Snapshot["weights"];
+  inLot?: boolean;
+  weights: Snapshot["weights"];
+  timeZone?: string;
 }) {
   const [search, setSearch] = useState("");
-  const inLot = !!lotWeights;
+  const clock = useMemo(() => movementClock(timeZone), [timeZone]);
   const allowWeights = canStore(scope, "weights");
   const index = useMemo(
-    () => (allowWeights && lotWeights ? weightIndex(lotWeights) : null),
-    [allowWeights, lotWeights],
+    () => (allowWeights ? weightIndex(weights) : null),
+    [allowWeights, weights],
   );
   const ledger = useRef<HTMLElement>(null);
   const [page, setPage] = useState(0);
   const [filter, setFilter] = useState(blank);
-  const [limit, setLimit] = useState(50);
   const pending = new Set(data.outbox.map(target));
   const conflicts = new Set(data.conflicts.map((c) => target(c.command)));
   const lots = canStore(scope, "lots") && canStore(scope, "movements");
@@ -102,12 +105,12 @@ export function HerdList({
   const lastPage = Math.max(0, Math.ceil(filtered.length / pageSize) - 1);
   const active = Math.min(page, lastPage);
   const start = active * pageSize;
-  const end = inLot ? start + pageSize : limit;
+  const end = start + pageSize;
   function navigate(to: number) {
     setPage(to);
     ledger.current?.scrollIntoView?.({ block: "start" });
   }
-  const pagination = inLot && lastPage > 0 && (
+  const pagination = lastPage > 0 && (
     <div className="member-pages">
       <button
         className="outline"
@@ -152,7 +155,11 @@ export function HerdList({
   return (
     <section
       ref={ledger}
-      className={inLot ? "sheet ledger lot-members" : "sheet ledger"}
+      className={
+        inLot
+          ? "sheet ledger lot-members"
+          : "sheet ledger lot-members herd-directory"
+      }
     >
       <SearchFilters
         label="Buscar animal"
@@ -174,11 +181,7 @@ export function HerdList({
         {!inLot && lots && field("lot", "Lote", choices.lot)}
         {!inLot && field("status", "Situação", ["Ativo", "Encerrado"])}
       </SearchFilters>
-      <div
-        className={
-          inLot ? "lot-caption" : "flex items-center justify-between gap-2"
-        }
-      >
+      <div className="lot-caption">
         <h2>{heads(filtered.length)}</h2>
         {(count > 0 || search) && (
           <button
@@ -207,14 +210,9 @@ export function HerdList({
           <span>Identificação</span>
           <span>Categoria e fase</span>
           <span>Sexo e idade</span>
-          {inLot ? (
-            <span>Último peso</span>
-          ) : (
-            <>
-              <span>Lote</span>
-              <span>Situação</span>
-            </>
-          )}
+          {!inLot && <span>Lote</span>}
+          <span>Último peso</span>
+          <span className="text-right">{inLot ? "Acesso" : "Situação"}</span>
         </div>
       )}
       <div>
@@ -244,33 +242,41 @@ export function HerdList({
                       : a.months + " meses"}
                 </small>
               </span>
-              {inLot ? (
-                <span className="member-weight">
-                  {!index ? (
+              {!inLot && (
+                <span className="member-lot">
+                  {!lots ? (
                     "Sem acesso"
-                  ) : reading && reading.grams !== null ? (
+                  ) : a.lot ? (
                     <>
-                      <b>{kg(reading.grams / 1000)} kg</b>
-                      <small>{date(new Date(reading.at).toISOString())}</small>
+                      {a.lot.name}
+                      <small>{a.lot.code}</small>
                     </>
                   ) : (
-                    "Sem peso"
+                    "Sem lote"
                   )}
                 </span>
-              ) : (
-                <span>{lots ? (a.lot?.name ?? "Sem lote") : "Sem acesso"}</span>
               )}
-              <span className="row-state">
-                {inLot ? (
-                  <span className="member-link">
-                    Ficha <ChevronRight aria-hidden="true" />
-                  </span>
+              <span className="member-weight">
+                {!index ? (
+                  "Sem acesso"
+                ) : reading && reading.grams !== null ? (
+                  <>
+                    <b>{kg(reading.grams / 1000)} kg</b>
+                    <small>
+                      {date(clock.day(new Date(reading.at).toISOString()))}
+                    </small>
+                  </>
                 ) : (
-                  <span
-                    className={a.status === "active" ? "pill" : "pill closed"}
-                  >
-                    {a.status === "active" ? "Ativo" : "Encerrado"}
-                  </span>
+                  "Sem peso"
+                )}
+              </span>
+
+              <span className="row-state">
+                <span className="member-link">
+                  Ficha <ChevronRight aria-hidden="true" />
+                </span>
+                {!inLot && (
+                  <small>{a.status === "active" ? "Ativo" : "Encerrado"}</small>
                 )}
                 {conflicts.has(a.id) ? (
                   <small data-tone="danger">Em conflito</small>
@@ -283,17 +289,11 @@ export function HerdList({
                   )
                 )}
               </span>
-              {!inLot && <ChevronRight />}
             </button>
           );
         })}
       </div>
       {pagination}
-      {!inLot && limit < filtered.length && (
-        <button className="outline" onClick={() => setLimit(limit + 50)}>
-          Ver mais animais
-        </button>
-      )}
     </section>
   );
 }

@@ -10,7 +10,12 @@ import {
 import { HerdDistribution } from "@/components/HerdDistribution";
 import { herdDistribution } from "@/lib/herdDistribution";
 import { Dashboard } from "./Dashboard";
-import { phases } from "./demo";
+import { demoTotals } from "./demo";
+const phases = [
+  ["Cria", 216],
+  ["Recria", 168],
+  ["Engorda", 96],
+] as const;
 
 afterEach(() => {
   cleanup();
@@ -82,31 +87,32 @@ it("simula, atualiza os dois totais, as barras e os segmentos e restaura sem toc
   fireEvent.click(screen.getAllByRole("checkbox")[0]);
   press("Simular distribuição");
   edit("Recria", "240");
-  expect(screen.getAllByText("552")).toHaveLength(2);
-  for (const text of ["39,1%", "43,5%", "17,4%"]) screen.getByText(text);
+  expect(screen.getAllByText("245")).toHaveLength(2);
+  for (const text of ["1,2%", "98%"]) screen.getByText(text);
+  expect(screen.getAllByText("0,4%")).toHaveLength(2);
   const slice = container.querySelector('circle[data-phase="Recria"]')!;
   const bar = container.querySelector<HTMLElement>(
     'li[data-phase="Recria"] .phase-track span',
   )!;
   expect(parseFloat(slice.getAttribute("stroke-dasharray")!)).toBeCloseTo(
-    24000 / 552,
+    24000 / 245,
   );
   expect(Number(slice.getAttribute("stroke-dashoffset"))).toBeCloseTo(
-    -21600 / 552,
+    -300 / 245,
   );
-  expect(parseFloat(bar.style.width)).toBeCloseTo(24000 / 552);
+  expect(parseFloat(bar.style.width)).toBeCloseTo(24000 / 245);
   press("Diminuir Cria");
   press("Aumentar Engorda");
-  screen.getByDisplayValue("215");
-  screen.getByDisplayValue("97");
+  expect(screen.getAllByDisplayValue("2")).toHaveLength(2);
   press("Restaurar");
-  expect(screen.getAllByText("480")).toHaveLength(2);
-  for (const value of ["216", "168", "96"]) screen.getByDisplayValue(value);
-  expect(bar.style.width).toBe("35%");
+  expect(screen.getAllByText("6")).toHaveLength(2);
+  screen.getByDisplayValue("3");
+  expect(screen.getAllByDisplayValue("1")).toHaveLength(3);
+  expect(parseFloat(bar.style.width)).toBeCloseTo(100 / 6);
   expect(screen.getAllByRole("checkbox", { checked: true })).toHaveLength(1);
   edit("Cria", "10");
   press("Encerrar");
-  expect(screen.getAllByText("480")).toHaveLength(2);
+  expect(screen.getAllByText("6")).toHaveLength(2);
   expect(write).not.toHaveBeenCalled();
 });
 
@@ -115,10 +121,10 @@ it("mantém entradas não negativas e trata corretamente o rebanho vazio", () =>
   press("Simular distribuição");
   for (const text of ["-4", "2.5", "1e6", "1000000"]) {
     edit("Cria", text);
-    screen.getByDisplayValue("216");
+    screen.getByDisplayValue("3");
   }
-  for (const [name] of phases) edit(name, "0");
-  expect(screen.getAllByText("0%")).toHaveLength(3);
+  for (const [name] of demoTotals.phases) edit(name, "0");
+  expect(screen.getAllByText("0%")).toHaveLength(4);
   expect(container.querySelectorAll("circle[data-phase]")).toHaveLength(0);
   expect(container.innerHTML).not.toMatch(/NaN|Infinity/);
   expect(
@@ -132,6 +138,6 @@ it("mantém entradas não negativas e trata corretamente o rebanho vazio", () =>
   screen.getByText("100%");
   unmount();
   render(<Dashboard />);
-  expect(screen.getAllByText("480")).toHaveLength(2);
+  expect(screen.getAllByText("6")).toHaveLength(2);
   expect(screen.queryByDisplayValue("1")).toBeNull();
 });

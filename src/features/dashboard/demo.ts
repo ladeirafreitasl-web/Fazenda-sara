@@ -1,12 +1,14 @@
+import { demoBase } from "./demoHerd";
+import { panelTotals } from "../field/herd";
 // Exemplos sintéticos. Não representam registros da propriedade.
-export const phases = [
-  ["Cria", 216],
-  ["Recria", 168],
-  ["Engorda", 96],
-] as const;
-export const lots = 12;
+export const demoTotals = panelTotals(demoBase, true);
 export const tasks = [
-  { id: "weigh", title: "Pesagem do lote 04", area: "Manejo", time: "08:00" },
+  {
+    id: "weigh",
+    title: `Pesagem do lote ${demoBase.lots[0].code}`,
+    area: "Manejo",
+    time: "08:00",
+  },
   {
     id: "pasture",
     title: "Rotação de pastagem",

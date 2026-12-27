@@ -9,19 +9,19 @@ import {
 } from "lucide-react";
 import { HerdDistribution } from "@/components/HerdDistribution";
 import type { HerdDistributionData } from "@/lib/herdDistribution";
-import { phases } from "./demo";
+import { demoTotals } from "./demo";
 
 interface Props {
   data: HerdDistributionData;
   simulation: string[] | null;
-  onChange: (values: string[] | null) => void;
+  onChange?: (values: string[] | null) => void;
 }
 
 // As edições pertencem apenas à demonstração, sem acesso à sessão ou à fila.
 export function Composition({ data, simulation, onChange }: Props) {
   const [unit, setUnit] = useState("Cabeças");
   function restore() {
-    onChange(phases.map(([, count]) => String(count)));
+    onChange?.(demoTotals.phases.map(([, count]) => String(count)));
   }
 
   function controls(index: number, name: string, count: number) {
@@ -29,7 +29,7 @@ export function Composition({ data, simulation, onChange }: Props) {
     const values = simulation;
     function update(value: string) {
       if (!/^\d{0,6}$/.test(value)) return;
-      onChange(values.map((v, i) => (i === index ? value : v)));
+      onChange?.(values.map((v, i) => (i === index ? value : v)));
     }
     return (
       <div className="phase-counter">
@@ -84,25 +84,27 @@ export function Composition({ data, simulation, onChange }: Props) {
         byHead={unit === "Cabeças"}
         renderCount={simulation ? controls : undefined}
       />
-      <div className="simulation">
-        <button
-          type="button"
-          aria-expanded={!!simulation}
-          onClick={() => (simulation ? onChange(null) : restore())}
-        >
-          {simulation ? (
-            <ChevronUp size={17} />
-          ) : (
-            <SlidersHorizontal size={17} />
-          )}
-          {simulation ? "Encerrar" : "Simular distribuição"}
-        </button>
-        {simulation && (
-          <button type="button" onClick={restore}>
-            <RotateCcw size={16} /> Restaurar
+      {onChange && (
+        <div className="simulation">
+          <button
+            type="button"
+            aria-expanded={!!simulation}
+            onClick={() => (simulation ? onChange(null) : restore())}
+          >
+            {simulation ? (
+              <ChevronUp size={17} />
+            ) : (
+              <SlidersHorizontal size={17} />
+            )}
+            {simulation ? "Encerrar" : "Simular distribuição"}
           </button>
-        )}
-      </div>
+          {simulation && (
+            <button type="button" onClick={restore}>
+              <RotateCcw size={16} /> Restaurar
+            </button>
+          )}
+        </div>
+      )}
       {simulation && (
         <p className="simulation-note">
           Simulação local. Encerrar restaura os valores iniciais.

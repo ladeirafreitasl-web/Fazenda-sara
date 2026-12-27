@@ -17,23 +17,24 @@ it("identifica a demonstração e troca a unidade do gráfico", () => {
   const chart = within(
     screen.getByRole("region", { name: "Rebanho por fase" }),
   );
-  expect(chart.getByText("216").closest("strong")).toBeTruthy();
-  expect(chart.getByText("45%").closest("strong")).toBeNull();
+  expect(chart.getByText("3").closest("strong")).toBeTruthy();
+  expect(chart.getByText("50%").closest("strong")).toBeNull();
   fireEvent.change(screen.getByRole("combobox"), {
     target: { value: "Percentual" },
   });
-  for (const value of ["45%", "35%", "20%"])
+  for (const value of ["50%", "16,6%"])
     expect(chart.getByText(value).closest("strong")).toBeTruthy();
-  chart.getByText("216 cab.");
+  expect(chart.getAllByText("16,7%")).toHaveLength(2);
+  chart.getByText("3 cab.");
 });
 it("filtra tarefas e reinicia a demonstração ao remontar", () => {
   const { unmount } = render(<App Field={Field} />);
   fireEvent.click(screen.getAllByRole("checkbox")[0]);
-  screen.getByText("3");
+  expect(document.querySelector(".metric.tasks strong")?.textContent).toBe("3");
   fireEvent.click(screen.getByText("Só pendentes"));
   expect(screen.getAllByRole("checkbox")).toHaveLength(3);
   expect(
-    screen.queryByRole("checkbox", { name: /Pesagem do lote 04/ }),
+    screen.queryByRole("checkbox", { name: /Pesagem do lote D01/ }),
   ).toBeNull();
   unmount();
   render(<App Field={Field} />);
@@ -137,7 +138,7 @@ it("mostra somente as conclusões da sessão na ordem mais recente", () => {
   );
   const items = history.getAllByRole("listitem");
   expect(items).toHaveLength(2);
-  within(items[0]).getByText("Pesagem do lote 04");
+  within(items[0]).getByText("Pesagem do lote D01");
   within(items[1]).getByText("Rotação de pastagem");
   fireEvent.click(first);
   expect(screen.getAllByText(/^Conclusão de tarefa/)).toHaveLength(1);

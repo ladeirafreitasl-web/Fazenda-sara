@@ -1,4 +1,4 @@
-import type { Snapshot, RecordInput } from "../../domain/field";
+import { phases, type Snapshot, type RecordInput } from "../../domain/field";
 
 export const day = () => new Date().toISOString().slice(0, 10);
 export const date = (value?: string | null) =>
@@ -82,3 +82,18 @@ export const options = (items: (string | null | undefined)[]) =>
   Array.from(new Set(items.filter((v): v is string => !!v))).sort((a, b) =>
     a.localeCompare(b, "pt-BR"),
   );
+
+export function phaseTotals(stats: ReturnType<typeof indicators>) {
+  const totals = new Map<string, number>(phases.map((name) => [name, 0]));
+  for (const [name, count] of stats.phases) totals.set(name, count);
+  return [...totals];
+}
+export function panelTotals(base: Snapshot, showLots: boolean) {
+  const stats = indicators(base);
+  return {
+    phases: phaseTotals(stats),
+    lots: showLots ? stats.lots : null,
+    revision: base.seq,
+  };
+}
+export type PanelTotals = ReturnType<typeof panelTotals>;

@@ -868,22 +868,28 @@
   gap: 6px 12px;
 }
 .field-context {
-  padding: 14px 0 8px;
+  padding: 10px 0 3px;
   justify-content: space-between;
   color: var(--color-primary);
   font-weight: 620;
 }
-.embedded-field .field-nav {
-  display: flex;
+.field-ui.embedded-field .field-nav {
+  container: herd-tabs / inline-size;
+  display: grid;
+  grid-template-columns: none;
+  align-items: stretch;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
   gap: 4px;
   border: 0;
   border-bottom: 1px solid var(--line);
-  padding: 4px 0 10px;
+  padding: 3px 0 7px;
 }
 .embedded-field .field-nav button {
   color: var(--color-muted-foreground);
-  flex: 0 1 auto;
-  padding-inline: clamp(8px, 1vw, 16px);
+  padding: 5px 3px;
+  gap: 5px;
+  min-width: 0;
 }
 .embedded-field .field-nav button[aria-pressed="true"] {
   box-shadow: none;
@@ -893,7 +899,7 @@
   color: inherit;
 }
 .embedded-field main {
-  padding-top: 14px;
+  padding-top: 12px;
 }
 .embedded-field .quick-actions button {
   justify-content: start;
@@ -907,8 +913,133 @@
 .embedded-field .quick-actions button:hover {
   background: var(--mist);
 }
-.movement-start {
-  max-width: 440px;
+.embedded-field main:not(:has(.lot-hero)) {
+  gap: 12px;
+}
+.embedded-field .field-hero {
+  padding: 0;
+}
+.embedded-field .field-hero h1 {
+  margin-block: 2px;
+}
+.field-ui .sheet.movement-start {
+  padding: 14px 16px;
+}
+.movement-start .animal-picker {
+  max-width: 520px;
+}
+.field-ui .animal-picker {
+  position: relative;
+  min-width: 0;
+}
+.animal-query {
+  position: relative;
+}
+.field-ui .animal-query > svg {
+  position: absolute;
+  inset: 50% auto auto 12px;
+  transform: translateY(-50%);
+  color: var(--color-primary);
+  pointer-events: none;
+}
+.field-ui .animal-query input[type="search"] {
+  padding-left: 40px;
+}
+.field-ui .animal-picker .animal-options {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  width: 100%;
+  z-index: 5;
+  background: var(--paper);
+  border: 1px solid var(--color-input);
+  border-radius: var(--radius-control);
+  box-shadow: var(--shadow-card);
+  overflow: hidden;
+}
+.animal-options [role="listbox"] {
+  max-height: min(34dvh, 270px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.field-ui .animal-options button {
+  width: 100%;
+  justify-content: space-between;
+  gap: 6px;
+  border-radius: 0;
+  text-align: left;
+}
+.animal-options button small {
+  flex-shrink: 0;
+}
+.animal-options > small {
+  padding: 8px 12px;
+}
+.field-ui .animal-options button:is([aria-selected="true"], :hover) {
+  background: var(--mist);
+  color: var(--color-primary);
+}
+.weighing-log {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+  --spacing-section: 14px;
+  --card-padding: clamp(14px, 2vw, 22px);
+}
+.field-ui .sheet .weighing-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(128px, 0.36fr) auto;
+  align-items: end;
+  gap: 12px;
+}
+.field-ui .sheet .weighing-form > * {
+  margin: 0;
+  min-width: 0;
+}
+.weighing-form .primary {
+  min-height: 46px;
+}
+.weighing-log li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 1fr auto;
+  gap: 4px 12px;
+  align-items: center;
+  padding-block: 12px;
+  border-top: 1px solid var(--line);
+  font-variant-numeric: tabular-nums;
+}
+.weighing-log time {
+  color: var(--color-muted-foreground);
+  font-size: 14px;
+}
+.weighing-log li strong {
+  color: var(--color-primary);
+  text-align: right;
+}
+.weighing-log li b {
+  font-weight: 600;
+}
+@media (max-width: 760px) {
+  .field-ui .sheet .weighing-form {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .weighing-form .animal-picker {
+    grid-column: 1/-1;
+  }
+  .weighing-log li {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .weighing-log time {
+    grid-area: 2/1;
+  }
+  .weighing-log li strong {
+    grid-area: 1/2/3/3;
+  }
+}
+@media (max-width: 410px) {
+  .field-ui .sheet .weighing-form {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 @media (max-width: 760px) {
   .integrated-tools .tools button {
@@ -936,38 +1067,50 @@
     background: currentColor;
   }
 }
-@media (max-width: 700px) {
-  .embedded-field .field-nav {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 3px;
-  }
-  .embedded-field .field-nav button {
-    flex-direction: row;
-    gap: 4px;
-    padding: 4px 2px;
-  }
-  .embedded-field .field-nav button:nth-child(5) {
-    grid-column: span 2;
-  }
-  .embedded-field .field-context {
+@container herd-tabs (max-width: 800px) {
+  .field-ui.embedded-field .field-nav button {
+    flex-direction: column;
+    gap: 2px;
     font-size: 13px;
-  }
-  .embedded-field .field-nav button:last-child:nth-child(4) {
-    grid-column: span 2;
-  }
-  .embedded-field .field-nav:has(> button:nth-child(4):last-child) {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .embedded-field
-    .field-nav:has(> button:nth-child(4):last-child)
-    button:last-child {
-    grid-column: auto;
+    line-height: 1.2;
   }
 }
-@media (max-width: 360px) {
-  .embedded-field .field-nav button {
-    flex-direction: column;
+@media (max-width: 615px) {
+  .field-ui.embedded-field nav.field-nav[aria-label="Rebanho"] {
+    grid-auto-flow: row;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 3px;
+  }
+  .field-ui.embedded-field .field-nav button {
+    grid-column: span 2;
+    flex-direction: row;
+    gap: 4px;
+    padding-inline: 2px;
+  }
+  .field-ui.embedded-field
+    .field-nav:has(> button:nth-child(5))
+    button:nth-child(n + 4) {
+    grid-column: span 3;
+  }
+  .field-ui.embedded-field
+    .field-nav:has(> button:nth-child(4):last-child)
+    button,
+  .field-ui.embedded-field
+    .field-nav:has(> button:nth-child(2):last-child)
+    button {
+    grid-column: span 3;
+  }
+  .field-ui.embedded-field .field-context {
+    font-size: 13px;
+  }
+}
+@media (max-width: 365px) {
+  .field-ui.embedded-field .field-nav button {
+    font-size: 12px;
+    gap: 2px;
+  }
+  .field-ui.embedded-field .field-nav button svg {
+    width: 16px;
   }
   .integrated-tools .tools {
     gap: 0;

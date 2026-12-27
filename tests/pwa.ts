@@ -170,7 +170,8 @@ try {
   await click("Cadastrar no aparelho");
   await page.getByText(/Animal salvo no aparelho/).waitFor();
   await click("Pesagens");
-  await page.locator("select[name=animal]").selectOption({ index: 1 });
+  await page.getByRole("combobox", { name: "Animal", exact: true }).click();
+  await page.getByRole("option").first().click();
   await fill("kg", "375,250");
   await click("Registrar no aparelho");
   await page.getByText(/Pesagem salva no aparelho/).waitFor();
@@ -194,7 +195,7 @@ try {
   await demoPage.getByLabel("Animais em Recria").fill("240");
   assert.equal(
     await demoPage.locator(".chart-total strong").innerText(),
-    "552",
+    "245",
   );
   await demoPage.close();
   await pending.waitFor();

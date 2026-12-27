@@ -78,23 +78,27 @@ try {
       await page.setViewportSize({ width, height });
       await page.locator(".welcome h2").click();
       await checkScreen(page, "dashboard-" + label + "-" + theme);
-      const colors = await page.locator(".chart-key li").evaluateAll((rows) =>
-        rows.map((row) => {
-          const arc = document.querySelector(
-            `.phase-chart circle[data-phase="${row.getAttribute("data-phase")}"]`,
-          )!;
-          const dot = getComputedStyle(
-            row.querySelector(".phase-name")!,
-            "::before",
-          );
-          const bar = getComputedStyle(row.querySelector(".phase-track span")!);
-          return [
-            getComputedStyle(arc).stroke,
-            dot.backgroundColor,
-            bar.backgroundColor,
-          ];
-        }),
-      );
+      const colors = await page
+        .locator('.chart-key li:not([data-phase="Sem informação"])')
+        .evaluateAll((rows) =>
+          rows.map((row) => {
+            const arc = document.querySelector(
+              `.phase-chart circle[data-phase="${row.getAttribute("data-phase")}"]`,
+            )!;
+            const dot = getComputedStyle(
+              row.querySelector(".phase-name")!,
+              "::before",
+            );
+            const bar = getComputedStyle(
+              row.querySelector(".phase-track span")!,
+            );
+            return [
+              getComputedStyle(arc).stroke,
+              dot.backgroundColor,
+              bar.backgroundColor,
+            ];
+          }),
+        );
       assert.deepEqual(
         colors.map(([arc]) => arc),
         theme === "claro"
@@ -160,15 +164,16 @@ try {
       const recria = page.getByLabel("Animais em Recria");
       await recria.fill("240");
       await recria.blur();
-      assert.equal(await page.locator(".herd-total strong").innerText(), "552");
+      assert.equal(await page.locator(".herd-total strong").innerText(), "245");
       assert.equal(
         await page.locator(".chart-total strong").innerText(),
-        "552",
+        "245",
       );
       assert.deepEqual(await page.locator(".edit-percent").allTextContents(), [
-        "39,1%",
-        "43,5%",
-        "17,4%",
+        "1,2%",
+        "98%",
+        "0,4%",
+        "0,4%",
       ]);
       await checkScreen(page, "simulacao-" + label + "-" + theme);
       if (label === "compacto" || label === "paisagem") {
@@ -188,8 +193,8 @@ try {
       await press("Diminuir Cria");
       await press("Aumentar Engorda");
       await press("Restaurar");
-      assert.equal(await recria.inputValue(), "168");
-      assert.equal(await page.locator(".herd-total strong").innerText(), "480");
+      assert.equal(await recria.inputValue(), "1");
+      assert.equal(await page.locator(".herd-total strong").innerText(), "6");
       await press("Encerrar");
       await page.evaluate(() => scrollTo(0, 0));
       const checkNavigation = async () => {
@@ -245,17 +250,17 @@ try {
   await checkTheme(page, "dark");
   await page.getByRole("button", { name: "Simular distribuição" }).click();
   await page.getByLabel("Animais em Cria").fill("0");
-  assert.equal(await page.locator(".chart-total strong").innerText(), "264");
+  assert.equal(await page.locator(".chart-total strong").innerText(), "3");
   await page.emulateMedia({ colorScheme: "light" });
   await checkTheme(page, "dark");
   await chooseTheme(page, "Automático");
   await checkTheme(page, "light");
-  assert.equal(await page.locator(".chart-total strong").innerText(), "264");
+  assert.equal(await page.locator(".chart-total strong").innerText(), "3");
   await page.emulateMedia({ colorScheme: "dark" });
   await checkTheme(page, "dark");
   await page.reload();
   await checkTheme(page, "dark");
-  assert.equal(await page.locator(".chart-total strong").innerText(), "480");
+  assert.equal(await page.locator(".chart-total strong").innerText(), "6");
   await page.emulateMedia({ colorScheme: "light" });
   await checkTheme(page, "light");
   await other.emulateMedia({ colorScheme: "dark" });

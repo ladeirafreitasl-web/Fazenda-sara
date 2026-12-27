@@ -477,7 +477,9 @@ export function Lots(props: Props) {
                   )}
                   <HerdList
                     animals={members}
-                    lotWeights={props.view.weights}
+                    inLot
+                    weights={props.view.weights}
+                    timeZone={props.timeZone}
                     scope={scope}
                     data={data}
                     select={select}

@@ -837,6 +837,9 @@
   .header-inner {
     padding-inline: 4px;
   }
+  .header-inner :is(.icon-button, .appearance-trigger) {
+    width: 44px;
+  }
   .demo-badge {
     font-size: 11px;
     gap: 6px;

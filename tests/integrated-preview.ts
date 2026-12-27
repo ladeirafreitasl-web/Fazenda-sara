@@ -53,10 +53,27 @@ try {
         320, 360, 390, 540, 700, 768, 834, 1024, 1280, 1440,
       ]) {
         await p.setViewportSize({ width, height: 900 });
+        if (area === "rebanho") {
+          const rows = await p
+            .locator(".embedded-field .field-nav button")
+            .evaluateAll((buttons) => {
+              const counts = new Map<number, number>();
+              for (const b of buttons) {
+                const y = b.getBoundingClientRect().top;
+                counts.set(y, (counts.get(y) ?? 0) + 1);
+              }
+              return [...counts.values()];
+            });
+          assert.deepEqual(
+            rows,
+            width <= 615 ? [3, 2] : [5],
+            "Distribuição da navegação em " + width,
+          );
+        }
         const over = await p.evaluate(() =>
           [
             ...document.querySelectorAll<HTMLElement>(
-              ".header-inner,.field-ui,.quick-field,.field-nav,.lot-board,.lot-board *, .field-hero,.ledger,.ledger button,.sync-center,.sync-center section",
+              ".weighing-log,.weighing-form,.animal-picker,.header-inner,.field-ui,.quick-field,.field-nav,.lot-board,.lot-board *, .field-hero,.ledger,.ledger button,.sync-center,.sync-center section",
             ),
           ]
             .filter(
@@ -93,6 +110,17 @@ try {
     await checkTheme(p, dark ? "dark" : "light");
     await p.locator(".herd-total").waitFor();
     await p.setViewportSize({ width: 1280, height: 870 });
+    const counts = async (area: string) =>
+      p.locator(area + " .chart-key strong").allTextContents();
+    assert.deepEqual(await counts(".dashboard"), ["3", "1", "1", "1"]);
+    assert.equal(
+      await p.locator(".dashboard .herd-total strong").innerText(),
+      "6",
+    );
+    assert.equal(
+      await p.locator(".dashboard .metric:not(.tasks) strong").innerText(),
+      "3",
+    );
     await inspect("painel");
     await p.setViewportSize({ width: 834, height: 1112 });
     await p.getByRole("button", { name: /Central de sincronização/ }).tap();
@@ -130,8 +158,26 @@ try {
     await visit("Rebanho");
     await p.getByRole("heading", { name: "Visão geral do rebanho" }).waitFor();
     assert(!(await p.locator(".herd-total").isVisible()));
+    assert.deepEqual(
+      await counts(".embedded-field"),
+      await counts(".dashboard"),
+    );
     await inspect("rebanho");
     await p.locator(".field-nav button").filter({ hasText: "Animais" }).tap();
+    const general = p.locator(".herd-directory");
+    assert.equal(await general.locator("button.herd-row").count(), 6);
+    const row = general.locator("button.herd-row").filter({ hasText: "D-104" });
+    await row.getByText("310,3 kg").waitFor();
+    await row.getByText("Cedro").waitFor();
+    await general.getByText("Sem peso").waitFor();
+    await inspect("animais");
+    await p.setViewportSize({ width: 390, height: 844 });
+    await p.screenshot({
+      path: dir + "/shots/animais-celular-" + theme + ".png",
+      fullPage: true,
+      animations: "disabled",
+    });
+    await p.setViewportSize({ width: 834, height: 1112 });
     await p.getByRole("searchbox", { name: "Buscar animal" }).fill("D-101");
 
     await p.locator("button.herd-row:visible").first().tap();
@@ -157,11 +203,49 @@ try {
     await inspect("integrantes");
     await tap("Pesagens");
     await p.getByRole("heading", { name: "Histórico de pesagens" }).waitFor();
+    const stamps = await p
+      .locator(".weighing-log time")
+      .evaluateAll((times) =>
+        times.map((t) => Date.parse(t.getAttribute("datetime")!)),
+      );
+    assert(stamps.length > 1);
+    assert.deepEqual(
+      stamps,
+      [...stamps].sort((a, b) => b - a),
+    );
+    const picker = p.getByRole("combobox", { name: "Animal", exact: true });
+    await picker.fill("D-104");
+    await p.getByRole("option", { name: /D-104/ }).tap();
+    await p.locator("input[name=kg]").fill("320,50");
+    await inspect("pesagens");
+    await picker.fill("D-102");
+    assert(
+      await p
+        .getByRole("button", { name: "Registrar no aparelho" })
+        .isDisabled(),
+    );
+    await picker.press("Enter");
+    assert(
+      await p
+        .getByRole("button", { name: "Registrar no aparelho" })
+        .isEnabled(),
+    );
     await p
       .locator(".field-nav button")
       .filter({ hasText: "Movimentações" })
       .tap();
     await inspect("movimentos");
+    const moveFilter = p.getByRole("searchbox", {
+      name: "Buscar animal nas movimentações",
+    });
+    await moveFilter.fill("D-106");
+    await tap("Nova movimentação");
+    await p.getByRole("combobox", { name: /Selecione o animal/ }).fill("D-101");
+    await p.getByRole("option", { name: /D-101/ }).tap();
+    await p.getByRole("heading", { name: "Brinco D-101" }).waitFor();
+    await p.getByRole("button", { name: "Registrar movimentação" }).waitFor();
+    await p.locator(".field-hero button").first().tap();
+    assert.equal(await moveFilter.inputValue(), "D-106");
     await visit("Caderno de campo");
     await inspect("caderno", false);
     await tap("Consultar animais");

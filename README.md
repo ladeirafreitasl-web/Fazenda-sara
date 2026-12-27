@@ -1,6 +1,6 @@
 # AGROPECUÁRIA VALE DAS ARARAS
 
-Gestão de pecuária de corte em ciclo completo. O painel da Agropecuária Vale das Araras roda em modo de demonstração local, sem autenticação. Todos os números e tarefas são exemplos sintéticos. A lista de atividades recentes mostra as tarefas concluídas na sessão, da mais recente à mais antiga. Desmarcar uma tarefa também a remove dessa lista. As alterações ficam em memória. Atualizar a página reinicia a demonstração. Os menus Rebanho, Manejo e Administração oferecem acesso à área operacional. Os demais descrevem recursos planejados.
+Gestão de pecuária de corte em ciclo completo. Antes do desbloqueio, o painel da Agropecuária Vale das Araras apresenta exemplos sintéticos. O HTML de avaliação usa a mesma amostra no dashboard e no Rebanho. Na aplicação, ao desbloquear o cofre autorizado, o painel passa a exibir apenas indicadores da base confirmada. O simulador e as tarefas de demonstração ficam indisponíveis. Na demonstração, a lista de atividades recentes mostra as tarefas concluídas na sessão, da mais recente à mais antiga. Desmarcar uma tarefa também a remove dessa lista. As alterações ficam em memória. Atualizar a página reinicia a demonstração. Os menus Rebanho, Manejo e Administração oferecem acesso à área operacional. Os demais descrevem recursos planejados.
 
 ## Etapa 09.1-B · Rebanho e sincronização
 

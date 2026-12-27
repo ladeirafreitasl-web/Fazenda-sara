@@ -1,10 +1,11 @@
+import { panelTotals } from "./herd";
 import { AppearanceSettings } from "@/components/AppearanceSettings";
-import { useEffect, useState, type FormEvent } from "react";
+import { useLayoutEffect, useEffect, useState, type FormEvent } from "react";
 import { z } from "zod";
 import { LockKeyhole, ShieldCheck } from "lucide-react";
 import { Brand, Relief } from "../../components/Identity";
 import { Card, CardTitle } from "../../components/ui/card";
-import { type Session } from "../../domain/field";
+import { canStore, type Session } from "../../domain/field";
 import {
   Vault,
   blockLocal,
@@ -48,6 +49,15 @@ export default function Field({ shell }: FieldProps) {
   const [property, setProperty] = useState("");
   const [vault, setVault] = useState<Vault>();
   const [data, setData] = useState<Payload>();
+  // O painel recebe somente totais da última cópia confirmada. A fila continua no cofre.
+  const onConfirmed = shell?.onConfirmed;
+  const base = data?.base;
+  useLayoutEffect(() => {
+    if (!vault || !base || !onConfirmed || !canStore(vault.scope, "animals"))
+      return;
+    onConfirmed(panelTotals(base, canStore(vault.scope, "lots")));
+    return () => onConfirmed();
+  }, [vault, base, onConfirmed]);
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
   const [retry, setRetry] = useState(false);

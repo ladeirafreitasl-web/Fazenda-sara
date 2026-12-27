@@ -16,7 +16,7 @@ import {
 } from "@/components/FarmIcons";
 import { canStore, type Snapshot, type Scope } from "../../domain/field";
 import { canWrite } from "../../sync/field";
-import { lotLabels, kg, movementClock } from "./fieldFormat";
+import { lotLabels, kg, movementClock, newestWeights } from "./fieldFormat";
 import { type Animal, recordOf, date, sexName, day } from "./herd";
 import type { Save } from "./AnimalForm";
 
@@ -85,7 +85,9 @@ export function AnimalProfile({
   const [exit, setExit] = useState(false);
   const active = a.status === "active",
     r = a.record;
-  const weights = view.weights.filter((w) => w.animal_id === a.id);
+  const weights = newestWeights(
+    view.weights.filter((w) => w.animal_id === a.id),
+  );
   const tags = view.tags.filter((t) => t.animal_id === a.id).reverse();
   const moves = view.moves.filter((m) => m.animal_id === a.id).reverse();
   const lot = lotLabels(view.lots);
@@ -312,7 +314,7 @@ export function AnimalProfile({
               {!weights.length && <p>Nenhuma pesagem registrada.</p>}
               {weights.map((w) => (
                 <p key={w.id}>
-                  {date(w.occurred_at)} ·{" "}
+                  {moveWhen(w.occurred_at)} ·{" "}
                   <strong>{kg(Number(w.weight_kg))} kg</strong>
                 </p>
               ))}

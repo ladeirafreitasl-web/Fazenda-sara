@@ -8,6 +8,10 @@ const click = (p: Page, name: string) =>
   p.getByRole("button", { name, exact: true }).click();
 const fill = (p: Page, name: string, value: string) =>
   p.locator("input:visible[name=" + name + "]").fill(value);
+async function choose(p: Page) {
+  await p.getByRole("combobox", { name: "Animal", exact: true }).click();
+  await p.getByRole("option").first().click();
+}
 const tab = (p: Page, name: string) =>
   p.locator(".field-nav button").filter({ hasText: name }).click();
 
@@ -90,7 +94,7 @@ export async function testPair(
       [a, b].map(async (p, i) => {
         await p.context().setOffline(true);
         await tab(p, "Pesagens");
-        await p.selectOption("select[name=animal]:visible", { index: 1 });
+        await choose(p);
         await fill(p, "kg", i ? "311,50" : "306,125");
         await click(p, "Registrar no aparelho");
         await p.getByText("Pesagem salva no aparelho.").first().waitFor();
@@ -121,12 +125,22 @@ export async function testPair(
     assert.equal(await after.locator(".issue-toggle").count(), 0);
     await click(b, "Fechar central");
     await b.context().setOffline(true);
-    await b.selectOption("select[name=animal]:visible", { index: 1 });
+    await choose(b);
     await fill(b, "kg", "321");
     await click(b, "Registrar no aparelho");
     await b.getByText("Pesagem salva no aparelho.").first().waitFor();
     await b.getByRole("link", { name: "Visão geral", exact: true }).click();
     await b.locator(".herd-total").waitFor();
+    assert.equal(await b.locator(".herd-total strong").innerText(), "1");
+    assert.equal(
+      await b.locator(".dashboard .simulation, .dashboard .task-list").count(),
+      0,
+    );
+    await b.locator(".metric").getByText("Sem acesso").waitFor();
+    await b
+      .locator(".dashboard")
+      .getByText(/Revisão confirmada/)
+      .waitFor();
     assert.equal(await b.locator(".field-nav:visible").count(), 0);
     await revoke();
     await b.context().setOffline(false);
