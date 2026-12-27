@@ -1,5 +1,7 @@
 # Agropecuária Vale das Araras · Etapa 09.1-C
 
+> Esta é a entrega original da 09.1-C. Consulte o [refinamento da ficha, prévia atual e resultados dos testes](etapa-09.1-c-refinamento.md) para a avaliação atual.
+
 Base `32a6588`. A etapa B está encerrada tecnicamente. Permanecem as limitações do piloto em campo e a necessidade de autorização separada para qualquer implantação.
 
 ## Roteiro de avaliação no tablet

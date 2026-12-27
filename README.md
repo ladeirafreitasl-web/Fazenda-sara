@@ -2,6 +2,12 @@
 
 Gestão de pecuária de corte em ciclo completo. Antes do desbloqueio, o painel da Agropecuária Vale das Araras apresenta exemplos sintéticos. O HTML de avaliação usa a mesma amostra no dashboard e no Rebanho. Na aplicação, ao desbloquear o cofre autorizado, o painel passa a exibir apenas indicadores da base confirmada. O simulador e as tarefas de demonstração ficam indisponíveis. Na demonstração, a lista de atividades recentes mostra as tarefas concluídas na sessão, da mais recente à mais antiga. Desmarcar uma tarefa também a remove dessa lista. As alterações ficam em memória. Atualizar a página reinicia a demonstração. Os menus Rebanho, Manejo e Administração oferecem acesso à área operacional. Os demais descrevem recursos planejados.
 
+## Etapa 09.1-C · Refinamento para avaliação
+
+Em **Rebanho → Animais**, a ficha distingue datas exatas e estimadas, nascimento desconhecido e idade aproximada na data de referência. As datas antigas mantêm a precisão não informada. Confira **D-104** para a idade e **D-101** para a evolução do peso e o ganho médio diário. A prévia abre no dashboard e usa apenas dados de demonstração.
+
+[Prévia HTML autocontida](galeria/fichas/refinamento/Vale-das-Araras-09.1-C.html) · [ZIP para tablet](galeria/fichas/refinamento/Vale-das-Araras-09.1-C.zip) · [Roteiro, relatório e testes](docs/etapa-09.1-c-refinamento.md) · [Capturas nos dois temas](galeria/fichas/refinamento/capturas)
+
 ## Etapa 09.1-C · Identificações e ficha individual
 
 Abra **Rebanho → Animais** para consultar a ficha. A nova aba **Identificações** registra brinco visual, eletrônico, chip RFID e identificação alternativa. A pesquisa inclui valores anteriores. O código permanente é independente das trocas. A ficha separa o desempenho confirmado das operações pendentes e dos conflitos.
