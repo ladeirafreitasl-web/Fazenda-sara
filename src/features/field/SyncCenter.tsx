@@ -1,3 +1,4 @@
+import { lotActions, lotKeys, lotLabelsByField } from "@/domain/lot";
 import {
   typeNames,
   describeChange,
@@ -30,8 +31,13 @@ const labels: Record<Command["kind"], string> = {
   movements: "Movimentação",
   weights: "Pesagem",
   lots: "Cadastro de lote",
+  lot_change: "Alteração de lote",
 };
 const reasons: Record<string, string> = {
+  lot_occupied: "O lote recebeu animais. Confira os vínculos em Movimentações.",
+  lot_name: "Outro lote ativo já utiliza este nome.",
+  lot_state:
+    "A situação do lote mudou ou a data é incompatível com o histórico.",
   version: "O registro foi alterado em outro aparelho ou encerrado.",
   integrity: "O dado não é compatível com os registros confirmados.",
   dependency: "Esta operação depende de outra proposta que não foi confirmada.",
@@ -63,6 +69,21 @@ function compare(cmd: Command, base: Snapshot, stamp: (at: string) => string) {
   let reason = "";
   const row = (key: string, local?: string | null, remote?: string | null) =>
     rows.push([key, local || "—", remote || "Sem informação"]);
+  if (cmd.kind === "lot_change") {
+    const lot = base.lots.find((l) => l.id === id),
+      d = cmd.data;
+    row(
+      "Operação",
+      lotActions[d.action],
+      lot ? (lot.active ? "Ativo" : "Encerrado") : null,
+    );
+    row("Versão", d.base_version, lot?.version);
+    if (d.action === "edit") {
+      for (const key of lotKeys)
+        row(lotLabelsByField[key], d.detail[key], lot?.[key]);
+    } else row("Justificativa", d.reason, "—");
+    return { rows, name: label(id), reason };
+  }
   if (cmd.kind === "lots") {
     const l = base.lots.find((l) => l.code === cmd.data.code);
     row("Lote", cmd.data.code + " · " + cmd.data.name, l ? label(l.id) : null);
@@ -269,7 +290,10 @@ function ReviewPanel({
     const active = expanded === c.op_id;
     const filed = "submitted" in issue;
     const facts = active ? compare(c, data.base, stamp) : null;
-    const summary = mainTags.get(target(c))?.value;
+    const summary =
+      c.kind === "lot_change"
+        ? lotLabels(data.base.lots)(c.data.id)
+        : mainTags.get(target(c))?.value;
     return (
       <article key={c.op_id} className="sync-issue">
         <button
@@ -279,7 +303,10 @@ function ReviewPanel({
         >
           <span>
             <b>
-              {labels[c.kind]} ·{" "}
+              {c.kind === "lot_change"
+                ? lotActions[c.data.action] + " de lote"
+                : labels[c.kind]}{" "}
+              ·{" "}
               {summary ?? (c.kind === "lots" ? c.data.code : short(target(c)))}
             </b>
             <small>
@@ -473,7 +500,11 @@ function ReviewPanel({
                 : c.depends_on
                   ? "Aguarda operação anterior"
                   : "Pendente"}{" "}
-              · {labels[c.kind]} · {short(target(c))} · {stamp(c.occurred_at)}
+              ·{" "}
+              {c.kind === "lot_change"
+                ? lotActions[c.data.action] + " de lote"
+                : labels[c.kind]}{" "}
+              · {short(target(c))} · {stamp(c.occurred_at)}
             </p>
           ))}
         </details>

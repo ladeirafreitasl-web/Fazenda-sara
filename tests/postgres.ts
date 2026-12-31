@@ -336,7 +336,171 @@ try {
   console.log(
     "Mesmo código em dois animais e tipos simultâneos · uma única atribuição e nenhuma alteração parcial.",
   );
-  await permissions(allowed, access);
+  // Duas sessões do PostgreSQL, dois usuários e dois aparelhos, no mesmo bloqueio de propriedade.
+  const lotAccess = await permissions(allowed, [
+    ...access,
+    "lots.read",
+    "lots.offline",
+    "lots.edit",
+    "movements.read",
+    "movements.offline",
+    "movements.create",
+  ]);
+  const lotCommand = (
+    kind: string,
+    data: postgres.JSONValue,
+    offset: number,
+    employee = false,
+  ) => ({
+    ...command,
+    op_id: id(),
+    kind,
+    data,
+    occurred_at: new Date(Date.now() + offset).toISOString(),
+    ...(employee
+      ? {
+          actor_id: staff.user,
+          device_id: staff.device,
+          access_revision: "1." + lotAccess + ".1",
+        }
+      : {}),
+  });
+  const runLot = (cmd: ReturnType<typeof lotCommand>) =>
+    sql.begin(async (tx) => {
+      await tx`set local role authenticated`;
+      await tx`select set_config('request.jwt.claims',${cmd.actor_id === user ? claims : staffClaims},true)`;
+      const [r] = await tx`select api.push_field(${tx.json(cmd)}) as receipt`;
+      return r.receipt;
+    });
+  const lotId = id();
+  const makeLot = lotCommand(
+    "lots",
+    { id: lotId, code: "LT1", name: "Porteira" },
+    -5000,
+  );
+  assert.equal((await runLot(makeLot)).status, "applied");
+  const edit = (name: string, employee = false) =>
+    lotCommand(
+      "lot_change",
+      {
+        id: lotId,
+        action: "edit",
+        base_version: "1",
+        detail: {
+          name,
+          purpose: "Seleção",
+          description: null,
+          category: "Novilhas",
+          phase: "Recria",
+          notes: null,
+        },
+      },
+      -3000,
+      employee,
+    );
+  const editPair = [edit("Norte"), edit("Sul", true)];
+  const replies = await Promise.all(editPair.map(runLot));
+  assert.deepEqual(replies.map((r) => r.status).sort(), [
+    "applied",
+    "conflict",
+  ]);
+  for (const [i, op] of editPair.entries())
+    assert.deepEqual(await runLot(op), replies[i]);
+  const close = (employee = false) =>
+    lotCommand(
+      "lot_change",
+      {
+        id: lotId,
+        action: "close",
+        base_version: "2",
+        reason: "Fim do período",
+        confirmed: true,
+      },
+      0,
+      employee,
+    );
+  await assert.rejects(runLot(close(true)), { code: "42501" });
+  const mover = {
+    ...command,
+    op_id: id(),
+    data: { ...command.data, id: id() },
+  };
+  assert.equal((await push(mover)).status, "applied");
+  const movement = lotCommand(
+    "movements",
+    {
+      id: id(),
+      animal_id: mover.data.id,
+      base_version: "1",
+      from_lot_id: null,
+      to_lot_id: lotId,
+      reason: "Entrada concorrente",
+    },
+    -1000,
+    true,
+  );
+  const ending = close();
+  const race = await Promise.all([runLot(ending), runLot(movement)]);
+  assert.deepEqual(race.map((r) => r.status).sort(), ["applied", "conflict"]);
+  const [cycle] =
+    await sql`select closed_at is not null as closed, (select count(*)::int from core.lot_memberships
+    where lot_id=${lotId} and upper_inf(valid_period)) as members from core.lots where id=${lotId}`;
+  assert.equal(cycle.closed, race[0].status === "applied");
+  assert.equal(cycle.members, cycle.closed ? 0 : 1);
+  if (!cycle.closed) {
+    assert.equal(race[0].reason, "lot_occupied");
+    assert.equal(
+      (
+        await runLot(
+          lotCommand(
+            "movements",
+            {
+              id: id(),
+              animal_id: mover.data.id,
+              base_version: "2",
+              from_lot_id: lotId,
+              to_lot_id: null,
+              reason: "Saída explícita",
+            },
+            1000,
+          ),
+        )
+      ).status,
+      "applied",
+    );
+    assert.equal(
+      (
+        await runLot({
+          ...close(),
+          occurred_at: new Date(Date.now() + 2000).toISOString(),
+        })
+      ).status,
+      "applied",
+    );
+  }
+  const reopen = lotCommand(
+    "lot_change",
+    {
+      id: lotId,
+      action: "reopen",
+      base_version: "3",
+      reason: "Novo período",
+      confirmed: true,
+    },
+    3000,
+  );
+  const reopened = await runLot(reopen);
+  assert.equal(reopened.status, "applied");
+  assert.deepEqual(await runLot(reopen), reopened);
+  const [checks] = await sql`select
+    (select count(*)::int from core.lot_changes where lot_id=${lotId}) as logs,
+    (select count(*)::int from private.audit_log where entity_id=${lotId} and action in ('lot_close','lot_reopen','lot_edit')) as audit,
+    (select count(*)::int from core.lot_memberships where lot_id=${lotId} and upper_inf(valid_period)) as members`;
+  assert.deepEqual({ ...checks }, { logs: 3, audit: 3, members: 0 });
+  console.log(
+    "Lotes · duas edições concorrentes, entrada simultânea ao encerramento, restrição de acesso, reenvio e reativação sem vínculos passaram.",
+  );
+  await permissions(lotAccess, access);
   await assert.rejects(push(stale, staffClaims), { code: "42501" });
   const [result] =
     await sql`select count(*)::int as n, min(weight_kg)::float as kg,

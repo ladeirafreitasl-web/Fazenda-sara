@@ -8,6 +8,8 @@ const labels: Record<string, string> = {
   animals: "Animais",
   weights: "Pesagens",
   lots: "Lotes",
+  close: "encerrar",
+  reopen: "reativar",
   movements: "Movimentações",
   identifications: "Identificações",
   read: "consultar",
@@ -94,10 +96,12 @@ export function Team({ session, p }: { session: Session; p: string }) {
                   value={right}
                   defaultChecked={member.permissions.includes(right)}
                 />{" "}
-                {right
-                  .split(".")
-                  .map((part) => labels[part])
-                  .join(" · ")}
+                {right === "lots.edit"
+                  ? "Lotes · editar"
+                  : right
+                      .split(".")
+                      .map((part) => labels[part])
+                      .join(" · ")}
               </label>
             ))}
           </fieldset>

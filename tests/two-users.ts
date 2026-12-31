@@ -18,7 +18,7 @@ const tab = (p: Page, name: string) =>
 async function sync(p: Page) {
   await p.getByRole("button", { name: /Central de sincronização/ }).click();
   const panel = p.getByRole("dialog", { name: "Central de sincronização" });
-  const end = p.waitForResponse("**/api/sync/animals-v2");
+  const end = p.waitForResponse("**/api/sync/animals-v3");
   await click(p, "Sincronizar");
   assert.equal((await end).status(), 200);
   await panel.getByText(/Sincronização (confirmada|com conflitos)/).waitFor();

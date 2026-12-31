@@ -1,3 +1,4 @@
+import { lotSchema, lotEvent, lotChange, phases } from "./lot";
 import { birthSchema, validBirth, validRecordBirth } from "./birth";
 import { z } from "zod";
 
@@ -24,7 +25,7 @@ export const scopeSchema = z.strictObject({
   permissions: z.array(z.string()),
 });
 export type Scope = z.infer<typeof scopeSchema>;
-export const phases = ["Cria", "Recria", "Engorda"] as const;
+export { phases };
 const nullableText = z.string().min(1).max(80).nullable();
 const profile = {
   ...birthSchema.shape,
@@ -113,17 +114,8 @@ const extras = {
     )
     .max(10000)
     .default([]),
-  lots: z
-    .array(
-      z.strictObject({
-        id,
-        name: z.string(),
-        code: z.string(),
-        active: z.boolean(),
-      }),
-    )
-    .max(2000)
-    .default([]),
+  lots: z.array(lotSchema).max(2000).default([]),
+  lot_events: z.array(lotEvent).max(10000).optional(),
   moves: z
     .array(z.strictObject({ ...move, ...author, at: instant }))
     .max(10000)
@@ -165,6 +157,11 @@ const envelope = {
   depends_on: id.nullable(),
 };
 export const commandSchema = z.discriminatedUnion("kind", [
+  z.strictObject({
+    ...envelope,
+    kind: z.literal("lot_change"),
+    data: lotChange,
+  }),
   z.strictObject({
     ...envelope,
     kind: z.literal("identifications"),

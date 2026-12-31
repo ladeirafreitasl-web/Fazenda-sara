@@ -170,6 +170,7 @@ export function createApp({
         res.json(ref);
         break;
       }
+      case "/sync/reviews-v2":
       case "/sync/reviews": {
         const args = pullSchema.parse(req.body);
         const rows = reviewSchema
@@ -177,7 +178,11 @@ export function createApp({
           .parse(await rpc("field_reviews", args));
         if (rows.some((r) => r.command.property_id !== args.p))
           throw new Failure(403);
-        res.json(rows);
+        res.json(
+          req.path === "/sync/reviews"
+            ? rows.filter((r) => r.command.kind !== "lot_change")
+            : rows,
+        );
         break;
       }
       case "/sync/keep": {
@@ -206,19 +211,22 @@ export function createApp({
         res.json(receiptSchema.parse(await rpc("push_field", { cmd })));
         break;
       }
+      case "/sync/animals-v3":
       case "/sync/animals-v2":
       case "/sync/animals":
       case "/sync/herd":
       case "/sync/pull":
         {
           const result = await rpc(
-            req.path === "/sync/animals-v2"
-              ? "animal_snapshot_with_age"
-              : req.path === "/sync/animals"
-                ? "animal_snapshot"
-                : req.path === "/sync/herd"
-                  ? "herd_snapshot"
-                  : "field_snapshot",
+            req.path === "/sync/animals-v3"
+              ? "herd_with_lots"
+              : req.path === "/sync/animals-v2"
+                ? "animal_snapshot_with_age"
+                : req.path === "/sync/animals"
+                  ? "animal_snapshot"
+                  : req.path === "/sync/herd"
+                    ? "herd_snapshot"
+                    : "field_snapshot",
             pullSchema.parse(req.body),
           );
           snapshotSchema.parse(result);

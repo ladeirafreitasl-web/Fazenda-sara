@@ -1,3 +1,5 @@
+import { canChange, checkChange, confirmedChange, pendingLot } from "./lot";
+import { nameKey, type LotChange } from "../domain/lot";
 import { birthFields, sameBirth } from "../domain/birth";
 import {
   canStore,
@@ -31,6 +33,7 @@ export function target(cmd: Command) {
   return "animal_id" in cmd.data ? cmd.data.animal_id : cmd.data.id;
 }
 export function canWrite(scope: Scope, kind: Command["kind"]) {
+  if (kind === "lot_change") return false; // A ação específica é obrigatória.
   const resource =
     kind === "identifications" ||
     kind === "weights" ||
@@ -45,6 +48,11 @@ export function canWrite(scope: Scope, kind: Command["kind"]) {
     (kind !== "movements" || canStore(scope, "lots"))
   );
 }
+function permitted(scope: Scope, op: Command | Entry) {
+  return op.kind === "lot_change"
+    ? canChange(scope, op.data.action)
+    : canWrite(scope, op.kind);
+}
 export const canIdentify = (s: Scope) =>
   canStore(s, "identifications") &&
   s.permissions.includes("identifications.create");
@@ -53,6 +61,8 @@ export function projection({ base, outbox }: Payload) {
   const view = structuredClone(base);
   const animals = new Map(view.animals.map((a) => [a.id, a]));
   for (const op of outbox) {
+    // Até a confirmação, preservar a situação, o nome e os indicadores oficiais.
+    if (op.kind === "lot_change") continue;
     if (op.kind === "lots") {
       view.lots.push({ ...op.data, active: true });
       continue;
@@ -171,6 +181,7 @@ export function projection({ base, outbox }: Payload) {
   return view;
 }
 export type Entry =
+  | { kind: "lot_change"; data: LotChange }
   | ({ kind: "identifications"; animal_id: string } & IdentityChange)
   | { kind: "animals"; sex: "M" | "F"; born_on: string | null }
   | { kind: "weights"; animal_id: string; weight_kg: string }
@@ -190,7 +201,7 @@ function buildCommand(
   scope: Scope,
   nextId: () => string,
 ) {
-  if (!canWrite(scope, entry.kind)) throw new AccessDenied();
+  if (!permitted(scope, entry)) throw new AccessDenied();
   const view = projection(state);
   const animalId = "animal_id" in entry ? entry.animal_id : null;
   const animal = view.animals.find((a) => a.id === animalId);
@@ -280,7 +291,19 @@ function buildCommand(
       };
       break;
     }
+    case "lot_change": {
+      const issue = checkChange(state, entry.data, view.lots);
+      if (issue) throw new InvalidEntry(issue);
+      data = entry.data;
+      break;
+    }
     case "lots":
+      if (
+        view.lots.some(
+          (l) => l.active && nameKey(l.name) === nameKey(entry.name),
+        )
+      )
+        throw new InvalidEntry("Nome de lote ativo em uso.");
       if (view.lots.some((l) => l.code === entry.code))
         throw new InvalidEntry("Código de lote em uso.");
       data = { id, code: entry.code, name: entry.name };
@@ -289,7 +312,8 @@ function buildCommand(
       if (
         currentLot === entry.to_lot_id ||
         (entry.to_lot_id &&
-          !view.lots.some((l) => l.id === entry.to_lot_id && l.active))
+          (!view.lots.some((l) => l.id === entry.to_lot_id && l.active) ||
+            pendingLot(state, entry.to_lot_id)?.data.action === "close"))
       )
         throw new InvalidEntry("Escolha um lote de destino diferente.");
       data = {
@@ -429,13 +453,31 @@ function validatePull(snapshot: Snapshot, applied: Command[], minimum: bigint) {
         Number(w.weight_kg) !== Number(op.data.weight_kg)
       )
         throw Error("Pesagem sem confirmação");
+    } else if (op.kind === "lot_change") {
+      const event = snapshot.lot_events?.find((e) => e.op_id === op.op_id);
+      if (
+        !confirmedChange(op, event) ||
+        !snapshot.lots.some(
+          (l) =>
+            l.id === op.data.id &&
+            l.version &&
+            BigInt(l.version) > BigInt(op.data.base_version),
+        )
+      )
+        throw Error("Alteração do lote sem confirmação.");
     } else if (op.kind === "lots") {
       if (
         !snapshot.lots.some(
           (l) =>
             l.id === op.data.id &&
             l.code === op.data.code &&
-            l.name === op.data.name,
+            (l.name === op.data.name ||
+              snapshot.lot_events?.some(
+                (e) =>
+                  e.lot_id === l.id &&
+                  e.version === "2" &&
+                  e.before.name === op.data.name,
+              )),
         )
       )
         throw Error("Lote sem confirmação");
@@ -489,7 +531,7 @@ export async function synchronize(
         op.property_id !== scope.property_id ||
         op.device_id !== scope.device_id ||
         op.access_revision !== scope.access_revision ||
-        !canWrite(scope, op.kind) ||
+        !permitted(scope, op) ||
         ("tag" in op.data && op.data.tag && !canIdentify(scope))
       )
         throw new AccessDenied();
@@ -550,7 +592,8 @@ export async function synchronize(
       (!canStore(scope, "weights") && snapshot.weights.length) ||
       (!canStore(scope, "identifications") &&
         (snapshot.tags.length || snapshot.identity_events?.length)) ||
-      (!canStore(scope, "lots") && snapshot.lots.length) ||
+      (!canStore(scope, "lots") &&
+        (snapshot.lots.length || snapshot.lot_events?.length)) ||
       (!canStore(scope, "movements") && snapshot.moves.length)
     )
       throw new AccessDenied();
@@ -603,7 +646,7 @@ async function updateReviews(
         (c.actor_id !== scope.actor_id ||
           c.device_id !== scope.device_id ||
           c.access_revision !== scope.access_revision ||
-          !canWrite(scope, c.kind)))
+          !permitted(scope, c)))
     )
       throw new AccessDenied();
     if (decision) reviewed.add(c.op_id);

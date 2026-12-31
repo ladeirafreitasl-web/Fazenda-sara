@@ -1,3 +1,4 @@
+import { pendingLot } from "@/sync/lot";
 import { useState, type FormEvent } from "react";
 import { MoveRight, Archive } from "lucide-react";
 import { movementTab, sections } from "./profileSections";
@@ -395,7 +396,12 @@ export function AnimalProfile({
                       <select name="lot">
                         {a.lot && <option value="">Retirar do lote</option>}
                         {view.lots
-                          .filter((l) => l.active && l.id !== a.lot?.id)
+                          .filter(
+                            (l) =>
+                              l.active &&
+                              l.id !== a.lot?.id &&
+                              pendingLot(data, l.id)?.data.action !== "close",
+                          )
                           .map((l) => (
                             <option key={l.id} value={l.id}>
                               {l.name}
@@ -410,7 +416,15 @@ export function AnimalProfile({
                   </div>
                   <button
                     className="primary"
-                    disabled={busy || (!a.lot && !view.lots.length)}
+                    disabled={
+                      busy ||
+                      (!a.lot &&
+                        !view.lots.some(
+                          (l) =>
+                            l.active &&
+                            pendingLot(data, l.id)?.data.action !== "close",
+                        ))
+                    }
                   >
                     Registrar movimentação
                   </button>
