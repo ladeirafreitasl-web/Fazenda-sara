@@ -80,7 +80,11 @@ try {
           keys.privateKey,
         ),
       });
-    if (path === "/api/sync/reviews" || path === "/api/sync/reviews-v2")
+    if (
+      path === "/api/sync/reviews" ||
+      path === "/api/sync/reviews-v2" ||
+      path === "/api/sync/reviews-v3"
+    )
       return send([]);
     if (path === "/api/sync/push") {
       if (d.kind === "register") {
@@ -147,7 +151,11 @@ try {
         seq: String(animals.length + weights.length),
       });
     }
-    if (path === "/api/sync/animals-v2" || path === "/api/sync/animals-v3")
+    if (
+      path === "/api/sync/animals-v2" ||
+      path === "/api/sync/animals-v3" ||
+      path === "/api/sync/animals-v4"
+    )
       return send({
         animals,
         records,

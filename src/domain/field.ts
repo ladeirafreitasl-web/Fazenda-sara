@@ -1,3 +1,4 @@
+import { groupHeader, groupData } from "./group";
 import { lotSchema, lotEvent, lotChange, phases } from "./lot";
 import { birthSchema, validBirth, validRecordBirth } from "./birth";
 import { z } from "zod";
@@ -115,6 +116,7 @@ const extras = {
     .max(10000)
     .default([]),
   lots: z.array(lotSchema).max(2000).default([]),
+  groups: z.array(groupHeader).max(10000).optional(),
   lot_events: z.array(lotEvent).max(10000).optional(),
   moves: z
     .array(z.strictObject({ ...move, ...author, at: instant }))
@@ -157,6 +159,13 @@ const envelope = {
   depends_on: id.nullable(),
 };
 export const commandSchema = z.discriminatedUnion("kind", [
+  z
+    .strictObject({
+      ...envelope,
+      kind: z.literal("group_move"),
+      data: groupData,
+    })
+    .refine((c) => c.op_id === c.data.id),
   z.strictObject({
     ...envelope,
     kind: z.literal("lot_change"),

@@ -1,4 +1,12 @@
 import {
+  confirmedGroup,
+  destinationCreation,
+  groupProblems,
+  isGroup,
+  subjects,
+} from "./group";
+import type { GroupPlan } from "../domain/group";
+import {
   canChange,
   checkChange,
   confirmedChange,
@@ -39,6 +47,7 @@ export function target(cmd: Command) {
   return "animal_id" in cmd.data ? cmd.data.animal_id : cmd.data.id;
 }
 export function canWrite(scope: Scope, kind: Command["kind"]) {
+  if (kind === "group_move") return canWrite(scope, "movements");
   if (kind === "lot_change") return false; // A ação específica é obrigatória.
   const resource =
     kind === "identifications" ||
@@ -68,7 +77,7 @@ export function projection({ base, outbox }: Payload) {
   const animals = new Map(view.animals.map((a) => [a.id, a]));
   for (const op of outbox) {
     // Até a confirmação, preservar a situação, o nome e os indicadores oficiais.
-    if (op.kind === "lot_change") continue;
+    if (op.kind === "lot_change" || isGroup(op)) continue;
     if (op.kind === "lots") {
       view.lots.push({ ...op.data, active: true });
       continue;
@@ -187,6 +196,7 @@ export function projection({ base, outbox }: Payload) {
   return view;
 }
 export type Entry =
+  | { kind: "group_move"; plan: GroupPlan; at: string }
   | { kind: "lot_change"; data: LotChange }
   | ({ kind: "identifications"; animal_id: string } & IdentityChange)
   | { kind: "animals"; sex: "M" | "F"; born_on: string | null }
@@ -218,6 +228,17 @@ function buildCommand(
       state.conflicts.some((c) => target(c.command) === animalId))
   )
     throw new InvalidEntry("Animal encerrado ou com conflito pendente.");
+  if (
+    animalId &&
+    [
+      ...state.outbox,
+      ...state.conflicts.map((c) => c.command),
+      ...(state.reviews ?? []).filter((r) => !r.decision).map((r) => r.command),
+    ].some((o) => isGroup(o) && subjects(o).includes(animalId))
+  )
+    throw new InvalidEntry(
+      "Movimentação coletiva em análise. Sincronize e confira a ficha.",
+    );
   const preceding = state.outbox.filter((op) => target(op) === animalId).at(-1);
   const stamp = new Date(
     Math.max(Date.now(), preceding ? Date.parse(preceding.occurred_at) + 1 : 0),
@@ -240,6 +261,17 @@ function buildCommand(
     null;
   let data;
   switch (entry.kind) {
+    case "group_move": {
+      const errors = groupProblems(state, entry.plan, entry.at);
+      if (errors.length) throw new InvalidEntry(errors[0]);
+      return commandSchema.parse({
+        ...cmd,
+        occurred_at: entry.at,
+        depends_on:
+          destinationCreation(state, entry.plan.to_lot_id)?.op_id ?? null,
+        data: { ...entry.plan, id: cmd.op_id },
+      });
+    }
     case "animals":
       if (entry.born_on && entry.born_on > today)
         throw new InvalidEntry("Data futura.");
@@ -460,6 +492,9 @@ function validatePull(snapshot: Snapshot, applied: Command[], minimum: bigint) {
         Number(w.weight_kg) !== Number(op.data.weight_kg)
       )
         throw Error("Pesagem sem confirmação");
+    } else if (isGroup(op)) {
+      if (!confirmedGroup(op, snapshot))
+        throw Error("Movimentação coletiva sem confirmação integral.");
     } else if (op.kind === "lot_change") {
       const event = snapshot.lot_events?.find((e) => e.op_id === op.op_id);
       const current = snapshot.lots.find((l) => l.id === op.data.id);
@@ -546,7 +581,8 @@ export async function synchronize(
         op.depends_on && blocked.has(op.depends_on)
           ? op.depends_on
           : refs.map((ref) => ref && failedCreations.get(ref)).find(Boolean);
-      if (blocker) {
+      // O servidor verifica a criação do destino e preserva o grupo recusado inteiro.
+      if (blocker && !isGroup(op)) {
         state.conflicts.push({ command: op, reason: "dependency", blocker });
         blocked.add(op.op_id);
         if (op.kind === "register") failedCreations.set(op.data.id, op.op_id);
@@ -594,7 +630,8 @@ export async function synchronize(
         (snapshot.tags.length || snapshot.identity_events?.length)) ||
       (!canStore(scope, "lots") &&
         (snapshot.lots.length || snapshot.lot_events?.length)) ||
-      (!canStore(scope, "movements") && snapshot.moves.length)
+      (!canStore(scope, "movements") &&
+        (snapshot.moves.length || snapshot.groups?.length))
     )
       throw new AccessDenied();
     await vault.commit(
@@ -625,7 +662,8 @@ async function updateReviews(
   const filed = new Set(state.reviews?.map((item) => item.command.op_id));
   const unsafe = new Set<string>();
   for (const { command, reason, blocker } of state.conflicts) {
-    if (filed.has(command.op_id)) continue;
+    // A recusa coletiva e a proposta são gravadas na mesma transação.
+    if (filed.has(command.op_id) || isGroup(command)) continue;
     const dependency =
       blocker ?? (reason === "dependency" ? command.depends_on : null);
     if (reason === "reused_id" || (dependency && unsafe.has(dependency))) {
@@ -650,6 +688,18 @@ async function updateReviews(
     )
       throw new AccessDenied();
     if (decision) reviewed.add(c.op_id);
+  }
+  for (const { command, reason } of state.conflicts) {
+    if (
+      isGroup(command) &&
+      reason !== "reused_id" &&
+      !feed.some(
+        (r) =>
+          r.command.op_id === command.op_id &&
+          JSON.stringify(r.command) === JSON.stringify(command),
+      )
+    )
+      throw Error("Proposta coletiva sem confirmação.");
   }
   state.reviews = feed;
   state.conflicts = state.conflicts.filter(

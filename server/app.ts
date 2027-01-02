@@ -67,6 +67,7 @@ export function createApp({
     next();
   });
   app.use("/api/farm/update", express.json({ limit: "96kb", inflate: false }));
+  app.use("/api/sync/push", express.json({ limit: "512kb", inflate: false }));
   app.use(express.json({ limit: "8kb", inflate: false }));
   app.use(
     session({
@@ -170,6 +171,7 @@ export function createApp({
         res.json(ref);
         break;
       }
+      case "/sync/reviews-v3":
       case "/sync/reviews-v2":
       case "/sync/reviews": {
         const args = pullSchema.parse(req.body);
@@ -179,9 +181,13 @@ export function createApp({
         if (rows.some((r) => r.command.property_id !== args.p))
           throw new Failure(403);
         res.json(
-          req.path === "/sync/reviews"
-            ? rows.filter((r) => r.command.kind !== "lot_change")
-            : rows,
+          rows.filter(
+            (r) =>
+              (req.path !== "/sync/reviews" ||
+                r.command.kind !== "lot_change") &&
+              (req.path === "/sync/reviews-v3" ||
+                r.command.kind !== "group_move"),
+          ),
         );
         break;
       }
@@ -211,6 +217,7 @@ export function createApp({
         res.json(receiptSchema.parse(await rpc("push_field", { cmd })));
         break;
       }
+      case "/sync/animals-v4":
       case "/sync/animals-v3":
       case "/sync/animals-v2":
       case "/sync/animals":
@@ -218,15 +225,17 @@ export function createApp({
       case "/sync/pull":
         {
           const result = await rpc(
-            req.path === "/sync/animals-v3"
-              ? "herd_with_lots"
-              : req.path === "/sync/animals-v2"
-                ? "animal_snapshot_with_age"
-                : req.path === "/sync/animals"
-                  ? "animal_snapshot"
-                  : req.path === "/sync/herd"
-                    ? "herd_snapshot"
-                    : "field_snapshot",
+            req.path === "/sync/animals-v4"
+              ? "herd_with_groups"
+              : req.path === "/sync/animals-v3"
+                ? "herd_with_lots"
+                : req.path === "/sync/animals-v2"
+                  ? "animal_snapshot_with_age"
+                  : req.path === "/sync/animals"
+                    ? "animal_snapshot"
+                    : req.path === "/sync/herd"
+                      ? "herd_snapshot"
+                      : "field_snapshot",
             pullSchema.parse(req.body),
           );
           snapshotSchema.parse(result);

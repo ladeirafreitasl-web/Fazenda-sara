@@ -29,11 +29,21 @@ const labels: Record<Command["kind"], string> = {
   edit: "Edição da ficha",
   exit: "Baixa",
   movements: "Movimentação",
+  group_move: "Movimentação coletiva",
   weights: "Pesagem",
   lots: "Cadastro de lote",
   lot_change: "Alteração de lote",
 };
 const reasons: Record<string, string> = {
+  group_member:
+    "Um ou mais animais mudaram de ficha ou de origem. Nenhum integrante foi movimentado.",
+  group_time:
+    "A data é incompatível com uma entrada, uma movimentação anterior ou o ciclo do destino.",
+  group_roster:
+    "A composição da origem mudou. Reveja os integrantes do lote inteiro.",
+  group_destination:
+    "O destino foi alterado ou encerrado. Nenhum integrante foi movimentado.",
+  group_limit: "A movimentação excederia o limite de histórico da cópia.",
   lot_occupied: "O lote recebeu animais. Confira os vínculos em Movimentações.",
   lot_name: "Outro lote ativo já utiliza este nome.",
   lot_state:
@@ -69,6 +79,37 @@ function compare(cmd: Command, base: Snapshot, stamp: (at: string) => string) {
   let reason = "";
   const row = (key: string, local?: string | null, remote?: string | null) =>
     rows.push([key, local || "—", remote || "Sem informação"]);
+  if (cmd.kind === "group_move") {
+    const d = cmd.data;
+    const latest = new Map(base.moves.map((m) => [m.animal_id, m.to_lot_id]));
+    const animals = new Map(base.animals.map((a) => [a.id, a]));
+    const tags = principalTags(base);
+    const lot = base.lots.find((l) => l.id === d.to_lot_id);
+    row(
+      "Destino",
+      label(d.to_lot_id),
+      !d.to_lot_id
+        ? "Sem lote"
+        : !lot
+          ? "Indisponível"
+          : lot.active
+            ? "Ativo · v" + lot.version
+            : "Encerrado",
+    );
+    row("Motivo", d.reason, "—");
+    if (d.notes) row("Observações", d.notes, "—");
+    for (const m of d.members) {
+      const animal = animals.get(m.animal_id);
+      row(
+        [tags.get(m.animal_id)?.value, m.animal_id].filter(Boolean).join(" · "),
+        label(m.from_lot_id) + " · v" + m.base_version,
+        animal?.status === "active"
+          ? label(latest.get(m.animal_id) ?? null) + " · v" + animal.version
+          : "Inativo ou indisponível",
+      );
+    }
+    return { rows, name: short(id), reason };
+  }
   if (cmd.kind === "lot_change") {
     const lot = base.lots.find((l) => l.id === id),
       d = cmd.data;
@@ -291,9 +332,13 @@ function ReviewPanel({
     const filed = "submitted" in issue;
     const facts = active ? compare(c, data.base, stamp) : null;
     const summary =
-      c.kind === "lot_change"
-        ? lotLabels(data.base.lots)(c.data.id)
-        : mainTags.get(target(c))?.value;
+      c.kind === "group_move"
+        ? integer(c.data.members.length) +
+          " → " +
+          lotLabels(data.base.lots)(c.data.to_lot_id)
+        : c.kind === "lot_change"
+          ? lotLabels(data.base.lots)(c.data.id)
+          : mainTags.get(target(c))?.value;
     return (
       <article key={c.op_id} className="sync-issue">
         <button

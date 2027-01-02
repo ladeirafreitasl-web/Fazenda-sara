@@ -1,3 +1,4 @@
+import { isGroup, touches } from "./group";
 import type { Payload } from "@/data/local/vault";
 import type { Command, Scope } from "@/domain/field";
 import { canStore } from "@/domain/field";
@@ -51,10 +52,11 @@ export function closeIssue(data: Payload, id: string) {
           members.size +
           " animais vinculados. O lote precisa estar vazio para encerrar.";
   if (
-    data.outbox.some(
-      (c) =>
-        c.kind === "movements" &&
-        (c.data.to_lot_id === id || c.data.from_lot_id === id),
+    data.outbox.some((c) =>
+      isGroup(c)
+        ? touches(c.data, id)
+        : c.kind === "movements" &&
+          (c.data.to_lot_id === id || c.data.from_lot_id === id),
     )
   )
     return "Há movimentações pendentes. Sincronize e confira a composição.";

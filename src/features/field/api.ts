@@ -65,10 +65,10 @@ export async function signIn(form: FormData, device_id: string) {
 export function transport(session: Session): Transport {
   return {
     reviews: (p, revision) =>
-      request("sync/reviews-v2", { p, revision }, session),
+      request("sync/reviews-v3", { p, revision }, session),
     report: (cmd, blocker) => request("sync/report", { cmd, blocker }, session),
     keep: (args) => request("sync/keep", args, session),
     push: (op) => request("sync/push", op, session),
-    pull: (p, revision) => request("sync/animals-v3", { p, revision }, session),
+    pull: (p, revision) => request("sync/animals-v4", { p, revision }, session),
   };
 }
