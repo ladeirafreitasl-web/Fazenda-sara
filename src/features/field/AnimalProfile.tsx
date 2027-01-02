@@ -1,10 +1,12 @@
+import { subjects, isGroup } from "@/sync/group";
+import { GroupJournal } from "./GroupJournal";
 import { pendingLot } from "@/sync/lot";
 import { useState, type FormEvent } from "react";
 import { MoveRight, Archive } from "lucide-react";
 import { movementTab, sections } from "./profileSections";
 import type { Payload } from "@/data/local/vault";
 import { canStore, type Snapshot, type Scope } from "@/domain/field";
-import { canWrite, target } from "@/sync/field";
+import { canWrite } from "@/sync/field";
 import { lotLabels, movementClock, newestWeights } from "./fieldFormat";
 import {
   ageReference,
@@ -87,11 +89,13 @@ export function AnimalProfile({
     : [];
   const stats = performanceFor(weightsAllowed ? data.base.weights : [], a.id);
   const moves = view.moves.filter((m) => m.animal_id === a.id).reverse();
-  const pendingOps = data.outbox.filter((c) => target(c) === a.id);
+  const pendingOps = data.outbox.filter((c) => subjects(c).includes(a.id));
   const pending = new Set(pendingOps.flatMap((c) => [c.op_id, c.data.id]));
   const issues =
-    data.conflicts.some((i) => target(i.command) === a.id) ||
-    data.reviews?.some((i) => !i.decision && target(i.command) === a.id);
+    data.conflicts.some((i) => subjects(i.command).includes(a.id)) ||
+    data.reviews?.some(
+      (i) => !i.decision && subjects(i.command).includes(a.id),
+    );
   const lot = lotLabels(view.lots);
   const clock = movementClock(timeZone);
   const moveWhen = (at: string) => date(clock.day(at)) + " · " + clock.time(at);
@@ -376,61 +380,70 @@ export function AnimalProfile({
         {page === movementTab &&
           (canStore(scope, "movements") && canStore(scope, "lots") ? (
             <>
-              {active && canWrite(scope, "movements") && (
-                <form
-                  key={moves.length}
-                  onSubmit={submit((d) =>
-                    save([
-                      {
-                        kind: "movements",
-                        animal_id: a.id,
-                        to_lot_id: String(d.get("lot")) || null,
-                        reason: String(d.get("reason")).trim(),
-                      },
-                    ]),
-                  )}
-                >
-                  <div className="fields">
-                    <label>
-                      Destino
-                      <select name="lot">
-                        {a.lot && <option value="">Retirar do lote</option>}
-                        {view.lots
-                          .filter(
+              <GroupJournal
+                data={data}
+                view={view}
+                scope={scope}
+                animal={a.id}
+                timeZone={timeZone}
+              />
+              {active &&
+                !pendingOps.some(isGroup) &&
+                canWrite(scope, "movements") && (
+                  <form
+                    key={moves.length}
+                    onSubmit={submit((d) =>
+                      save([
+                        {
+                          kind: "movements",
+                          animal_id: a.id,
+                          to_lot_id: String(d.get("lot")) || null,
+                          reason: String(d.get("reason")).trim(),
+                        },
+                      ]),
+                    )}
+                  >
+                    <div className="fields">
+                      <label>
+                        Destino
+                        <select name="lot">
+                          {a.lot && <option value="">Retirar do lote</option>}
+                          {view.lots
+                            .filter(
+                              (l) =>
+                                l.active &&
+                                l.id !== a.lot?.id &&
+                                pendingLot(data, l.id)?.data.action !== "close",
+                            )
+                            .map((l) => (
+                              <option key={l.id} value={l.id}>
+                                {l.name}
+                              </option>
+                            ))}
+                        </select>
+                      </label>
+                      <label>
+                        Motivo
+                        <input name="reason" required maxLength={240} />
+                      </label>
+                    </div>
+                    <button
+                      className="primary"
+                      disabled={
+                        busy ||
+                        (!a.lot &&
+                          !view.lots.some(
                             (l) =>
                               l.active &&
-                              l.id !== a.lot?.id &&
                               pendingLot(data, l.id)?.data.action !== "close",
-                          )
-                          .map((l) => (
-                            <option key={l.id} value={l.id}>
-                              {l.name}
-                            </option>
-                          ))}
-                      </select>
-                    </label>
-                    <label>
-                      Motivo
-                      <input name="reason" required maxLength={240} />
-                    </label>
-                  </div>
-                  <button
-                    className="primary"
-                    disabled={
-                      busy ||
-                      (!a.lot &&
-                        !view.lots.some(
-                          (l) =>
-                            l.active &&
-                            pendingLot(data, l.id)?.data.action !== "close",
-                        ))
-                    }
-                  >
-                    Registrar movimentação
-                  </button>
-                </form>
-              )}
-              {!moves.length && <p>Nenhuma movimentação registrada.</p>}
+                          ))
+                      }
+                    >
+                      Registrar movimentação
+                    </button>
+                  </form>
+                )}
+              {!moves.length && <p>Nenhuma movimentação confirmada.</p>}
               {moves.length > 0 && <small>{clock.label}</small>}
               {moves.slice(0, limit).map((m) => (
                 <p key={m.id}>

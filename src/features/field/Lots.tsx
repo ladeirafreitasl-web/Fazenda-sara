@@ -1,9 +1,11 @@
+import { GroupJournal } from "./GroupJournal";
+import { LotCreate } from "./LotCreate";
 import { LotManagement, lotClock } from "./LotManagement";
 import { LotHistory } from "./LotHistory";
 import { pendingLot } from "@/sync/lot";
 import { nameKey } from "@/domain/lot";
 import { useMemo, useState } from "react";
-import { ChevronRight, Plus } from "lucide-react";
+import { ChevronRight } from "lucide-react";
 import { Cattle, LandMap, Weighing } from "@/components/FarmIcons";
 import type { Payload } from "../../data/local/vault";
 import { phases, type Scope, type Snapshot } from "../../domain/field";
@@ -226,6 +228,7 @@ interface Props {
   busy: boolean;
   demoSync?: () => void;
   demoOnline?: boolean;
+  moveGroup?: (source: string) => void;
 }
 
 function Directory({
@@ -425,42 +428,7 @@ function Directory({
         )}
       </section>
       {canWrite(scope, "lots") && (
-        <details
-          className="sheet lot-create"
-          open={!view.lots.length || undefined}
-        >
-          <summary>
-            <Plus /> Novo lote
-          </summary>
-          <form
-            className="actions"
-            key={view.lots.length}
-            onSubmit={(e) => {
-              e.preventDefault();
-              const f = new FormData(e.currentTarget);
-              save([
-                {
-                  kind: "lots",
-                  code: String(f.get("code")).trim().toUpperCase(),
-                  name: String(f.get("name")).trim(),
-                },
-              ]);
-            }}
-          >
-            <label>
-              Código
-              <input name="code" maxLength={32} required />
-            </label>
-            <label className="grow">
-              Nome do lote
-              <input name="name" maxLength={100} required />
-            </label>
-            <button className="primary" disabled={busy}>
-              <Plus />
-              Criar lote
-            </button>
-          </form>
-        </details>
+        <LotCreate total={view.lots.length} save={save} busy={busy} />
       )}
     </>
   );
@@ -514,6 +482,18 @@ export function Lots(props: Props) {
                 </button>
               ))}
           </nav>
+          {(tab === "Histórico" || tab === "Movimentações") && (
+            <GroupJournal
+              data={data}
+              view={props.view}
+              scope={scope}
+              timeZone={props.timeZone}
+              lotId={current.id}
+              select={select}
+              demoSync={props.demoSync}
+              demoOnline={props.demoOnline}
+            />
+          )}
           {tab === "Histórico" && (
             <LotHistory
               lot={current}
@@ -538,6 +518,14 @@ export function Lots(props: Props) {
                 busy={props.busy}
                 save={props.save}
                 timeZone={props.timeZone}
+                startGroup={
+                  props.moveGroup &&
+                  current.active &&
+                  stats?.size &&
+                  canWrite(scope, "movements")
+                    ? () => props.moveGroup?.(current.id)
+                    : undefined
+                }
                 demoSync={props.demoSync}
                 demoOnline={props.demoOnline}
               />

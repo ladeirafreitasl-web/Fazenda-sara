@@ -1,3 +1,6 @@
+import { GroupMove } from "./GroupMove";
+import { GroupJournal } from "./GroupJournal";
+import { ArrowRightLeft } from "lucide-react";
 import { movementTab } from "./profileSections";
 import { typeNames } from "@/domain/identification";
 import { WeightLog } from "./WeightLog";
@@ -198,6 +201,7 @@ export function Workspace({
     };
   }, []);
   const animals = useMemo(() => herd(view, today), [view, today]);
+  const [group, setGroup] = useState<string>();
   const [moving, setMoving] = useState(false);
   const animal = animals.find((a) => a.id === selected);
   const [lotId, setLotId] = useState("");
@@ -239,9 +243,14 @@ export function Workspace({
     if (quick) shell?.navigate("Rebanho");
     if (!shell && next !== "Ficha" && next !== "Editar ficha") setLotId("");
     setMoving(false);
+    setGroup(undefined);
     setPage(next);
     notify("");
     window.scrollTo({ top: 0 });
+  }
+  function startGroup(origin: string) {
+    go("Movimentações");
+    setGroup(origin);
   }
   function select(id: string, section = 0) {
     if (!memberPage) {
@@ -256,6 +265,11 @@ export function Workspace({
     if (simulation) {
       const kind = entries[0]?.kind;
       if (!simulation.simulate(entries)) return;
+      if (kind === "group_move") {
+        go("Movimentações");
+        notify("Movimentação coletiva pendente na simulação.");
+        return;
+      }
       if (kind === "edit") select(selected);
       if (kind === "register") go("Rebanho");
       notify(
@@ -267,6 +281,13 @@ export function Workspace({
       const result = await enqueueMany(vault, entries);
       refresh(vault.read());
       const kind = entries[0].kind;
+      if (kind === "group_move") {
+        go("Movimentações");
+        notify(
+          "Movimentação coletiva salva neste aparelho. Aguardando sincronização.",
+        );
+        return;
+      }
       if (kind === "register") go("Rebanho");
       if (kind === "edit" || kind === "exit") select(selected);
       if (page === "Ficha" && kind === "movements") setTab(movementTab);
@@ -595,21 +616,23 @@ export function Workspace({
               </p>
             )}
           </div>
-          {page === "Movimentações" && canWrite(scope, "movements") && (
-            <button
-              className={moving ? "outline" : "primary"}
-              aria-expanded={moving}
-              onClick={() => setMoving(!moving)}
-            >
-              {moving ? (
-                "Cancelar"
-              ) : (
-                <>
-                  <Plus /> Nova movimentação
-                </>
-              )}
-            </button>
-          )}
+          {page === "Movimentações" &&
+            group === undefined &&
+            canWrite(scope, "movements") && (
+              <button
+                className={moving ? "outline" : "primary"}
+                aria-expanded={moving}
+                onClick={() => setMoving(!moving)}
+              >
+                {moving ? (
+                  "Cancelar"
+                ) : (
+                  <>
+                    <Plus /> Nova movimentação
+                  </>
+                )}
+              </button>
+            )}
           {page === "Rebanho" && canWrite(scope, "register") && (
             <button className="primary" onClick={() => go("Novo animal")}>
               <Plus />
@@ -630,7 +653,9 @@ export function Workspace({
           aria-busy={busy}
           className="notice empty:hidden"
           data-tone={
-            conflicts && !busy && !(simulation && page === "Lotes")
+            conflicts &&
+            !busy &&
+            !(simulation && (page === "Lotes" || page === "Movimentações"))
               ? "danger"
               : undefined
           }
@@ -657,8 +682,47 @@ export function Workspace({
             />
           </section>
         )}
-        {canMove && shell && (
-          <div className="lot-board" hidden={page !== "Movimentações"}>
+        {canMove &&
+          page === "Movimentações" &&
+          canWrite(scope, "movements") &&
+          group !== undefined && (
+            <div className="lot-board">
+              <GroupMove
+                initial={group}
+                data={data}
+                view={view}
+                scope={scope}
+                busy={busy}
+                save={save}
+                cancel={() => go("Movimentações")}
+                timeZone={vault.timeZone}
+              />
+            </div>
+          )}
+        {canMove && (shell || page === "Movimentações") && (
+          <div
+            className="lot-board"
+            hidden={page !== "Movimentações" || group !== undefined}
+          >
+            {canWrite(scope, "movements") && !moving && (
+              <div className="actions">
+                <button className="outline" onClick={() => startGroup("")}>
+                  <ArrowRightLeft />
+                  Movimentação coletiva
+                </button>
+              </div>
+            )}
+            {page === "Movimentações" && group === undefined && (
+              <GroupJournal
+                data={data}
+                view={view}
+                scope={scope}
+                timeZone={vault.timeZone}
+                select={select}
+                demoSync={simulation?.sync}
+                demoOnline={simulation?.online}
+              />
+            )}
             <MovementList
               view={view}
               animals={animals}
@@ -747,6 +811,7 @@ export function Workspace({
           (shell || page === "Lotes" || (lot && memberPage)) && (
             <div hidden={page !== "Lotes"} className="lot-board">
               <Lots
+                moveGroup={startGroup}
                 demoSync={simulation?.sync}
                 demoOnline={simulation?.online}
                 timeZone={vault.timeZone}

@@ -1,5 +1,6 @@
 import { useState } from "react";
 import {
+  ArrowRightLeft,
   Archive,
   ArchiveRestore,
   Check,
@@ -50,6 +51,7 @@ type Props = {
   timeZone?: string;
   demoSync?: () => void;
   demoOnline?: boolean;
+  startGroup?: () => void;
 };
 export function LotManagement({
   lot,
@@ -61,6 +63,7 @@ export function LotManagement({
   timeZone,
   demoSync,
   demoOnline,
+  startGroup,
 }: Props) {
   const [mode, setMode] = useState<LotChange["action"]>();
   const [error, setError] = useState("");
@@ -153,8 +156,18 @@ export function LotManagement({
             </dl>
             <small>{label}</small>
           </details>
-          {!blocked && (canEdit || canTransition) && (
+          {!blocked && (canEdit || canTransition || startGroup) && (
             <div className="actions">
+              {startGroup && (
+                <button
+                  className="primary"
+                  disabled={busy}
+                  onClick={startGroup}
+                >
+                  <ArrowRightLeft />
+                  Movimentação coletiva
+                </button>
+              )}
               {canEdit && (
                 <button
                   className="outline"

@@ -14,7 +14,11 @@ import type { FieldProps } from "@/features/field/shell";
 function Campo({ shell }: FieldProps) {
   const interactive = !!import.meta.env.VITE_PREVIA_INTEGRADA;
   const [sample, update] = useState(() =>
-    interactive ? demoReviews() : dados,
+    import.meta.env.VITE_COLETIVA
+      ? { ...demoReviews(), reviews: [] }
+      : interactive
+        ? demoReviews()
+        : dados,
   );
   const serial = useRef(10000);
   const [online, connect] = useState(true);

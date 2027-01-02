@@ -79,6 +79,7 @@ export function MovementList({
         })),
     [view.moves, current, clock],
   );
+  const collective = new Set(view.groups?.map((g) => g.id));
   const filtered = history.filter(({ day, type, move }) => {
     const animal = byId.get(move.animal_id);
     return (
@@ -173,7 +174,7 @@ export function MovementList({
                   : ArrowRight;
               return (
                 <button
-                  key={m.id}
+                  key={m.id + m.animal_id}
                   className="lot-move"
                   disabled={!a}
                   title={"Movimentação " + m.id + " · " + m.at}
@@ -202,7 +203,12 @@ export function MovementList({
                       <span>{label(m.to_lot_id)}</span>
                     </span>
                   </span>
-                  <span>{m.reason}</span>
+                  <span>
+                    {m.reason}
+                    {collective.has(m.id) && (
+                      <small>Coletiva · {m.id.slice(0, 8)}</small>
+                    )}
+                  </span>
                   <ChevronRight aria-hidden="true" />
                 </button>
               );

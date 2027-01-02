@@ -9,7 +9,7 @@ import {
   describeChange,
   identityLabels,
 } from "@/domain/identification";
-import { target } from "@/sync/field";
+import { subjects, isGroup } from "@/sync/group";
 import type { Payload } from "@/data/local/vault";
 import { validReadings, weightIndex } from "./lotIndicators";
 import { gainText, kg, lotLabels } from "./fieldFormat";
@@ -91,6 +91,8 @@ function proposal(c: Command) {
       return identityLabels[c.data.action] + " · " + describeChange(c.data);
     case "weights":
       return "Pesagem · " + kg(Number(c.data.weight_kg)) + " kg";
+    case "group_move":
+      return "Movimentação coletiva · " + c.op_id + " · " + c.data.reason;
     case "movements":
       return "Movimentação · " + c.data.reason;
     case "edit":
@@ -109,10 +111,14 @@ export function individualHistory(
 ) {
   const rows: Event[] = [];
   const pending = new Map(
-    data.outbox.filter((c) => target(c) === id).map((c) => [c.data.id, c]),
+    data.outbox
+      .filter((c) => subjects(c).includes(id))
+      .map((c) => [c.data.id, c]),
   );
   const ops = new Map(
-    data.outbox.filter((c) => target(c) === id).map((c) => [c.op_id, c]),
+    data.outbox
+      .filter((c) => subjects(c).includes(id))
+      .map((c) => [c.op_id, c]),
   );
   const add = (
     at: string,
@@ -211,11 +217,32 @@ export function individualHistory(
     }
   if (canStore(scope, "lots") && canStore(scope, "movements")) {
     const lot = lotLabels(view.lots);
+    const groupIds = new Set(view.groups?.map((g) => g.id));
+    for (const c of data.outbox)
+      if (isGroup(c)) {
+        const member = c.data.members.find((m) => m.animal_id === id);
+        if (member)
+          add(
+            c.occurred_at,
+            "Movimentação coletiva",
+            lot(member.from_lot_id) +
+              " → " +
+              lot(c.data.to_lot_id) +
+              " · " +
+              c.data.reason +
+              " · " +
+              c.op_id,
+            c.actor_id,
+            c,
+          );
+      }
     for (const m of view.moves)
       if (m.animal_id === id)
         add(
           m.at,
-          "Movimentação",
+          groupIds.has(m.id)
+            ? "Movimentação coletiva · " + m.id
+            : "Movimentação",
           lot(m.from_lot_id) + " → " + lot(m.to_lot_id) + " · " + m.reason,
           m.actor_id,
           pending.get(m.id),
@@ -224,13 +251,13 @@ export function individualHistory(
   const seen = new Set<string>();
   for (const item of [...(data.reviews ?? []), ...data.conflicts]) {
     const c = item.command;
-    if (target(c) !== id || seen.has(c.op_id)) continue;
+    if (!subjects(c).includes(id) || seen.has(c.op_id)) continue;
     seen.add(c.op_id);
     if ("decision" in item && item.decision) continue;
     if (
       (c.kind === "identifications" && !canStore(scope, "identifications")) ||
       (c.kind === "weights" && !canStore(scope, "weights")) ||
-      (c.kind === "movements" &&
+      ((c.kind === "movements" || isGroup(c)) &&
         (!canStore(scope, "lots") || !canStore(scope, "movements")))
     )
       continue;

@@ -15,7 +15,7 @@ import {
 } from "./herd";
 import { canStore, type Scope, type Snapshot } from "../../domain/field";
 import type { Payload } from "../../data/local/vault";
-import { target } from "../../sync/field";
+import { subjects } from "@/sync/group";
 
 const collator = new Intl.Collator("pt-BR", { numeric: true });
 const pageSize = 50;
@@ -68,11 +68,12 @@ export function HerdList({
   const ledger = useRef<HTMLElement>(null);
   const [page, setPage] = useState(0);
   const [filter, setFilter] = useState(blank);
-  const pending = new Set(data.outbox.map(target));
+  const pending = new Set(data.outbox.flatMap(subjects));
   const conflicts = new Set(
-    [...data.conflicts, ...(data.reviews ?? []).filter((c) => !c.decision)].map(
-      (c) => target(c.command),
-    ),
+    [
+      ...data.conflicts,
+      ...(data.reviews ?? []).filter((c) => !c.decision),
+    ].flatMap((c) => subjects(c.command)),
   );
   const lots = canStore(scope, "lots") && canStore(scope, "movements");
   const identifiers = canStore(scope, "identifications");
