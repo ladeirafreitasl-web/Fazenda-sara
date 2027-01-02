@@ -190,17 +190,47 @@ try {
       tag: null,
     },
   };
-  const register = () =>
+  const legacyLot = {
+    ...command,
+    kind: "lots",
+    op_id: id(),
+    data: { id: id(), name: "Antes da atualização", code: "LG1" },
+  };
+  const register = (proposal: typeof legacy | typeof legacyLot = legacy) =>
     sql.begin(async (tx) => {
       await tx`set local role authenticated`;
       await tx`select set_config('request.jwt.claims',${claims},true)`;
       const [reply] =
-        await tx`select api.push_field(${tx.json(legacy)}::jsonb) as receipt`;
+        await tx`select api.push_field(${tx.json(proposal)}::jsonb) as receipt`;
       return reply.receipt;
     });
   const original = await register();
   assert.equal(original.status, "applied");
+  const previousLot = await register(legacyLot);
+  assert.equal(previousLot.status, "applied");
   await migrate(migrations.slice(cutoff));
+  assert.deepEqual(await register(legacyLot), previousLot);
+  const [unchanged] =
+    await sql`select id, code, name, version::text, description, purpose, category, phase, notes, closed_at,
+    (select count(*)::int from core.lot_changes where lot_id=${legacyLot.data.id}) as logs
+    from core.lots where property_id=${p} and id=${legacyLot.data.id}`;
+  assert.deepEqual(
+    { ...unchanged },
+    {
+      ...legacyLot.data,
+      version: "1",
+      description: null,
+      purpose: null,
+      category: null,
+      phase: null,
+      notes: null,
+      closed_at: null,
+      logs: 0,
+    },
+  );
+  console.log(
+    "Lote anterior à migração · UUID, código, nome, versão e recibo preservados. Campos novos nulos e nenhum evento inventado.",
+  );
   assert.deepEqual(await register(), original);
   const history =
     await sql`select a.born_on::text as birth,r.born_on::text as recorded,
@@ -492,6 +522,31 @@ try {
   const reopened = await runLot(reopen);
   assert.equal(reopened.status, "applied");
   assert.deepEqual(await runLot(reopen), reopened);
+  // Entrada emitida enquanto o lote estava fechado, entregue após a reativação.
+  const late = lotCommand(
+    "movements",
+    {
+      id: id(),
+      animal_id: legacy.data.id,
+      base_version: "1",
+      from_lot_id: null,
+      to_lot_id: lotId,
+      reason: "Fila antiga",
+    },
+    0,
+  );
+  late.occurred_at = new Date(
+    Date.parse(reopen.occurred_at) - 100,
+  ).toISOString();
+  const refused = await runLot(late);
+  assert.equal(refused.status, "conflict");
+  const [noPartial] = await sql`select version::text,
+    (select count(*)::int from core.events where operation_id=${late.op_id}) as logs
+    from core.animals where id=${legacy.data.id}`;
+  assert.deepEqual({ ...noPartial }, { version: "1", logs: 0 });
+  console.log(
+    "Entrada anterior à reativação · conflito sem alteração parcial do animal ou do lote.",
+  );
   const [checks] = await sql`select
     (select count(*)::int from core.lot_changes where lot_id=${lotId}) as logs,
     (select count(*)::int from private.audit_log where entity_id=${lotId} and action in ('lot_close','lot_reopen','lot_edit')) as audit,
