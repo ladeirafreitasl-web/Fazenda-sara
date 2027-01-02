@@ -62,12 +62,15 @@
 
 | Tabela | Campos e relações | Regras | Índices adicionais |
 | --- | --- | --- | --- |
-| `lots` | code, name, purpose, opened_at, closed_at? | U(code). Fechamento posterior à abertura, sem membros ativos ao encerrar | I(purpose) aberto |
+| `lots` | code, name, description?, purpose?, category?, phase?, notes?, opened_at, closed_at?, version | U(code). Código e UUID permanentes. Encerrar somente depois da abertura e sem membros ativos | I(purpose) aberto |
+| `lot_changes` | lot→lots, event→events, version, action, reason?, prior, subsequent | PK(P,lot,version), U(event). Edição, encerramento ou reativação. Justificativa obrigatória nas duas transições. Antes e depois em JSONB | PK e U |
 | `paddocks` | code, name, area_ha, forage?, boundary?, status | U(code). Área positiva. Limitar coordenadas e validar polígono se informado. GeoJSON versionado no piloto | I(status) |
 | `movements` | event→events, animal→animals, from_lot→lots?, to_lot→lots?, reason | PK(P,event,animal). Origem e destino distintos inclusive com nulos. Entrada ou saída exige ao menos uma ponta. Conferir origem efetiva | I(animal,event), I(to_lot,event) |
 | `lot_memberships` | animal→animals, lot→lots, valid_period, start_event→events, end_event→events? | X(animal,valid_period). Projeção da movimentação. Entrada e saída na mesma fronteira não se sobrepõem | I(lot,animal) vigente, GiST(lot,valid_period) |
 | `grazing_periods` | lot→lots, paddock→paddocks, valid_period, start_event→events, end_event→events? | X(lot,valid_period) para lote não fracionado. Piquete admite vários lotes se a política local permitir. Validar lotação e interdições | I(paddock,lot) vigente, GiST(paddock,valid_period) |
 | `pasture_checks` | event→events, paddock→paddocks, height_cm?, available_kg_dm?, condition, notes? | PK(P,event,paddock). Altura e matéria seca não negativas. Valores desconhecidos são nulos | I(paddock,event) |
+
+**Implementação da 09.1-D.** O estado ativo corresponde a `closed_at` nulo. A reativação conserva o encerramento anterior no histórico. A versão avança por comando confirmado. A origem da autoria e dos dois instantes é `core.events`. A criação mantém o formato anterior. Nenhum campo da ficha animal deriva da categoria ou fase do lote. Consulte os [contratos, permissões e testes da migração local](etapa-09.1-d.md).
 
 **Linha de tempo.** Resolver localização por animal → lote vigente → piquete vigente no instante do evento. Animal sem lote tem localização desconhecida, salvo anotação explícita. Se parte do lote mudar de piquete, registrar divisão ou mudança de lote antes da ocupação. Uma movimentação retroativa exige reconstruir intervalos vizinhos e destacar impactos em manejos já confirmados. Manter intacta a lista original de participantes.
 

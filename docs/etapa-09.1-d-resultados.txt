@@ -1,0 +1,407 @@
+AGROPECUÁRIA VALE DAS ARARAS · ETAPA 09.1-D
+Validação local em 02/01/2027 · Linux x86_64 · Node 24.22.3 · npm 11.19.1 · Chromium 156.0.8078.79
+Branch vale-das-araras/etapa-09.1-d
+Aplicação 735b846525cd434234ffcd3604aed8ecaa190dea
+Teste PostgreSQL complementar 9d667952529a186d44d20ecd4166652c4b4f0d18
+
+As execuções concluíram com código de saída 0. Os caminhos da raiz foram abreviados.
+O HTTP 403 da revogação é esperado. A política do Chromium bloqueou file://.
+A avaliação do arquivo extraído foi feita também com HTTP local e rede desativada após o carregamento.
+As mensagens de compilação sobre comentários do Zod foram mantidas.
+
+─────────────────────────────────────────────────────────────────
+01 · ESLint
+
+> lint
+> eslint src server tests vite.config.ts
+
+─────────────────────────────────────────────────────────────────
+02 · TypeScript da aplicação
+
+> typecheck
+> tsc --noEmit
+
+─────────────────────────────────────────────────────────────────
+03 · TypeScript da galeria
+
+node_modules/.bin/tsc -p galeria
+Sem diagnósticos.
+
+─────────────────────────────────────────────────────────────────
+04 · Vitest com PGlite e IndexedDB emulado nos testes do cofre
+
+> test
+> vitest run --maxWorkers=2
+
+
+ RUN  v4.1.12 .
+
+
+ Test Files  15 passed (15)
+      Tests  81 passed (81)
+   Start at  07:56:11
+   Duration  40.19s (transform 2.57s, setup 0ms, import 9.93s, tests 55.17s, environment 9.88s)
+
+─────────────────────────────────────────────────────────────────
+05 · Build da aplicação e do service worker
+
+> build
+> tsc --noEmit && vite build
+
+vite v7.3.8 building client environment for production...
+transforming...
+node_modules/zod/v4/core/util.js (400:0): A comment
+
+"// Wrapped in a `@__PURE__` IIFE: esbuild never tree-shakes a top-level initializer that contains a member access on `Number`, so the bare object literal survived into every bundle."
+
+in "node_modules/zod/v4/core/util.js" contains an annotation that Rollup cannot interpret due to the position of the comment. The comment will be removed to avoid issues.
+node_modules/zod/v4/core/regexes.js (74:0): A comment
+
+"/** Anchors a pattern source. The interpolation lives here rather than at the call site because
+ * esbuild will not drop a `@__PURE__` call whose own argument interpolates a variable, but it
+ * will drop `anchor(dateSource)`. Keeping it inline pinned `date` into every bundle. */"
+
+in "node_modules/zod/v4/core/regexes.js" contains an annotation that Rollup cannot interpret due to the position of the comment. The comment will be removed to avoid issues.
+✓ 2499 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/registerSW.js                                                 0.13 kB
+dist/manifest.webmanifest                                          0.41 kB
+dist/index.html                                                    0.72 kB │ gzip:   0.41 kB
+dist/assets/dm-sans-latin-ext-wght-normal-BOFOeGcA.woff2          18.23 kB
+dist/assets/dm-sans-latin-wght-normal-Xz1IZZA0.woff2              36.93 kB
+dist/assets/source-serif-4-latin-standard-normal-BpEBLj1O.woff2  122.36 kB
+dist/assets/source-serif-4-latin-standard-italic-BOLXpvkj.woff2  130.19 kB
+dist/assets/Field-yJl7fbG9.css                                    41.53 kB │ gzip:   8.51 kB
+dist/assets/index-DEWc6ZNk.css                                    48.41 kB │ gzip:  11.74 kB
+dist/assets/Field-3VSi0RuL.js                                    169.45 kB │ gzip:  54.13 kB
+dist/assets/index-Bgd4dfkO.js                                    404.81 kB │ gzip: 127.88 kB
+✓ built in 8.69s
+
+PWA v2.0.0
+mode      generateSW
+precache  22 entries (1376.10 KiB)
+files generated
+  dist/sw.js
+  dist/workbox-2fbc6a65.js
+
+─────────────────────────────────────────────────────────────────
+06 · bash scripts/testes-locais.sh todos · PostgreSQL nativo seguido de cinco execuções com Supabase Auth 2.199.0 e PostgREST reais
+
+./.npm-cache/local/pg.deb: OK
+./.npm-cache/local/auth.tar.xz: OK
+./.npm-cache/local/rest.tar.xz: OK
+postgres (PostgreSQL) 17.12 (Debian 17.12-0+deb13u1)
+PostgREST 16.8
+
+> test:postgres
+> tsx tests/postgres.ts
+
+Atualização de ficha pré-existente · data e recibo preservados sem precisão inferida.
+Duas decisões concorrentes · uma confirmação, uma revisão recusada e reenvio idempotente.
+Mesmo código em dois animais e tipos simultâneos · uma única atribuição e nenhuma alteração parcial.
+Lotes · duas edições concorrentes, entrada simultânea ao encerramento, restrição de acesso, reenvio e reativação sem vínculos passaram.
+PostgreSQL nativo passou em migrações, diretório, limites, sessão, reenvios simultâneos, permissões da equipe, conflito de versão e revogação.
+
+> test:live
+> tsx tests/live.ts
+
+Supabase Auth ativo.
+Auth e PostgREST reais em loopback: cadastro público bloqueado, senha, JWT direto negado, sessão, isolamento e saída passaram.
+Convergência após disputa de identificação · um aplicado, um conflito e uma decisão.
+Convergência após disputa de cadastro · um aplicado, um conflito e uma decisão.
+/api/sync/push 403
+Acesso revogado com pesagem pendente · HTTP 403, cofre bloqueado.
+Dois contextos Chromium · acessos independentes, pesagens concorrentes, decisão online e nova consulta.
+PostgreSQL · uma pesagem, uma substituição, uma edição, três propostas, três decisões e três auditorias.
+
+> test:live
+> tsx tests/live.ts
+
+Supabase Auth ativo.
+Auth e PostgREST reais em loopback: cadastro público bloqueado, senha, JWT direto negado, sessão, isolamento e saída passaram.
+Lotes · edição offline concorrente. A proprietária resolveu a proposta da equipe online.
+Lotes · entrada remota impediu fechamento pendente. Saída explícita, encerramento, reativação e passagem histórica conferidos.
+PostgreSQL · lote ativo v4, zero vínculos, duas movimentações, três alterações auditadas, duas propostas e decisões preservadas.
+
+> test:live
+> tsx tests/live.ts
+
+Supabase Auth ativo.
+Auth e PostgREST reais em loopback: cadastro público bloqueado, senha, JWT direto negado, sessão, isolamento e saída passaram.
+login-celular · 6 pares de texto · contraste mínimo 12.23:1
+login · 6 pares de texto · contraste mínimo 12.23:1
+propriedade-tablet · 10 pares de texto · contraste mínimo 6.88:1
+equipe · 8 pares de texto · contraste mínimo 10.97:1
+lotes · 13 pares de texto · contraste mínimo 6.14:1
+Chromium · sessão TOTP, propriedade, equipe e lote confirmados.
+cadastro-individual · 12 pares de texto · contraste mínimo 5.59:1
+cadastro-coletivo · 11 pares de texto · contraste mínimo 6.88:1
+movimentacoes · 11 pares de texto · contraste mínimo 6.14:1
+pesagem-offline · 13 pares de texto · contraste mínimo 5.59:1
+Chromium · cadastro individual e coletivo, edição, lote e pesagem sem rede passaram.
+Chromium encerrado e reaberto offline · 8 pendências, edição, chip e peso preservados.
+Nova reabertura sem rede · nove operações, incluindo edição pendente de lote, sem antecipar o dado confirmado.
+API real · resposta perdida após gravação e recibo idêntico no reenvio.
+lote-confirmado-offline · 13 pares de texto · contraste mínimo 6.14:1
+Lotes · PWA reaberta sem rede, composição, pesos, brinco anterior e retorno à lista passaram.
+rebanho-tablet · 10 pares de texto · contraste mínimo 6.88:1
+rebanho-celular · 10 pares de texto · contraste mínimo 6.88:1
+rebanho-desktop · 10 pares de texto · contraste mínimo 6.88:1
+filtros · 11 pares de texto · contraste mínimo 6.88:1
+ficha-tablet · 13 pares de texto · contraste mínimo 5.59:1
+ficha-celular · 13 pares de texto · contraste mínimo 5.59:1
+historico-celular · 10 pares de texto · contraste mínimo 6.14:1
+indicadores-tablet · 11 pares de texto · contraste mínimo 6.88:1
+confirmar-saida · 14 pares de texto · contraste mínimo 5.59:1
+Chromium · reconexão, reenvio, leituras, busca e telas de 360 a 1440 px passaram.
+PostgreSQL · contagens finais conferidas sem duplicatas.
+
+> test:live
+> tsx tests/live.ts
+
+Supabase Auth ativo.
+Auth e PostgREST reais em loopback: cadastro público bloqueado, senha, JWT direto negado, sessão, isolamento e saída passaram.
+Chromium · sessão TOTP, propriedade, equipe e lote confirmados.
+Chromium · cadastro individual e coletivo, edição, lote e pesagem sem rede passaram.
+f51c668 → atual · atualização offline com 8 pendências e data sem precisão.
+Lotes · PWA reaberta sem rede, composição, pesos, brinco anterior e retorno à lista passaram.
+Chromium · reconexão, reenvio, leituras, busca e telas de 360 a 1440 px passaram.
+PostgreSQL · contagens finais conferidas sem duplicatas.
+
+> test:live
+> tsx tests/live.ts
+
+Supabase Auth ativo.
+Auth e PostgREST reais em loopback: cadastro público bloqueado, senha, JWT direto negado, sessão, isolamento e saída passaram.
+Chromium · sessão TOTP, propriedade, equipe e lote confirmados.
+Chromium · cadastro individual e coletivo, edição, lote e pesagem sem rede passaram.
+b053b0a → atual · atualização offline com 8 pendências e idade aproximada.
+Lotes · PWA reaberta sem rede, composição, pesos, brinco anterior e retorno à lista passaram.
+Chromium · reconexão, reenvio, leituras, busca e telas de 360 a 1440 px passaram.
+PostgreSQL · contagens finais conferidas sem duplicatas.
+
+─────────────────────────────────────────────────────────────────
+07 · bash scripts/testes-locais.sh postgres · verificação adicional após ampliar o teste de compatibilidade
+
+./.npm-cache/local/pg.deb: OK
+./.npm-cache/local/auth.tar.xz: OK
+./.npm-cache/local/rest.tar.xz: OK
+postgres (PostgreSQL) 17.12 (Debian 17.12-0+deb13u1)
+PostgREST 16.8
+
+> test:postgres
+> tsx tests/postgres.ts
+
+Lote anterior à migração · UUID, código, nome, versão e recibo preservados. Campos novos nulos e nenhum evento inventado.
+Atualização de ficha pré-existente · data e recibo preservados sem precisão inferida.
+Duas decisões concorrentes · uma confirmação, uma revisão recusada e reenvio idempotente.
+Mesmo código em dois animais e tipos simultâneos · uma única atribuição e nenhuma alteração parcial.
+Entrada anterior à reativação · conflito sem alteração parcial do animal ou do lote.
+Lotes · duas edições concorrentes, entrada simultânea ao encerramento, restrição de acesso, reenvio e reativação sem vínculos passaram.
+PostgreSQL nativo passou em migrações, diretório, limites, sessão, reenvios simultâneos, permissões da equipe, conflito de versão e revogação.
+
+─────────────────────────────────────────────────────────────────
+08 · PWA com API simulada · validação complementar
+
+> test:pwa
+> tsx tests/pwa.ts
+
+node_modules/zod/v4/core/util.js (400:0): A comment
+
+"// Wrapped in a `@__PURE__` IIFE: esbuild never tree-shakes a top-level initializer that contains a member access on `Number`, so the bare object literal survived into every bundle."
+
+in "node_modules/zod/v4/core/util.js" contains an annotation that Rollup cannot interpret due to the position of the comment. The comment will be removed to avoid issues.
+node_modules/zod/v4/core/regexes.js (74:0): A comment
+
+"/** Anchors a pattern source. The interpolation lives here rather than at the call site because
+ * esbuild will not drop a `@__PURE__` call whose own argument interpolates a variable, but it
+ * will drop `anchor(dateSource)`. Keeping it inline pinned `date` into every bundle. */"
+
+in "node_modules/zod/v4/core/regexes.js" contains an annotation that Rollup cannot interpret due to the position of the comment. The comment will be removed to avoid issues.
+lista-inicial-escuro · 10 pares de texto · contraste mínimo 9.17:1
+pendencias-escuro · 12 pares de texto · contraste mínimo 7.26:1
+pendencias-claro · 11 pares de texto · contraste mínimo 6.88:1
+distribuicao-confirmada · 11 pares de texto · contraste mínimo 6.88:1
+distribuicao-confirmada-390 · 11 pares de texto · contraste mínimo 9.04:1
+distribuicao-confirmada-834 · 11 pares de texto · contraste mínimo 9.04:1
+PWA OK (API simulada): login, recarga offline, animal, pesagem, retorno e envio, 360/768/1440, zero /api no cache.
+
+─────────────────────────────────────────────────────────────────
+09 · Identidade visual e instalação local
+
+> test:visual
+> tsx tests/visual.ts
+
+dashboard-compacto-claro · 12 pares de texto · contraste mínimo 6.14:1
+simulacao-compacto-claro · 12 pares de texto · contraste mínimo 6.14:1
+ampliado-compacto-claro · 12 pares de texto · contraste mínimo 6.14:1
+menu-compacto-claro · 10 pares de texto · contraste mínimo 6.14:1
+dashboard-celular-claro · 12 pares de texto · contraste mínimo 6.14:1
+simulacao-celular-claro · 12 pares de texto · contraste mínimo 6.14:1
+menu-celular-claro · 10 pares de texto · contraste mínimo 6.14:1
+aparencia-claro · 10 pares de texto · contraste mínimo 5.59:1
+dashboard-tablet-claro · 12 pares de texto · contraste mínimo 6.14:1
+simulacao-tablet-claro · 12 pares de texto · contraste mínimo 6.14:1
+menu-tablet-claro · 10 pares de texto · contraste mínimo 6.14:1
+dashboard-paisagem-claro · 14 pares de texto · contraste mínimo 6.14:1
+simulacao-paisagem-claro · 14 pares de texto · contraste mínimo 6.14:1
+ampliado-paisagem-claro · 14 pares de texto · contraste mínimo 6.14:1
+dashboard-desktop-claro · 17 pares de texto · contraste mínimo 6.14:1
+simulacao-desktop-claro · 17 pares de texto · contraste mínimo 6.14:1
+acesso-rebanho-claro · 7 pares de texto · contraste mínimo 7.01:1
+dashboard-compacto-escuro · 13 pares de texto · contraste mínimo 9.04:1
+simulacao-compacto-escuro · 14 pares de texto · contraste mínimo 9.04:1
+ampliado-compacto-escuro · 14 pares de texto · contraste mínimo 9.04:1
+menu-compacto-escuro · 9 pares de texto · contraste mínimo 9.04:1
+dashboard-celular-escuro · 13 pares de texto · contraste mínimo 9.04:1
+simulacao-celular-escuro · 14 pares de texto · contraste mínimo 9.04:1
+menu-celular-escuro · 9 pares de texto · contraste mínimo 9.04:1
+aparencia-escuro · 9 pares de texto · contraste mínimo 6.72:1
+dashboard-tablet-escuro · 13 pares de texto · contraste mínimo 9.04:1
+simulacao-tablet-escuro · 14 pares de texto · contraste mínimo 9.04:1
+menu-tablet-escuro · 9 pares de texto · contraste mínimo 9.04:1
+dashboard-paisagem-escuro · 15 pares de texto · contraste mínimo 9.04:1
+simulacao-paisagem-escuro · 16 pares de texto · contraste mínimo 9.04:1
+ampliado-paisagem-escuro · 16 pares de texto · contraste mínimo 9.04:1
+dashboard-desktop-escuro · 18 pares de texto · contraste mínimo 8.32:1
+simulacao-desktop-escuro · 19 pares de texto · contraste mínimo 8.32:1
+acesso-rebanho-escuro · 7 pares de texto · contraste mínimo 7.26:1
+Claro padrão, escuro persistente, automático, troca entre abas e recarga offline OK.
+PWA instalada e aberta em janela independente no Chromium.
+Tema escuro mantido após fechar e reabrir o Chromium.
+
+─────────────────────────────────────────────────────────────────
+10 · tests/lot-cycle-preview.ts · HTML isolado da 09.1-D
+
+painel-claro · 9 pares de texto · contraste mínimo 6.14:1
+lotes-celular-claro · 9 pares de texto · contraste mínimo 6.14:1
+lotes-claro · 9 pares de texto · contraste mínimo 6.14:1
+filtros-claro · 10 pares de texto · contraste mínimo 6.14:1
+visao-geral-claro · 10 pares de texto · contraste mínimo 6.14:1
+impedimento-claro · 10 pares de texto · contraste mínimo 6.14:1
+pendente-claro · 9 pares de texto · contraste mínimo 6.14:1
+edicao-celular-claro · 9 pares de texto · contraste mínimo 6.14:1
+edicao-claro · 9 pares de texto · contraste mínimo 6.14:1
+cadastro-claro · 9 pares de texto · contraste mínimo 6.14:1
+encerramento-celular-claro · 10 pares de texto · contraste mínimo 6.14:1
+encerramento-claro · 10 pares de texto · contraste mínimo 6.14:1
+encerrado-claro · 7 pares de texto · contraste mínimo 6.14:1
+desempenho-claro · 10 pares de texto · contraste mínimo 5.59:1
+reativacao-celular-claro · 8 pares de texto · contraste mínimo 6.14:1
+reativacao-claro · 8 pares de texto · contraste mínimo 6.14:1
+historico-celular-claro · 11 pares de texto · contraste mínimo 5.59:1
+historico-claro · 11 pares de texto · contraste mínimo 5.59:1
+painel-escuro · 9 pares de texto · contraste mínimo 7.40:1
+lotes-celular-escuro · 10 pares de texto · contraste mínimo 7.40:1
+lotes-escuro · 10 pares de texto · contraste mínimo 7.40:1
+filtros-escuro · 11 pares de texto · contraste mínimo 7.40:1
+visao-geral-escuro · 10 pares de texto · contraste mínimo 7.40:1
+impedimento-escuro · 10 pares de texto · contraste mínimo 7.26:1
+pendente-escuro · 9 pares de texto · contraste mínimo 7.26:1
+edicao-celular-escuro · 10 pares de texto · contraste mínimo 7.40:1
+edicao-escuro · 10 pares de texto · contraste mínimo 7.40:1
+cadastro-escuro · 9 pares de texto · contraste mínimo 7.40:1
+encerramento-celular-escuro · 10 pares de texto · contraste mínimo 6.05:1
+encerramento-escuro · 10 pares de texto · contraste mínimo 6.05:1
+encerrado-escuro · 7 pares de texto · contraste mínimo 7.40:1
+desempenho-escuro · 10 pares de texto · contraste mínimo 6.72:1
+reativacao-celular-escuro · 8 pares de texto · contraste mínimo 7.40:1
+reativacao-escuro · 8 pares de texto · contraste mínimo 7.40:1
+historico-celular-escuro · 11 pares de texto · contraste mínimo 6.72:1
+historico-escuro · 11 pares de texto · contraste mínimo 6.72:1
+09.1-D · dashboard, filtros, histórico por passagem, estados pendentes, bloqueios, edição, encerramento, reativação, contraste, 10 larguras e temas sem rede passaram.
+
+─────────────────────────────────────────────────────────────────
+11 · tests/lots-preview.ts · regressão da consulta da 09.1-A
+
+lotes-tablet-claro · 12 pares de texto · contraste mínimo 6.14:1
+resumo-tablet-claro · 13 pares de texto · contraste mínimo 6.14:1
+resumo-320-claro · 13 pares de texto · contraste mínimo 6.14:1
+resumo-celular-claro · 13 pares de texto · contraste mínimo 6.14:1
+resumo-704-claro · 13 pares de texto · contraste mínimo 6.14:1
+resumo-768-claro · 13 pares de texto · contraste mínimo 6.14:1
+resumo-1024-claro · 13 pares de texto · contraste mínimo 6.14:1
+resumo-1440-claro · 13 pares de texto · contraste mínimo 6.14:1
+animais-celular-claro · 13 pares de texto · contraste mínimo 6.14:1
+animais-tablet-claro · 13 pares de texto · contraste mínimo 6.14:1
+filtros-claro · 14 pares de texto · contraste mínimo 6.14:1
+movimentos-celular-claro · 14 pares de texto · contraste mínimo 6.14:1
+movimentos-tablet-claro · 14 pares de texto · contraste mínimo 6.14:1
+lotes-celular-claro · 13 pares de texto · contraste mínimo 6.14:1
+parcial-claro · 13 pares de texto · contraste mínimo 6.14:1
+lotes-tablet-escuro · 13 pares de texto · contraste mínimo 9.04:1
+resumo-tablet-escuro · 13 pares de texto · contraste mínimo 7.26:1
+resumo-320-escuro · 13 pares de texto · contraste mínimo 7.26:1
+resumo-celular-escuro · 13 pares de texto · contraste mínimo 7.26:1
+resumo-704-escuro · 13 pares de texto · contraste mínimo 7.26:1
+resumo-768-escuro · 13 pares de texto · contraste mínimo 7.26:1
+resumo-1024-escuro · 13 pares de texto · contraste mínimo 7.26:1
+resumo-1440-escuro · 13 pares de texto · contraste mínimo 7.26:1
+animais-celular-escuro · 14 pares de texto · contraste mínimo 7.26:1
+animais-tablet-escuro · 14 pares de texto · contraste mínimo 7.26:1
+filtros-escuro · 15 pares de texto · contraste mínimo 7.26:1
+movimentos-celular-escuro · 15 pares de texto · contraste mínimo 7.26:1
+movimentos-tablet-escuro · 15 pares de texto · contraste mínimo 7.26:1
+lotes-celular-escuro · 14 pares de texto · contraste mínimo 7.26:1
+parcial-escuro · 13 pares de texto · contraste mínimo 7.26:1
+automático-light · 13 pares de texto · contraste mínimo 6.14:1
+automático-dark · 14 pares de texto · contraste mínimo 7.26:1
+HTML isolado · navegação, filtros, ficha, temas, indicadores, movimentos, 10 larguras e zero rede OK.
+
+─────────────────────────────────────────────────────────────────
+12 · tests/integrated-preview.ts · regressão da prévia integrada das etapas anteriores
+
+painel-claro · 12 pares de texto · contraste mínimo 6.14:1
+central-claro · 13 pares de texto · contraste mínimo 5.59:1
+rebanho-claro · 9 pares de texto · contraste mínimo 6.14:1
+animais-claro · 8 pares de texto · contraste mínimo 6.14:1
+ficha-claro · 11 pares de texto · contraste mínimo 5.59:1
+cadastro-ficha-claro · 9 pares de texto · contraste mínimo 6.14:1
+desempenho-claro · 10 pares de texto · contraste mínimo 5.59:1
+identificacoes-claro · 8 pares de texto · contraste mínimo 6.14:1
+historico-claro · 9 pares de texto · contraste mínimo 6.14:1
+filtros-claro · 9 pares de texto · contraste mínimo 6.14:1
+idade-claro · 11 pares de texto · contraste mínimo 5.59:1
+edicao-claro · 10 pares de texto · contraste mínimo 5.59:1
+legado-claro · 11 pares de texto · contraste mínimo 5.59:1
+estimada-claro · 10 pares de texto · contraste mínimo 5.59:1
+desconhecido-claro · 10 pares de texto · contraste mínimo 5.59:1
+integrantes-claro · 9 pares de texto · contraste mínimo 6.14:1
+pesagens-claro · 8 pares de texto · contraste mínimo 6.14:1
+movimentos-claro · 9 pares de texto · contraste mínimo 6.14:1
+caderno-claro · 5 pares de texto · contraste mínimo 6.14:1
+painel-escuro · 12 pares de texto · contraste mínimo 7.40:1
+central-escuro · 13 pares de texto · contraste mínimo 6.72:1
+rebanho-escuro · 9 pares de texto · contraste mínimo 7.40:1
+animais-escuro · 9 pares de texto · contraste mínimo 7.40:1
+ficha-escuro · 11 pares de texto · contraste mínimo 6.72:1
+cadastro-ficha-escuro · 9 pares de texto · contraste mínimo 7.26:1
+desempenho-escuro · 11 pares de texto · contraste mínimo 6.72:1
+identificacoes-escuro · 9 pares de texto · contraste mínimo 7.26:1
+historico-escuro · 9 pares de texto · contraste mínimo 7.26:1
+filtros-escuro · 10 pares de texto · contraste mínimo 7.40:1
+idade-escuro · 11 pares de texto · contraste mínimo 6.72:1
+edicao-escuro · 11 pares de texto · contraste mínimo 6.72:1
+legado-escuro · 11 pares de texto · contraste mínimo 6.72:1
+estimada-escuro · 10 pares de texto · contraste mínimo 6.72:1
+desconhecido-escuro · 10 pares de texto · contraste mínimo 6.72:1
+integrantes-escuro · 10 pares de texto · contraste mínimo 7.40:1
+pesagens-escuro · 9 pares de texto · contraste mínimo 7.40:1
+movimentos-escuro · 10 pares de texto · contraste mínimo 7.40:1
+caderno-escuro · 5 pares de texto · contraste mínimo 7.40:1
+
+─────────────────────────────────────────────────────────────────
+13 · Verificação do HTML e dos arquivos ZIP
+
+ZIP para tablet · CRC, conteúdo único e comparação byte a byte aprovados.
+Vale-das-Araras-09.1-D.html 1882659 bytes · SHA-256 a55cf1402d7cf06c54aaa63298ed7107e969085e4e6b6714384cdbe3bd0b8fff
+Vale-das-Araras-09.1-D.zip 911103 bytes · SHA-256 f2216ac11609a649a6594e04eb0c2129898701b63f13fe7aed7bab501e4f1019
+Abertura direta file:// · page.goto: net::ERR_BLOCKED_BY_ADMINISTRATOR
+Tablet emulado 820 × 1.180 px · HTML extraído do ZIP por HTTP local 200. Rede desligada, toque no dashboard, lote D03, encerramento pendente, confirmação simulada e histórico. Uma requisição inicial e nenhuma adicional.
+Capturas · 36 PNGs, 18 por tema, larguras de 390 e 834 px. Dimensões e conteúdo do ZIP conferidos.
+
+─────────────────────────────────────────────────────────────────
+14 · Conferência dos cenários adicionais do roteiro em Chromium offline
+
+Roteiro adicional · modo sem rede, reconexão, nome duplicado, correção e liberação do formulário de reativação verificados. Categoria e fase do lote alteradas sem modificar a composição.

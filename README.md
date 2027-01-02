@@ -2,6 +2,12 @@
 
 Gestão de pecuária de corte em ciclo completo. Antes do desbloqueio, o painel da Agropecuária Vale das Araras apresenta exemplos sintéticos. O HTML de avaliação usa a mesma amostra no dashboard e no Rebanho. Na aplicação, ao desbloquear o cofre autorizado, o painel passa a exibir apenas indicadores da base confirmada. O simulador e as tarefas de demonstração ficam indisponíveis. Na demonstração, a lista de atividades recentes mostra as tarefas concluídas na sessão, da mais recente à mais antiga. Desmarcar uma tarefa também a remove dessa lista. As alterações ficam em memória. Atualizar a página reinicia a demonstração. Os menus Rebanho, Manejo e Administração oferecem acesso à área operacional. Os demais descrevem recursos planejados.
 
+## Etapa 09.1-D · Gestão do ciclo de vida dos lotes
+
+Em **Rebanho → Lotes**, consulte o cadastro, edite os dados, encerre um lote vazio ou reative um lote encerrado. O histórico reúne alterações, justificativas e desempenho por passagem. A prévia começa no painel e usa dados de demonstração. Experimente **Cedro** para ver o bloqueio e **Porteira** para percorrer o ciclo completo.
+
+[Prévia HTML autocontida](galeria/ciclo-lotes/Vale-das-Araras-09.1-D.html) · [ZIP para tablet](galeria/ciclo-lotes/Vale-das-Araras-09.1-D.zip) · [Roteiro funcional](docs/etapa-09.1-d-roteiro.md) · [Capturas](galeria/ciclo-lotes/README.md) · [Relatório técnico](docs/etapa-09.1-d.md) · [Resultados](docs/etapa-09.1-d-resultados.txt)
+
 ## Etapa 09.1-C · Refinamento para avaliação
 
 Em **Rebanho → Animais**, a ficha distingue datas exatas e estimadas, nascimento desconhecido e idade aproximada na data de referência. As datas antigas mantêm a precisão não informada. Confira **D-104** para a idade e **D-101** para a evolução do peso e o ganho médio diário. A prévia abre no dashboard e usa apenas dados de demonstração.

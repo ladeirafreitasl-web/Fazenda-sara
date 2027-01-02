@@ -6,6 +6,8 @@ Este plano cobre pecuária de corte em ciclo completo. As decisões da propriet�
 
 [Modelo relacional e chaves](modelo-de-dados.md) · [Diagrama por domínio](diagrama.md)
 
+**Atualização da 09.1-D.** O [relatório do ciclo de vida dos lotes](etapa-09.1-d.md) registra a implementação local de versões, histórico, permissões por ação e leitura compatível com as filas anteriores. As seções a seguir preservam o planejamento original.
+
 ## 1. Ponto de partida e limites
 
 | Evidência no repositório | Consequência para a etapa seguinte |
