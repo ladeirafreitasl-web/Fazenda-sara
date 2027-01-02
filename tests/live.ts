@@ -266,6 +266,8 @@ try {
   await post("sync/pull", { p, revision: "1.1.1" });
   await post("sync/animals-v2", { p, revision: "1.1.1" });
   await post("sync/animals-v2", { p: id(), revision: "1.1.1" }, 403);
+  await post("sync/animals-v4", { p, revision: "1.1.1" });
+  await post("sync/animals-v4", { p: id(), revision: "1.1.1" }, 403);
   await post("sync/animals-v3", { p, revision: "1.1.1" });
   await post("sync/animals-v3", { p: id(), revision: "1.1.1" }, 403);
   await post("logout", {});
@@ -273,7 +275,8 @@ try {
   console.log(
     "Auth e PostgREST reais em loopback: cadastro público bloqueado, senha, JWT direto negado, sessão, isolamento e saída passaram.",
   );
-  const lotPair = process.env.VDA_PAIR === "lots";
+  const groupPair = process.env.VDA_PAIR === "groups";
+  const lotPair = groupPair || process.env.VDA_PAIR === "lots";
   if (process.env.VDA_PAIR === "1" || lotPair) {
     const staffAlias = id() + "@example.invalid";
     const staffLogin = {
@@ -308,7 +311,33 @@ try {
       await sql`update private.device_access set revoked_at=now(),scope_revision=scope_revision+1
         where property_id=${p} and device_id=${staffLogin.device_id}`;
     });
-    if (lotPair) {
+    if (groupPair) {
+      const [check] = await sql`select
+       (select count(*)::int from core.events where group_size=2 and group_notes='Dupla conferência no curral') as headers,
+       (select count(*)::int from core.movements) as movements,
+       (select count(*)::int from core.lot_memberships m join core.lots l on l.id=m.lot_id where upper_inf(m.valid_period) and l.code='G1') as members,
+       (select count(*)::int from core.lots where code='G2' and closed_at is not null) as closed,
+       (select count(*)::int from private.review_items where reason='group_member' and jsonb_array_length(command->'data'->'members')=2) as stale,
+       (select count(*)::int from private.review_items where reason='group_destination' and jsonb_array_length(command->'data'->'members')=2) as destination,
+       (select count(*)::int from private.review_decisions where decided_by=${user}) as decisions,
+       (select count(*)::int from private.audit_log where action='group_move') as audits`;
+      assert.deepEqual(
+        { ...check },
+        {
+          headers: 1,
+          movements: 2,
+          members: 2,
+          closed: 1,
+          stale: 1,
+          destination: 1,
+          decisions: 2,
+          audits: 1,
+        },
+      );
+      console.log(
+        "PostgreSQL · uma coletiva auditada, dois participantes, duas propostas inteiras e duas decisões. Nenhuma entrada no destino encerrado.",
+      );
+    } else if (lotPair) {
       const [cycle] = await sql`select
       (select count(*)::int from core.lots where code='C01' and purpose='Recria' and version=4 and closed_at is null) as active,
       (select count(*)::int from core.lot_changes) as changes,
@@ -376,7 +405,13 @@ try {
       await sql`select (select count(*)::int from core.animals) as animals,(select count(*)::int from core.animals where current_status='closed') as closed,(select count(*)::int from core.weights) as weights,(select count(*)::int from core.movements) as moves,(select count(*)::int from core.animal_records) as records`;
     assert.deepEqual(
       { ...counts },
-      { animals: 4, closed: 1, weights: 1, moves: 1, records: 6 },
+      {
+        animals: 4,
+        closed: 1,
+        weights: 1,
+        moves: process.env.VDA_UPDATE ? 1 : 4,
+        records: 6,
+      },
     );
     const chronology =
       await sql`select date_precision, born_on::text, approx_age_months,age_reference_on::text from core.animal_records`;
@@ -384,8 +419,16 @@ try {
       const [edited] =
         await sql`select count(*)::int as edits from core.lot_changes where action='edit' and subsequent->>'purpose'='Acompanhamento offline'`;
       assert.equal(edited.edits, 1);
+      const [summary] = await sql`select
+       (select count(*)::int from core.events where group_size=3) as headers,
+       (select count(*)::int from core.lot_memberships m join core.lots l on l.id=m.lot_id where l.code='T02' and upper_inf(m.valid_period)) as members,
+       (select count(*)::int from core.lots where closed_at is null) as active`;
+      assert.deepEqual({ ...summary }, { headers: 1, members: 3, active: 2 });
     }
-    if (process.env.VDA_UPDATE && process.env.VDA_UPDATE !== "09.1-D") {
+    if (
+      process.env.VDA_UPDATE &&
+      !["09.1-D", "09.1-E"].includes(process.env.VDA_UPDATE)
+    ) {
       assert.equal(
         chronology.filter(
           (r) => r.born_on === "2024-02-29" && r.date_precision === null,

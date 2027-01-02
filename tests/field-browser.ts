@@ -21,7 +21,8 @@ export async function fieldBrowser(
     "import.meta.env.VITE_OFFLINE_PUBLIC_X": JSON.stringify(key.x),
     "import.meta.env.VITE_OFFLINE_PUBLIC_Y": JSON.stringify(key.y),
   };
-  const approvedC = process.env.VDA_UPDATE === "09.1-D";
+  const approvedD = process.env.VDA_UPDATE === "09.1-E";
+  const approvedC = approvedD || process.env.VDA_UPDATE === "09.1-D";
   const previousC = process.env.VDA_UPDATE === "09.1-C" || approvedC;
   const upgrade = previousC || process.env.VDA_UPDATE === "1";
   await build({ logLevel: "error", build: { outDir }, define });
@@ -224,12 +225,26 @@ export async function fieldBrowser(
       "Chromium · cadastro individual e coletivo, edição, lote e pesagem sem rede passaram.",
     );
     if (upgrade) {
+      if (approvedD) {
+        await click("Lotes");
+        await page.locator("button.lot-row").first().click();
+        await click("Editar lote");
+        await fill("purpose", "Fila da etapa D");
+        await click("Salvar alterações");
+        await shown("9 pendências");
+      }
       await site.close();
       site = await serve(outDir);
       page = await updateOfflineClient(page);
       await fill("phrase", phrase);
       await click("Desbloquear cópia local");
-      await shown(previousC ? "8 pendências" : "7 pendências");
+      await shown(
+        approvedD
+          ? "9 pendências"
+          : previousC
+            ? "8 pendências"
+            : "7 pendências",
+      );
       await shown(
         approvedC ? "14 meses em 10/01/2026" : "Precisão não informada",
       );
@@ -240,11 +255,13 @@ export async function fieldBrowser(
         .first()
         .waitFor();
       console.log(
-        approvedC
-          ? "b053b0a → atual · atualização offline com 8 pendências e idade aproximada."
-          : previousC
-            ? "f51c668 → atual · atualização offline com 8 pendências e data sem precisão."
-            : "Atualização 50da48b → versão atual na mesma origem · nova marca, cofre e 7 pendências verificados sem conexão.",
+        approvedD
+          ? "ab208af → atual · atualização offline com 9 pendências, edição do lote e idade aproximada."
+          : approvedC
+            ? "b053b0a → atual · atualização offline com 8 pendências e idade aproximada."
+            : previousC
+              ? "f51c668 → atual · atualização offline com 8 pendências e data sem precisão."
+              : "Atualização 50da48b → versão atual na mesma origem · nova marca, cofre e 7 pendências verificados sem conexão.",
       );
     } else {
       await shown("8 pendências");
@@ -320,6 +337,8 @@ export async function fieldBrowser(
         .locator(".lot-meta")
         .getByText("Acompanhamento offline")
         .waitFor();
+    if (approvedD)
+      await page.locator(".lot-meta").getByText("Fila da etapa D").waitFor();
     const totals = page.locator(".lot-totals");
     await totals.getByText("310,25 kg", { exact: true }).first().waitFor();
     assert.equal(await totals.getByText("—", { exact: true }).count(), 1);
@@ -390,6 +409,78 @@ export async function fieldBrowser(
       .waitFor();
     await click("Sincronizar");
     await shown("Sincronização confirmada.");
+    if (!upgrade) {
+      await context.setOffline(true);
+      await click("Lotes");
+      await page.locator("button.lot-row:visible").first().click();
+      await click("Movimentação coletiva");
+      const wizard = page.locator(".group-work");
+      await wizard
+        .locator(".group-source select")
+        .selectOption({ label: "Sem lote · 2 animais" });
+      await click("Selecionar todos (3)");
+      await click("Continuar");
+      await wizard.locator(".lot-create summary").click();
+      await wizard.locator("input[name=code]").fill("T02");
+      await wizard.locator("input[name=name]").fill("Pastagem");
+      await click("Criar lote");
+      await wizard
+        .getByRole("combobox", { name: "Destino" })
+        .selectOption({ label: "T02 · Pastagem · cadastro pendente" });
+      await wizard.getByLabel("Motivo").fill("Transferência do grupo");
+      await click("Conferir movimentação");
+      await wizard.getByRole("checkbox").check();
+      await click("Confirmar movimentação");
+      await page
+        .locator(".group-journal:visible")
+        .getByText("Pendente", { exact: true })
+        .waitFor();
+      await shown("2 pendências");
+      await context.close();
+      context = await launch();
+      await context.setOffline(true);
+      page = context.pages()[0];
+      await page.goto("http://127.0.0.1:4396/campo");
+      await fill("phrase", phrase);
+      await click("Desbloquear cópia local");
+      await shown("2 pendências");
+      await click("Lotes");
+      await page
+        .locator("button.lot-row:visible")
+        .filter({ hasText: "T01" })
+        .click();
+      await page
+        .locator(".lot-totals")
+        .getByText("1", { exact: true })
+        .first()
+        .waitFor();
+      await page.locator(".lot-tabs").getByText("Histórico").click();
+      await page
+        .locator(".group-journal:visible")
+        .getByText("Pendente", { exact: true })
+        .waitFor();
+      await context.setOffline(false);
+      await page.reload();
+      await enter();
+      await shown("Fila em dia");
+      await click("Lotes");
+      await page
+        .locator("button.lot-row:visible")
+        .filter({ hasText: "T02" })
+        .click();
+      await page
+        .locator(".lot-totals")
+        .getByText("3", { exact: true })
+        .waitFor();
+      await page.locator(".lot-tabs").getByText("Histórico").click();
+      await page
+        .locator(".group-journal:visible")
+        .getByText("Confirmada", { exact: true })
+        .waitFor();
+      console.log(
+        "PWA coletiva · Chromium fechado e reaberto sem rede. Novo lote e grupo recuperados. Após sincronizar, os três animais estão no destino, com histórico confirmado.",
+      );
+    }
     assert.deepEqual(errors, []);
     console.log(
       "Chromium · reconexão, reenvio, leituras, busca e telas de 360 a 1440 px passaram.",

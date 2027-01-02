@@ -25,6 +25,123 @@ async function sync(p: Page) {
   return panel;
 }
 
+async function collectiveRace(a: Page, b: Page) {
+  const send = async (p: Page) => {
+    await sync(p);
+    await click(p, "Fechar central");
+  };
+  const propose = async (p: Page, from: string, to: string) => {
+    await tab(p, "Movimentações");
+    await click(p, "Movimentação coletiva");
+    const work = p.locator(".group-work");
+    await work
+      .locator(".group-source select")
+      .selectOption({ label: from + " · 2 animais" });
+    await work
+      .getByRole("button", { name: /Selecionar (todos|lote inteiro) \(2\)/ })
+      .click();
+    await click(p, "Continuar");
+    await work
+      .getByRole("combobox", { name: "Destino" })
+      .selectOption({ label: to });
+    await work.getByLabel("Motivo").fill("Manejo da equipe");
+    await work.getByLabel(/Observações/).fill("Dupla conferência no curral");
+    await click(p, "Conferir movimentação");
+    await work.getByRole("checkbox").check();
+    await click(p, "Confirmar movimentação");
+    await p
+      .locator(".group-journal:visible")
+      .getByText("Pendente", { exact: true })
+      .waitFor();
+  };
+  const resolve = async () => {
+    const panel = await sync(a);
+    await panel.locator(".issue-toggle").first().click();
+    assert.equal(
+      await panel
+        .locator(".compare-row")
+        .filter({ hasText: /T-10[12]/ })
+        .count(),
+      2,
+    );
+    await fill(a, "note", "Mantida composição confirmada");
+    await click(a, "Manter versão do servidor");
+    await panel.getByText(/Decisão registrada/).waitFor();
+    await click(a, "Fechar central");
+    await send(b);
+  };
+  await tab(a, "Lotes");
+  for (const [code, name] of [
+    ["G1", "Mata"],
+    ["G2", "Serra"],
+  ]) {
+    await fill(a, "code", code);
+    await fill(a, "name", name);
+    await click(a, "Criar lote");
+    await a.locator(".lot-row").filter({ hasText: name }).waitFor();
+    if (
+      code === "G1" &&
+      !(await a.locator(".lot-create input[name=code]").isVisible())
+    )
+      await a.locator(".lot-create summary").click();
+  }
+  await send(a);
+  await send(b);
+  await Promise.all(
+    [a, b].map(async (p) => {
+      await p.context().setOffline(true);
+      await propose(p, "Sem lote", "G1 · Mata");
+      await p.context().setOffline(false);
+    }),
+  );
+  // O banco recebe o grupo. A resposta só se perde depois da gravação.
+  let saved: unknown;
+  await a.route(
+    "**/api/sync/push",
+    async (r) => {
+      saved = await (await r.fetch()).json();
+      await r.abort("connectionreset");
+    },
+    { times: 1 },
+  );
+  await a.getByRole("button", { name: /Central de sincronização/ }).click();
+  await click(a, "Sincronizar");
+  await a
+    .getByRole("dialog")
+    .getByText(/Falha temporária de conexão/)
+    .first()
+    .waitFor();
+  await click(a, "Fechar central");
+  const repeated = a.waitForResponse("**/api/sync/push");
+  await send(a);
+  assert.deepEqual(await (await repeated).json(), saved);
+  const staff = await sync(b);
+  await staff.locator(".issue-toggle").first().click();
+  assert.equal(await b.locator("input[name=note]").count(), 0);
+  await click(b, "Fechar central");
+  await resolve();
+  await b.context().setOffline(true);
+  await propose(b, "G1 · Mata", "G2 · Serra");
+  await tab(a, "Lotes");
+  await a.locator(".lot-row:visible").filter({ hasText: "Serra" }).click();
+  await click(a, "Encerrar lote");
+  await a.locator(".lot-change textarea").fill("Ciclo concluído");
+  await a.locator(".lot-change input[type=checkbox]").check();
+  await click(a, "Confirmar encerramento");
+  await a.locator(".lot-pending").waitFor();
+  await send(a);
+  await b.context().setOffline(false);
+  await send(b);
+  await b
+    .locator(".group-journal:visible")
+    .getByText("Conflito", { exact: true })
+    .waitFor();
+  await resolve();
+  console.log(
+    "Coletiva · dois usuários offline, resposta perdida, recibo repetido, disputa de origem e encerramento remoto do destino. Duas decisões exclusivas da proprietária.",
+  );
+}
+
 async function lotRace(a: Page, b: Page) {
   const send = async (p: Page) => {
     const panel = await sync(p);
@@ -201,7 +318,25 @@ export async function testPair(
     await a.getByText("Animal salvo no aparelho.").first().waitFor();
     await sync(a);
     await click(a, "Fechar central");
+    if (process.env.VDA_PAIR === "groups") {
+      await click(a, "Novo animal");
+      await fill(a, "tag", "T-102");
+      await a.selectOption("select[name=sex]:visible", "M");
+      await fill(a, "breed", "Nelore");
+      await fill(a, "category", "Garrote");
+      await a.selectOption("select[name=phase]:visible", "Recria");
+      await fill(a, "origin", "Entrada de teste");
+      await click(a, "Cadastrar no aparelho");
+      await a.getByText("Animal salvo no aparelho.").first().waitFor();
+      await sync(a);
+      await click(a, "Fechar central");
+    }
     const b = await enter(employee);
+    if (process.env.VDA_PAIR === "groups") {
+      await collectiveRace(a, b);
+      assert.deepEqual(errors, []);
+      return;
+    }
     if (process.env.VDA_PAIR === "lots") {
       await lotRace(a, b);
       assert.deepEqual(errors, []);

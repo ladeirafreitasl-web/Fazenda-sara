@@ -555,6 +555,151 @@ try {
   console.log(
     "Lotes · duas edições concorrentes, entrada simultânea ao encerramento, restrição de acesso, reenvio e reativação sem vínculos passaram.",
   );
+  // Grupo preparado diretamente no cluster descartável. O comando passa pelas mesmas políticas dos usuários.
+  const roster = Array.from({ length: 500 }, () => id());
+  await sql.begin(async (tx) => {
+    await tx`insert into private.animal_registry(id) select unnest(${tx.array(roster)}::uuid[])`;
+    await tx`insert into core.animals(property_id,id,sex,created_by) select ${p},unnest(${tx.array(roster)}::uuid[]),'F',${user}`;
+  });
+  const newLot = async (code: string) => {
+    const lot = id();
+    const made = await runLot(
+      lotCommand("lots", { id: lot, code, name: "Grupo " + code }, -20000),
+    );
+    assert.equal(made.status, "applied");
+    return lot;
+  };
+  const alpha = await newLot("AG1"),
+    beta = await newLot("AG2"),
+    gamma = await newLot("AG3"),
+    delta = await newLot("AG4");
+  const participant = (
+    animal_id: string,
+    from_lot_id: string | null,
+    v: number,
+  ) => ({ animal_id, from_lot_id, base_version: String(v) });
+  const group = (
+    members: ReturnType<typeof participant>[],
+    to_lot_id: string | null,
+    offset: number,
+    whole_lots: string[] = [],
+    staff = false,
+  ) => {
+    const op = id();
+    return {
+      ...lotCommand(
+        "group_move",
+        {
+          id: op,
+          members,
+          to_lot_id,
+          to_version: to_lot_id ? "1" : null,
+          whole_lots,
+          reason: "Manejo coletivo",
+          notes: "Teste local",
+        },
+        offset,
+        staff,
+      ),
+      op_id: op,
+    };
+  };
+  const opening = group(
+    roster.map((animal) => participant(animal, null, 1)),
+    alpha,
+    -15000,
+  );
+  const accepted = await Promise.all([runLot(opening), runLot(opening)]);
+  assert.equal(accepted[0].status, "applied");
+  assert.deepEqual(accepted[0], accepted[1]);
+  const balance = async (l: string) => {
+    const [row] =
+      await sql`select count(*)::int as n from core.lot_memberships where property_id=${p} and lot_id=${l} and upper_inf(valid_period)`;
+    return row.n;
+  };
+  assert.equal(await balance(alpha), 500);
+  const fromA = roster.map((animal) => participant(animal, alpha, 2));
+  const invalid = group(
+    [...fromA.slice(0, 499), participant(roster[499], alpha, 1)],
+    beta,
+    -13000,
+  );
+  const bad = await runLot(invalid);
+  assert.equal(bad.reason, "group_member");
+  assert.deepEqual(await runLot(invalid), bad);
+  const [audit] = await sql`select
+   (select count(*)::int from core.events where operation_id=${invalid.op_id}) as events,
+   (select count(*)::int from core.animals where id=any(${sql.array(roster)}::uuid[]) and version=2) as original,
+   (select jsonb_array_length(command->'data'->'members') from private.review_items where operation_id=${invalid.op_id}) as preserved,
+   (select count(*)::int from private.audit_log where operation_id=${opening.op_id} and action='group_move') as entries`;
+  assert.deepEqual(
+    { ...audit },
+    { events: 0, original: 500, preserved: 500, entries: 1 },
+  );
+  assert.equal(
+    (await runLot(group(fromA.slice(0, 2), beta, -12000, [alpha]))).reason,
+    "group_roster",
+  );
+  await assert.rejects(runLot(group([fromA[0], fromA[0]], beta, -12000)), {
+    code: "22023",
+  });
+  await assert.rejects(runLot(group([fromA[1]], alpha, -12000)), {
+    code: "22023",
+  });
+  assert.equal(
+    (await runLot(group(fromA.slice(0, 150), beta, -10000))).status,
+    "applied",
+  );
+  assert.equal(await balance(alpha), 350);
+  assert.equal(await balance(beta), 150);
+  const merge = group(
+    [
+      ...roster.slice(0, 150).map((a) => participant(a, beta, 3)),
+      ...fromA.slice(150),
+    ],
+    gamma,
+    -8000,
+    [alpha, beta],
+    true,
+  );
+  assert.equal((await runLot(merge)).status, "applied");
+  assert.equal(await balance(alpha), 0);
+  assert.equal(await balance(beta), 0);
+  assert.equal(await balance(gamma), 500);
+  const fromC = roster.map((a, i) => participant(a, gamma, i < 150 ? 4 : 3));
+  const shot = group(fromC.slice(0, 25), delta, -5000);
+  const closing = lotCommand(
+    "lot_change",
+    {
+      id: delta,
+      base_version: "1",
+      action: "close",
+      confirmed: true,
+      reason: "Fim do ciclo",
+    },
+    -4500,
+  );
+  const pair = await Promise.all([runLot(shot), runLot(closing)]);
+  assert.deepEqual(pair.map((r) => r.status).sort(), ["applied", "conflict"]);
+  const [closedDest] =
+    await sql`select closed_at is not null as closed from core.lots where id=${delta}`;
+  assert.equal(await balance(delta), closedDest.closed ? 0 : 25);
+  assert.equal(pair[0].status === "applied", !closedDest.closed);
+  const parallel = await Promise.all([
+    runLot(group(fromC.slice(25, 125), alpha, -2000)),
+    runLot(group(fromC.slice(75, 175), beta, -2000, [], true)),
+  ]);
+  assert.deepEqual(parallel.map((r) => r.status).sort(), [
+    "applied",
+    "conflict",
+  ]);
+  assert.equal((await balance(alpha)) + (await balance(beta)), 100);
+  const [invariant] =
+    await sql`select count(distinct animal_id)::int as animals,count(*)::int as periods from core.lot_memberships where animal_id=any(${sql.array(roster)}::uuid[]) and upper_inf(valid_period)`;
+  assert.deepEqual({ ...invariant }, { animals: 500, periods: 500 });
+  console.log(
+    "Coletiva · 500 animais, reenvio simultâneo, 1 versão inválida entre 500, proposta inteira, divisão 350/150, unificação e duas disputas concorrentes passaram. 500 vínculos únicos.",
+  );
   await permissions(lotAccess, access);
   await assert.rejects(push(stale, staffClaims), { code: "42501" });
   const [result] =
