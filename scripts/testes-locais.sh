@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Ambiente descartável da 09.1-C. Não instala serviços no sistema nem inicia o banco da aplicação.
+# Ambiente descartável das etapas 09.1-C e 09.1-D. Não instala serviços no sistema nem inicia o banco da aplicação.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 if [[ "$(uname -sm)" != "Linux x86_64" || "$(id -u)" == 0 ]]; then
@@ -33,14 +33,18 @@ export VDA_SCREENSHOTS=0
 case "${1:-todos}" in
   preparar) ;;
   postgres) npm run test:postgres ;;
+  lotes) VDA_PAIR=lots npm run test:live ;;
   dupla) VDA_PAIR=1 npm run test:live ;;
   campo) VDA_BROWSER=1 npm run test:live ;;
+  atualizar-d) VDA_UPDATE=09.1-D VDA_BROWSER=1 npm run test:live ;;
   atualizar) VDA_UPDATE=09.1-C VDA_BROWSER=1 npm run test:live ;;
   todos)
     npm run test:postgres
     VDA_PAIR=1 npm run test:live
+    VDA_PAIR=lots npm run test:live
     VDA_BROWSER=1 npm run test:live
     VDA_UPDATE=09.1-C VDA_BROWSER=1 npm run test:live
+    VDA_UPDATE=09.1-D VDA_BROWSER=1 npm run test:live
     ;;
-  *) echo 'Opções: preparar, postgres, dupla, campo, atualizar ou todos.' >&2; exit 2 ;;
+  *) echo 'Opções: preparar, postgres, lotes, dupla, campo, atualizar, atualizar-d ou todos.' >&2; exit 2 ;;
 esac

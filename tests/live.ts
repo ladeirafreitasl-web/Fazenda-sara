@@ -266,12 +266,15 @@ try {
   await post("sync/pull", { p, revision: "1.1.1" });
   await post("sync/animals-v2", { p, revision: "1.1.1" });
   await post("sync/animals-v2", { p: id(), revision: "1.1.1" }, 403);
+  await post("sync/animals-v3", { p, revision: "1.1.1" });
+  await post("sync/animals-v3", { p: id(), revision: "1.1.1" }, 403);
   await post("logout", {});
   await post("sync/handshake", { p }, 401);
   console.log(
     "Auth e PostgREST reais em loopback: cadastro público bloqueado, senha, JWT direto negado, sessão, isolamento e saída passaram.",
   );
-  if (process.env.VDA_PAIR === "1") {
+  const lotPair = process.env.VDA_PAIR === "lots";
+  if (process.env.VDA_PAIR === "1" || lotPair) {
     const staffAlias = id() + "@example.invalid";
     const staffLogin = {
       device_id: id(),
@@ -296,11 +299,43 @@ try {
       await tx`insert into core.member_grants(property_id,member_id,permission_id,granted_by)
         select ${p},${access},id,${user} from core.permissions where resource in ('animals','weights','identifications') and (action in ('read','offline') or resource in ('weights','identifications') and action='create' or resource='animals' and action='edit')`;
     });
+    if (lotPair)
+      await sql`insert into core.member_grants(property_id,member_id,permission_id,granted_by)
+        select ${p},${access},id,${user} from core.permissions
+        where (resource='lots' and action in ('read','offline','edit'))
+          or (resource='movements' and action in ('read','offline','create'))`;
     await testPair(keys.publicKey, login, staffLogin, async () => {
       await sql`update private.device_access set revoked_at=now(),scope_revision=scope_revision+1
         where property_id=${p} and device_id=${staffLogin.device_id}`;
     });
-    const [result] = await sql`select
+    if (lotPair) {
+      const [cycle] = await sql`select
+      (select count(*)::int from core.lots where code='C01' and purpose='Recria' and version=4 and closed_at is null) as active,
+      (select count(*)::int from core.lot_changes) as changes,
+      (select count(*)::int from private.review_items where command->>'kind'='lot_change') as proposed,
+      (select count(*)::int from private.review_items where reason='lot_occupied' and command->'data'->>'reason'='Encerrar antes de nova entrada') as occupied,
+      (select count(*)::int from private.review_decisions where decided_by=${user} and note='Conferi a versão com a equipe.') as decisions,
+      (select count(*)::int from core.lot_memberships where upper_inf(valid_period)) as members,
+      (select count(*)::int from core.movements) as movements,
+      (select count(*)::int from private.audit_log where action in ('lot_edit','lot_close','lot_reopen')) as audited`;
+      assert.deepEqual(
+        { ...cycle },
+        {
+          active: 1,
+          changes: 3,
+          proposed: 2,
+          occupied: 1,
+          decisions: 2,
+          members: 0,
+          movements: 2,
+          audited: 3,
+        },
+      );
+      console.log(
+        "PostgreSQL · lote ativo v4, zero vínculos, duas movimentações, três alterações auditadas, duas propostas e decisões preservadas.",
+      );
+    } else {
+      const [result] = await sql`select
        (select count(*)::int from core.weights) as weights,
        (select count(*)::int from core.identification_changes where action='replace') as replacements,
        (select count(*)::int from core.animal_records where action='edit') as edits,
@@ -308,21 +343,22 @@ try {
        (select count(*)::int from private.review_items) as proposed,
        (select count(*)::int from private.review_decisions where decided_by=${user}) as decisions,
        (select count(*)::int from private.audit_log where action='keep_confirmed' and actor_id=${user}) as audited`;
-    assert.deepEqual(
-      { ...result },
-      {
-        weights: 1,
-        proposed: 3,
-        decisions: 3,
-        audited: 3,
-        replacements: 1,
-        edits: 1,
-        active_tags: 1,
-      },
-    );
-    console.log(
-      "PostgreSQL · uma pesagem, uma substituição, uma edição, três propostas, três decisões e três auditorias.",
-    );
+      assert.deepEqual(
+        { ...result },
+        {
+          weights: 1,
+          proposed: 3,
+          decisions: 3,
+          audited: 3,
+          replacements: 1,
+          edits: 1,
+          active_tags: 1,
+        },
+      );
+      console.log(
+        "PostgreSQL · uma pesagem, uma substituição, uma edição, três propostas, três decisões e três auditorias.",
+      );
+    }
   } else if (process.env.VDA_BROWSER === "1") {
     const enrollment = await auth.auth.mfa.enroll({ factorType: "totp" });
     if (enrollment.error)
@@ -344,7 +380,12 @@ try {
     );
     const chronology =
       await sql`select date_precision, born_on::text, approx_age_months,age_reference_on::text from core.animal_records`;
-    if (process.env.VDA_UPDATE) {
+    if (!process.env.VDA_UPDATE) {
+      const [edited] =
+        await sql`select count(*)::int as edits from core.lot_changes where action='edit' and subsequent->>'purpose'='Acompanhamento offline'`;
+      assert.equal(edited.edits, 1);
+    }
+    if (process.env.VDA_UPDATE && process.env.VDA_UPDATE !== "09.1-D") {
       assert.equal(
         chronology.filter(
           (r) => r.born_on === "2024-02-29" && r.date_precision === null,

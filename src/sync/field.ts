@@ -1,4 +1,10 @@
-import { canChange, checkChange, confirmedChange, pendingLot } from "./lot";
+import {
+  canChange,
+  checkChange,
+  confirmedChange,
+  pendingLot,
+  reservedName,
+} from "./lot";
 import { nameKey, type LotChange } from "../domain/lot";
 import { birthFields, sameBirth } from "../domain/birth";
 import {
@@ -299,6 +305,7 @@ function buildCommand(
     }
     case "lots":
       if (
+        reservedName(state, entry.name) ||
         view.lots.some(
           (l) => l.active && nameKey(l.name) === nameKey(entry.name),
         )
@@ -455,15 +462,8 @@ function validatePull(snapshot: Snapshot, applied: Command[], minimum: bigint) {
         throw Error("Pesagem sem confirmação");
     } else if (op.kind === "lot_change") {
       const event = snapshot.lot_events?.find((e) => e.op_id === op.op_id);
-      if (
-        !confirmedChange(op, event) ||
-        !snapshot.lots.some(
-          (l) =>
-            l.id === op.data.id &&
-            l.version &&
-            BigInt(l.version) > BigInt(op.data.base_version),
-        )
-      )
+      const current = snapshot.lots.find((l) => l.id === op.data.id);
+      if (!confirmedChange(op, event, current))
         throw Error("Alteração do lote sem confirmação.");
     } else if (op.kind === "lots") {
       if (

@@ -1,5 +1,6 @@
+import { simulateLots } from "./lotes";
 import { InvalidEntry, prepareBatch } from "@/sync/field";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { createRoot } from "react-dom/client";
 import { App } from "@/App";
 import { Workspace } from "@/features/field/Workspace";
@@ -15,6 +16,7 @@ function Campo({ shell }: FieldProps) {
   const [sample, update] = useState(() =>
     interactive ? demoReviews() : dados,
   );
+  const serial = useRef(10000);
   const [online, connect] = useState(true);
   const [aviso, avisar] = useState("");
   const somenteLeitura = () =>
@@ -27,7 +29,7 @@ function Campo({ shell }: FieldProps) {
         if (
           interactive &&
           (e.target as Element).closest(
-            ".sync-center, .id-edit, .animal-form, .profile-weighing, .weighing-form",
+            ".sync-center, .id-edit, .animal-form, .profile-weighing, .weighing-form, .lot-change, .lot-create",
           )
         )
           return;
@@ -59,10 +61,10 @@ function Campo({ shell }: FieldProps) {
                 online,
                 simulate(entries) {
                   const next = structuredClone(sample);
-                  let n = 10000 + next.outbox.length * 2;
                   // O HTML funciona também sem crypto.randomUUID em origens de avaliação.
                   const exampleId = () =>
-                    "00000000-0000-4000-8000-" + String(n++).padStart(12, "0");
+                    "00000000-0000-4000-8000-" +
+                    String(serial.current++).padStart(12, "0");
                   try {
                     prepareBatch(next, escopo, entries, exampleId);
                   } catch (error) {
@@ -86,7 +88,8 @@ function Campo({ shell }: FieldProps) {
                   avisar("");
                 },
                 sync() {
-                  update({ ...sample, lastSync: Date.now() });
+                  if (!online) return;
+                  update(simulateLots(sample));
                   avisar(
                     "Conferência simulada. Nenhum dado saiu deste arquivo.",
                   );

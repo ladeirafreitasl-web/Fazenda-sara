@@ -5,7 +5,8 @@ import { build } from "vite";
 import type { Page } from "playwright-core";
 import assert from "node:assert/strict";
 
-const previousC = process.env.VDA_UPDATE === "09.1-C";
+const approvedC = process.env.VDA_UPDATE === "09.1-D";
+const previousC = process.env.VDA_UPDATE === "09.1-C" || approvedC;
 // A exportação é só do cliente. Ambas as versões usam a mesma chave pública efêmera.
 export async function buildPrevious(define: Record<string, string>) {
   const root = mkdtempSync(resolve(".npm-cache/visual-base-"));
@@ -15,9 +16,11 @@ export async function buildPrevious(define: Record<string, string>) {
       "git",
       [
         "archive",
-        previousC
-          ? "f51c66825fa8008721105463771cde843c1aaf69"
-          : "50da48bdeff149901f55787d755e962e5924ac28",
+        approvedC
+          ? "b053b0a270b71ec18f8563f05061280e485b1949"
+          : previousC
+            ? "f51c66825fa8008721105463771cde843c1aaf69"
+            : "50da48bdeff149901f55787d755e962e5924ac28",
         "public",
         "src",
         ":(exclude)src/*.test.*",

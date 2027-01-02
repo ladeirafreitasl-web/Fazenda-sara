@@ -54,6 +54,9 @@ export function LotHistory({
                 · {e.reason}
               </p>
             )}
+            {e.action === "reopen" && e.before.closed_at && (
+              <p>Encerramento anterior · {stamp(e.before.closed_at)}</p>
+            )}
             {e.action === "edit" && (
               <dl>
                 {lotKeys

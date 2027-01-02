@@ -25,6 +25,118 @@ async function sync(p: Page) {
   return panel;
 }
 
+async function lotRace(a: Page, b: Page) {
+  const send = async (p: Page) => {
+    const panel = await sync(p);
+    await click(p, "Fechar central");
+    return panel;
+  };
+  const open = async (p: Page) => {
+    await tab(p, "Lotes");
+    await p.locator("button.lot-row:visible").first().click();
+  };
+  const decide = async (proposal: RegExp) => {
+    const panel = await sync(a);
+    await panel.locator(".issue-toggle").first().click();
+    await panel
+      .locator(".compare-row")
+      .filter({ hasText: proposal })
+      .first()
+      .waitFor();
+    await fill(a, "note", "Conferi a versão com a equipe.");
+    await click(a, "Manter versão do servidor");
+    await panel.getByText(/Decisão registrada/).waitFor();
+    await click(a, "Fechar central");
+  };
+  await tab(a, "Lotes");
+  await fill(a, "code", "C01");
+  await fill(a, "name", "Cedro");
+  await click(a, "Criar lote");
+  await a.locator("button.lot-row").filter({ hasText: "Pendente" }).waitFor();
+  await send(a);
+  await send(b);
+  await Promise.all(
+    [a, b].map(async (p, i) => {
+      await open(p);
+      await p.context().setOffline(true);
+      if (i)
+        assert.equal(
+          await p.getByRole("button", { name: "Encerrar lote" }).count(),
+          0,
+        );
+      await click(p, "Editar lote");
+      await fill(p, "purpose", i ? "Seleção" : "Recria");
+      await click(p, "Salvar alterações");
+      await p.locator(".lot-pending").getByText("Edição pendente").waitFor();
+      await p.context().setOffline(false);
+    }),
+  );
+  await send(a);
+  const panel = await sync(b);
+  await panel.locator(".issue-toggle").first().click();
+  assert.equal(await b.locator("input[name=note]").count(), 0);
+  await click(b, "Fechar central");
+  await decide(/Seleção/);
+  await send(b);
+  await b.locator(".lot-meta").getByText("Recria").waitFor();
+  console.log(
+    "Lotes · edição offline concorrente. A proprietária resolveu a proposta da equipe online.",
+  );
+  await a.context().setOffline(true);
+  await click(a, "Encerrar lote");
+  await a
+    .locator(".lot-change textarea")
+    .fill("Encerrar antes de nova entrada");
+  await a.locator(".lot-change input[type=checkbox]").check();
+  await click(a, "Confirmar encerramento");
+  await a.getByText("Encerramento pendente").waitFor();
+  const move = async (reason: string) => {
+    await tab(b, "Animais");
+    await b.locator("button.herd-row:visible").first().click();
+    await b
+      .locator(".sections button")
+      .filter({ hasText: "Movimentações" })
+      .click();
+    await fill(b, "reason", reason);
+    await click(b, "Registrar movimentação");
+    await b.getByText(/Alterações pendentes neste aparelho/).waitFor();
+    await send(b);
+  };
+  await move("Entrada da equipe");
+  await a.context().setOffline(false);
+  await send(a);
+  await decide(/Encerrar antes/);
+  await click(a, "Encerrar lote");
+  await a.getByText(/Há 1 animal vinculado/).waitFor();
+  assert.equal(await a.locator(".lot-change").count(), 0);
+  await click(a, "Voltar à visão geral");
+  await move("Saída explícita da equipe");
+  await send(a);
+  for (const [title, action] of [
+    ["Encerrar lote", "encerramento"],
+    ["Reativar lote", "reativação"],
+  ]) {
+    await click(a, title);
+    await a.locator(".lot-change textarea").fill("Conferência de " + action);
+    await a.locator(".lot-change input[type=checkbox]").check();
+    await click(a, "Confirmar " + action);
+    await a.locator(".lot-pending").waitFor();
+    await send(a);
+  }
+  await a.locator(".lot-meta").getByText("Ativo", { exact: true }).waitFor();
+  await a.getByText(/Nenhum animal confirmado/).waitFor();
+  await click(a, "Histórico");
+  assert.equal(await a.locator(".lot-event").count(), 4);
+  assert.equal(await a.locator(".lot-stay").count(), 1);
+  await a
+    .getByText(/Saída ·/)
+    .first()
+    .waitFor();
+  console.log(
+    "Lotes · entrada remota impediu fechamento pendente. Saída explícita, encerramento, reativação e passagem histórica conferidos.",
+  );
+}
+
 export async function testPair(
   publicKey: CryptoKey,
   owner: Login,
@@ -90,6 +202,11 @@ export async function testPair(
     await sync(a);
     await click(a, "Fechar central");
     const b = await enter(employee);
+    if (process.env.VDA_PAIR === "lots") {
+      await lotRace(a, b);
+      assert.deepEqual(errors, []);
+      return;
+    }
     await Promise.all(
       [a, b].map(async (p, i) => {
         await p.context().setOffline(true);

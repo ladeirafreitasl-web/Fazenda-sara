@@ -14,6 +14,30 @@ const data = (dias: number) =>
   new Date(Date.now() - dias * 86400000).toISOString();
 const base = snapshotSchema.parse(demoBase);
 if (import.meta.env.VITE_PREVIA_INTEGRADA) {
+  base.lots.forEach((l, i) =>
+    Object.assign(l, {
+      version: "1",
+      opened_at: data(110),
+      closed_at: l.active ? null : data(35),
+      created_by: uid(71),
+      purpose: ["Cria e recria", "Recria", "Terminação", "Descanso da área"][i],
+      category: [null, "Novilhas", "Bois", null][i],
+      phase: [null, "Recria", "Engorda", null][i],
+      description: [
+        "Acompanhamento de matrizes e jovens",
+        "Acompanhamento do crescimento",
+        "Grupo de terminação a pasto",
+        "Grupo anterior",
+      ][i],
+      notes: null,
+    }),
+  );
+  base.weights.push({
+    animal_id: uid(6),
+    id: uid(890),
+    occurred_at: data(55),
+    weight_kg: "481",
+  });
   // Uma ficha por situação, incluindo a data legada sem precisão de D-102.
   const births = [
     { date_precision: "exact" },
@@ -111,6 +135,9 @@ export const escopo: Scope = {
   valid_until: 0,
   permissions: [
     "animals.edit",
+    "lots.edit",
+    "lots.close",
+    "lots.reopen",
     "animals.exit",
     ...["animals", "identifications", "weights", "lots", "movements"].flatMap(
       (tipo) => ["read", "offline", "create"].map((acao) => tipo + "." + acao),

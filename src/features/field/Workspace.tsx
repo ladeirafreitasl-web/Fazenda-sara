@@ -629,7 +629,11 @@ export function Workspace({
           role="status"
           aria-busy={busy}
           className="notice empty:hidden"
-          data-tone={conflicts && !busy ? "danger" : undefined}
+          data-tone={
+            conflicts && !busy && !(simulation && page === "Lotes")
+              ? "danger"
+              : undefined
+          }
         >
           {busy ? "Aguarde…" : message}
         </p>

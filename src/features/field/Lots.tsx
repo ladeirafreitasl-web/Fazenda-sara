@@ -526,7 +526,11 @@ export function Lots(props: Props) {
           {tab === "Visão geral" && (
             <>
               <LotManagement
-                key={current.id + current.version}
+                key={
+                  current.id +
+                  current.version +
+                  (pendingLot(data, current.id)?.op_id ?? "")
+                }
                 lot={current}
                 lots={props.view.lots}
                 scope={scope}

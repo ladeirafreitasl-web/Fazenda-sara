@@ -13,7 +13,7 @@ import {
   lotKeys,
   lotLabelsByField,
   lotChange,
-  lotIssue,
+  lotNameIssue,
   phases,
   type Lot,
   type LotChange,
@@ -66,24 +66,19 @@ export function LotManagement({
   const [error, setError] = useState("");
   const blocked = blockedLot(data, lot);
   const pending = pendingLot(data, lot.id);
+  const creating = data.outbox.some(
+    (c) => c.kind === "lots" && c.data.id === lot.id,
+  );
   const { stamp, label } = lotClock(timeZone);
   const change = lot.active ? "close" : "reopen";
   const closing = change === "close";
   const canEdit = canChange(scope, "edit"),
     canTransition = canChange(scope, change);
-  const transition = lotChange.safeParse({
-    id: lot.id,
-    base_version: lot.version,
-    action: change,
-    confirmed: true,
-    reason: "Conferência",
-  });
-  const impediment =
-    canTransition && transition.success
-      ? closing
-        ? closeIssue(data, lot.id)
-        : lotIssue(lot, transition.data, lots)
-      : undefined;
+  const impediment = canTransition
+    ? closing
+      ? closeIssue(data, lot.id)
+      : lotNameIssue(lot, lot.name, lots)
+    : undefined;
   const action = closing ? "Encerrar lote" : "Reativar lote";
   function show(next?: LotChange["action"]) {
     setMode(next);
@@ -184,6 +179,11 @@ export function LotManagement({
           )}
         </div>
       )}
+      {demoSync && creating && (
+        <button className="outline" disabled={!demoOnline} onClick={demoSync}>
+          Simular confirmação
+        </button>
+      )}
       {pending ? (
         <div className="notice lot-pending" data-tone="warning" role="status">
           <b>
@@ -191,8 +191,8 @@ export function LotManagement({
             {lotActions[pending.data.action]} pendente
           </b>
           <p>
-            Salvo neste aparelho. O lote continua com os dados confirmados até a
-            sincronização.
+            {demoSync ? "Simulação em memória." : "Salvo neste aparelho."} O
+            lote continua com os dados confirmados até a sincronização.
           </p>
           {pending.data.action === "edit" ? (
             <dl>

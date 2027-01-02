@@ -21,7 +21,8 @@ export async function fieldBrowser(
     "import.meta.env.VITE_OFFLINE_PUBLIC_X": JSON.stringify(key.x),
     "import.meta.env.VITE_OFFLINE_PUBLIC_Y": JSON.stringify(key.y),
   };
-  const previousC = process.env.VDA_UPDATE === "09.1-C";
+  const approvedC = process.env.VDA_UPDATE === "09.1-D";
+  const previousC = process.env.VDA_UPDATE === "09.1-C" || approvedC;
   const upgrade = previousC || process.env.VDA_UPDATE === "1";
   await build({ logLevel: "error", build: { outDir }, define });
   const serve = (outDir: string) =>
@@ -166,7 +167,7 @@ export async function fieldBrowser(
     await click("Desbloquear cópia local");
     await click("Novo animal");
     await fill("tag", "T-101");
-    if (!upgrade) {
+    if (!upgrade || approvedC) {
       await select("date_precision", "approximate");
       await fill("approx_age_months", "14");
       await fill("age_reference_on", "2026-01-10");
@@ -184,7 +185,7 @@ export async function fieldBrowser(
     await page.locator("textarea").fill("T-102, T-103, T-104");
     await select("sex", "M");
     await fill("breed", "Angus");
-    if (!upgrade) {
+    if (!upgrade || approvedC) {
       await select("date_precision", "estimated");
       await fill("born", "2025-01-05");
     }
@@ -229,7 +230,9 @@ export async function fieldBrowser(
       await fill("phrase", phrase);
       await click("Desbloquear cópia local");
       await shown(previousC ? "8 pendências" : "7 pendências");
-      await shown("Precisão não informada");
+      await shown(
+        approvedC ? "14 meses em 10/01/2026" : "Precisão não informada",
+      );
       await shown("T-110");
       await click("Pesagens");
       await page
@@ -237,9 +240,11 @@ export async function fieldBrowser(
         .first()
         .waitFor();
       console.log(
-        previousC
-          ? "f51c668 → atual · atualização offline com 8 pendências e data sem precisão."
-          : "Atualização 50da48b → versão atual na mesma origem · nova marca, cofre e 7 pendências verificados sem conexão.",
+        approvedC
+          ? "b053b0a → atual · atualização offline com 8 pendências e idade aproximada."
+          : previousC
+            ? "f51c668 → atual · atualização offline com 8 pendências e data sem precisão."
+            : "Atualização 50da48b → versão atual na mesma origem · nova marca, cofre e 7 pendências verificados sem conexão.",
       );
     } else {
       await shown("8 pendências");
@@ -272,6 +277,36 @@ export async function fieldBrowser(
       console.log(
         "Chromium encerrado e reaberto offline · 8 pendências, edição, chip e peso preservados.",
       );
+      await click("Visão geral");
+      await click("Editar lote");
+      await fill("purpose", "Acompanhamento offline");
+      await click("Salvar alterações");
+      await shown("Edição pendente");
+      await shown("9 pendências");
+      await context.close();
+      context = await launch();
+      await context.setOffline(true);
+      page = context.pages()[0];
+      await page.goto("http://127.0.0.1:4396/campo");
+      await fill("phrase", phrase);
+      await click("Desbloquear cópia local");
+      await shown("9 pendências");
+      await click("Lotes");
+      await page.locator("button.lot-row").first().click();
+      await page
+        .locator(".lot-pending")
+        .getByText("Acompanhamento offline")
+        .waitFor();
+      assert.equal(
+        await page
+          .locator(".lot-meta")
+          .getByText("Acompanhamento offline")
+          .count(),
+        0,
+      );
+      console.log(
+        "Nova reabertura sem rede · nove operações, incluindo edição pendente de lote, sem antecipar o dado confirmado.",
+      );
     }
     await context.setOffline(false);
     await page.reload();
@@ -280,6 +315,11 @@ export async function fieldBrowser(
     await shown("Fila em dia");
     await click("Lotes");
     await page.locator("button.lot-row").first().click();
+    if (!upgrade)
+      await page
+        .locator(".lot-meta")
+        .getByText("Acompanhamento offline")
+        .waitFor();
     const totals = page.locator(".lot-totals");
     await totals.getByText("310,25 kg", { exact: true }).first().waitFor();
     assert.equal(await totals.getByText("—", { exact: true }).count(), 1);
@@ -300,7 +340,7 @@ export async function fieldBrowser(
     await page.locator("button.herd-row").click();
     await shown("Brinco T-110");
     await shown(
-      upgrade
+      upgrade && !approvedC
         ? "29/02/2024 · precisão não informada"
         : "14 meses em 10/01/2026",
     );

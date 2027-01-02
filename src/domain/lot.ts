@@ -101,12 +101,17 @@ export function lotIssue(lot: Lot, d: LotChange, lots: Lot[]) {
     return "A situação do lote mudou.";
   if (d.action === "edit" && sameDetail(lotValues(lot), d.detail))
     return "Altere ao menos um campo.";
-  const name = d.action === "edit" ? d.detail.name : lot.name;
+  if (d.action === "reopen" || (d.action === "edit" && lot.active))
+    return lotNameIssue(
+      lot,
+      d.action === "edit" ? d.detail.name : lot.name,
+      lots,
+    );
+}
+export function lotNameIssue(lot: Lot, name: string, lots: Lot[]) {
   if (lots.some((l) => l.id !== lot.id && l.code === lot.code))
     return "Código de lote em uso.";
   if (
-    d.action !== "close" &&
-    (lot.active || d.action === "reopen") &&
     lots.some(
       (l) => l.id !== lot.id && l.active && nameKey(l.name) === nameKey(name),
     )

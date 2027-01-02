@@ -4,6 +4,8 @@ import { canStore } from "@/domain/field";
 import {
   lotChange,
   lotIssue,
+  lotValues,
+  nameKey,
   sameDetail,
   type Lot,
   type LotEvent,
@@ -57,6 +59,17 @@ export function closeIssue(data: Payload, id: string) {
   )
     return "Há movimentações pendentes. Sincronize e confira a composição.";
 }
+export function reservedName(data: Payload, name: string) {
+  return data.outbox.some((op) => {
+    if (op.kind !== "lot_change") return false;
+    const d = op.data;
+    const original = data.base.lots.find((l) => l.id === d.id);
+    if (!original) return false;
+    if (d.action === "edit" && original.active)
+      return nameKey(d.detail.name) === nameKey(name);
+    return d.action === "reopen" && nameKey(original.name) === nameKey(name);
+  });
+}
 export function checkChange(data: Payload, d: LotChange, lots: Lot[]) {
   if (!lotChange.safeParse(d).success)
     return "Confira os campos e a confirmação da operação.";
@@ -65,13 +78,29 @@ export function checkChange(data: Payload, d: LotChange, lots: Lot[]) {
   return (
     blockedLot(data, lot) ??
     lotIssue(lot, d, lots) ??
-    (d.action === "close" ? closeIssue(data, d.id) : undefined)
+    (d.action === "close"
+      ? closeIssue(data, d.id)
+      : (d.action === "reopen" || lot.active) &&
+          reservedName(data, d.action === "edit" ? d.detail.name : lot.name)
+        ? "Nome reservado por outra alteração pendente."
+        : undefined)
   );
 }
-export function confirmedChange(c: LotCommand, e: LotEvent | undefined) {
+export function confirmedChange(
+  c: LotCommand,
+  e: LotEvent | undefined,
+  current: Lot | undefined,
+) {
   const d = c.data;
   return (
     !!e &&
+    !!current?.version &&
+    current.id === d.id &&
+    (BigInt(current.version) > BigInt(e.version) ||
+      (current.version === e.version &&
+        sameDetail(lotValues(current), e.after) &&
+        current.active === e.after.active &&
+        current.closed_at === e.after.closed_at)) &&
     e.op_id === c.op_id &&
     e.lot_id === d.id &&
     e.action === d.action &&
