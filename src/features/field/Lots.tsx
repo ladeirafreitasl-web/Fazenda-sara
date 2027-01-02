@@ -1,3 +1,7 @@
+import { LotManagement, lotClock } from "./LotManagement";
+import { LotHistory } from "./LotHistory";
+import { pendingLot } from "@/sync/lot";
+import { nameKey } from "@/domain/lot";
 import { useMemo, useState } from "react";
 import { ChevronRight, Plus } from "lucide-react";
 import { Cattle, LandMap, Weighing } from "@/components/FarmIcons";
@@ -17,7 +21,7 @@ const percent = new Intl.NumberFormat("pt-BR", {
   style: "percent",
   maximumFractionDigits: 1,
 });
-const tabs = ["Visão geral", "Animais", "Movimentações"] as const;
+const tabs = ["Visão geral", "Animais", "Movimentações", "Histórico"] as const;
 
 function LotStatus({ lot }: { lot: Lot }) {
   return (
@@ -220,6 +224,8 @@ interface Props {
   select: (id: string, tab?: number) => void;
   save: Save;
   busy: boolean;
+  demoSync?: () => void;
+  demoOnline?: boolean;
 }
 
 function Directory({
@@ -233,14 +239,47 @@ function Directory({
 }: Props & { report: ReturnType<typeof lotReport> }) {
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState("");
+  const [purpose, setPurpose] = useState("");
+  const [category, setCategory] = useState("");
+  const [lotPhase, setLotPhase] = useState("");
+  function filterOptions(
+    key: "purpose" | "category" | "phase",
+    label: string,
+    value: string,
+    set: (v: string) => void,
+  ) {
+    const values = [
+      ...new Set(view.lots.flatMap((l) => (l[key] ? [l[key]] : []))),
+    ].sort((a, b) => a.localeCompare(b, "pt-BR"));
+    return (
+      <select
+        aria-label={label}
+        value={value}
+        onChange={(e) => set(e.target.value)}
+      >
+        <option value="">{label}</option>
+        {values.map((v) => (
+          <option key={v} value={"=" + v}>
+            {v}
+          </option>
+        ))}
+        <option value="-">Sem informação</option>
+      </select>
+    );
+  }
+  const match = (value: string | null | undefined, filter: string) =>
+    !filter || (filter === "-" ? !value : "=" + value === filter);
   const [phase, setPhase] = useState("");
   const [limit, setLimit] = useState(40);
-  const term = search.trim().toLocaleLowerCase("pt-BR");
+  const term = nameKey(search);
   const filtered = view.lots.filter((l) => {
-    const stats = report?.lots.get(l.id);
+    const stats = l.active ? report?.lots.get(l.id) : undefined;
     return (
       (!status || l.active === (status === "Ativos")) &&
-      (l.code + " " + l.name).toLocaleLowerCase("pt-BR").includes(term) &&
+      nameKey([l.code, l.name, l.id].join(" ")).includes(term) &&
+      match(l.purpose, purpose) &&
+      match(l.category, category) &&
+      match(l.phase, lotPhase) &&
       (!phase || stats?.byPhase.some(([name]) => name === phase))
     );
   });
@@ -253,24 +292,39 @@ function Directory({
           placeholder="Nome ou código"
           search={search}
           onSearch={setSearch}
-          count={[status, phase].filter(Boolean).length}
+          count={
+            [status, phase, purpose, category, lotPhase].filter(Boolean).length
+          }
         >
           <select
             aria-label="Situação do lote"
             value={status}
             onChange={(e) => setStatus(e.target.value)}
           >
-            <option value="">Todas as situações</option>
+            <option value="">Todos os lotes</option>
             <option>Ativos</option>
             <option>Encerrados</option>
           </select>
+          {filterOptions(
+            "purpose",
+            "Finalidade produtiva",
+            purpose,
+            setPurpose,
+          )}
+          {filterOptions(
+            "category",
+            "Categoria do lote",
+            category,
+            setCategory,
+          )}
+          {filterOptions("phase", "Fase do lote", lotPhase, setLotPhase)}
           {report && (
             <select
               aria-label="Lotes com a fase"
               value={phase}
               onChange={(e) => setPhase(e.target.value)}
             >
-              <option value="">Todas as fases</option>
+              <option value="">Fase dos animais</option>
               {[...phases, "Sem informação"].map((name) => (
                 <option key={name}>{name}</option>
               ))}
@@ -286,12 +340,15 @@ function Directory({
               ? " · " + heads(report.unassigned) + " sem lote"
               : " · Sem acesso à composição"}
           </small>
-          {(search || phase || status) && (
+          {(search || phase || status || purpose || category || lotPhase) && (
             <button
               onClick={() => {
                 setSearch("");
                 setPhase("");
                 setStatus("");
+                setPurpose("");
+                setCategory("");
+                setLotPhase("");
               }}
             >
               Limpar filtros
@@ -309,12 +366,12 @@ function Directory({
             <div className="lot-row lot-columns" aria-hidden="true">
               <span>Lote</span>
               <span>Situação</span>
-              <span>Fase produtiva</span>
+              <span>Fase dos animais</span>
               <span>Animais</span>
               <span>Peso médio</span>
             </div>
             {filtered.slice(0, limit).map((l) => {
-              const stats = report?.lots.get(l.id);
+              const stats = l.active ? report?.lots.get(l.id) : undefined;
               const w = stats?.weights;
               return (
                 <button
@@ -326,7 +383,9 @@ function Directory({
                     <b>{l.name}</b>
                     <small>
                       {l.code}
-                      {!confirmed.has(l.id) && " · Pendente"}
+                      {l.purpose && " · " + l.purpose}
+                      {(!confirmed.has(l.id) || pendingLot(data, l.id)) &&
+                        " · Pendente"}
                     </small>
                   </span>
                   <LotStatus lot={l} />
@@ -434,35 +493,83 @@ export function Lots(props: Props) {
             <LotStatus lot={current} />
             <span>
               <LandMap />
-              Localização indisponível
+              {current.purpose || "Localização indisponível"}
             </span>
           </div>
-          {!report ? (
+          {!report && (
             <p className="notice">
               Sem acesso às movimentações e à composição deste lote.
             </p>
-          ) : (
+          )}
+          <nav className="lot-tabs" aria-label="Detalhes do lote">
+            {tabs
+              .filter((t) => report || t === "Visão geral" || t === "Histórico")
+              .map((label) => (
+                <button
+                  key={label}
+                  aria-pressed={tab === label}
+                  onClick={() => setTab(label)}
+                >
+                  {label}
+                </button>
+              ))}
+          </nav>
+          {tab === "Histórico" && (
+            <LotHistory
+              lot={current}
+              base={data.base}
+              scope={scope}
+              select={select}
+              timeZone={props.timeZone}
+            />
+          )}
+          {tab === "Visão geral" && (
             <>
-              <nav className="lot-tabs" aria-label="Detalhes do lote">
-                {tabs.map((label) => (
-                  <button
-                    key={label}
-                    aria-pressed={tab === label}
-                    onClick={() => setTab(label)}
-                  >
-                    {label}
-                  </button>
-                ))}
-              </nav>
-              {tab === "Visão geral" &&
+              <LotManagement
+                key={current.id + current.version}
+                lot={current}
+                lots={props.view.lots}
+                scope={scope}
+                data={data}
+                busy={props.busy}
+                save={props.save}
+                timeZone={props.timeZone}
+                demoSync={props.demoSync}
+                demoOnline={props.demoOnline}
+              />
+              {!current.active ? (
+                <div className="notice">
+                  <b>
+                    Lote encerrado
+                    {current.closed_at &&
+                      " em " +
+                        lotClock(props.timeZone).stamp(current.closed_at)}
+                  </b>
+                  <p>
+                    Fora dos indicadores atuais. Consulte as passagens e
+                    pesagens na aba Histórico.
+                  </p>
+                </div>
+              ) : (
+                report &&
                 (stats ? (
-                  <Overview summary={stats} />
+                  <>
+                    <h2 className="lot-current">
+                      Indicadores atuais · base confirmada
+                    </h2>
+                    <Overview summary={stats} />
+                  </>
                 ) : (
                   <p className="notice">
                     Lote salvo no aparelho. Os indicadores estarão disponíveis
                     após a confirmação.
                   </p>
-                ))}
+                ))
+              )}
+            </>
+          )}
+          {report && (
+            <>
               {tab === "Animais" && (
                 <>
                   {!!data.outbox.length && (

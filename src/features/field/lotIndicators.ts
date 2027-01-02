@@ -125,17 +125,19 @@ export function lotReport(base: Snapshot, scope: Scope) {
     byLot.set(animal.lot.id, members);
   }
   const lots = new Map(
-    base.lots.map(({ id }) => {
-      const members = byLot.get(id) ?? [];
-      return [
-        id,
-        {
-          size: members.length,
-          ...composition(members),
-          weights: weights ? weightSummary(members, weights) : null,
-        },
-      ];
-    }),
+    base.lots
+      .filter((l) => l.active)
+      .map(({ id }) => {
+        const members = byLot.get(id) ?? [];
+        return [
+          id,
+          {
+            size: members.length,
+            ...composition(members),
+            weights: weights ? weightSummary(members, weights) : null,
+          },
+        ];
+      }),
   );
   return { lots, unassigned };
 }

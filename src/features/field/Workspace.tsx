@@ -743,6 +743,8 @@ export function Workspace({
           (shell || page === "Lotes" || (lot && memberPage)) && (
             <div hidden={page !== "Lotes"} className="lot-board">
               <Lots
+                demoSync={simulation?.sync}
+                demoOnline={simulation?.online}
                 timeZone={vault.timeZone}
                 scope={scope}
                 view={view}

@@ -567,3 +567,152 @@
     width: 16px;
   }
 }
+
+/* Rebanho · acompanhamento do ciclo do lote */
+.lot-tabs {
+  flex-wrap: wrap;
+}
+.lot-management,
+.lot-archive {
+  display: grid;
+  gap: var(--spacing-section);
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+}
+.lot-management,
+.lot-archive,
+.lot-meta,
+.lot-hero h1,
+.lot-index .row-id {
+  overflow-wrap: anywhere;
+}
+.lot-toolbar,
+.lot-event h3,
+.lot-pending b,
+.lot-card summary,
+.lot-event dd {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.lot-toolbar,
+.lot-event h3 {
+  justify-content: space-between;
+}
+.lot-toolbar .actions {
+  gap: 8px;
+}
+.lot-card[open] {
+  width: 100%;
+}
+.lot-card .facts {
+  margin: 10px 0;
+}
+.lot-card summary,
+.lot-stay summary {
+  min-height: 44px;
+  cursor: pointer;
+  font-weight: 650;
+  color: var(--color-primary);
+  line-height: 1.4;
+}
+.lot-card summary::after {
+  content: "+";
+  font-size: 18px;
+}
+.lot-card[open] summary::after {
+  content: "−";
+}
+.lot-wide {
+  grid-column: 1/-1;
+}
+.lot-editor small,
+.lot-archive small,
+.lot-card small {
+  display: block;
+}
+.lot-pending > * + *,
+.lot-event dl,
+.lot-stay .lot-pair {
+  margin-top: 10px;
+}
+.lot-pending dt,
+.lot-event dt {
+  font-size: 13px;
+  font-weight: 600;
+}
+.lot-event dt {
+  color: var(--color-muted-foreground);
+  margin-top: 8px;
+}
+.lot-stay,
+.lot-event {
+  border-top: 1px solid var(--line);
+  padding-top: 14px;
+  font-size: 15px;
+}
+.lot-event h3 {
+  color: var(--color-primary);
+  font-weight: 700;
+  font-size: 17px;
+}
+.lot-event small {
+  margin-top: 4px;
+}
+.lot-event dd svg {
+  flex: none;
+  width: 16px;
+}
+.field-ui .lot-archive .lot-stay button {
+  padding: 4px 0;
+  color: var(--color-primary);
+  font-weight: 700;
+  text-align: left;
+  max-width: 100%;
+}
+.lot-stay summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.lot-stay summary::before {
+  content: "+";
+}
+.lot-stay details[open] summary::before {
+  content: "−";
+}
+.lot-pair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 152px), 1fr));
+  padding: 12px;
+  background: var(--mist);
+  border-radius: var(--radius-control);
+  gap: 10px;
+}
+.field-ui h2.lot-current {
+  font: 600 14px/1.4 var(--font-sans);
+  color: var(--color-muted-foreground);
+  letter-spacing: normal;
+}
+@media (max-width: 560px) {
+  .lot-tabs:has(button:nth-child(4)) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 4px;
+  }
+  .field-ui .lot-tabs button {
+    font-size: 14px;
+  }
+  .field-ui .lot-toolbar .actions {
+    width: 100%;
+    align-items: stretch;
+  }
+  .lot-toolbar .actions button {
+    flex: 1 1 126px;
+    padding-inline: 6px;
+  }
+  .lot-editor .actions button {
+    width: 100%;
+  }
+}
